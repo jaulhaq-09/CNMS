@@ -84,8 +84,10 @@ export default function App() {
             <Route element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW} />}>
               <Route path="/reports" element={<ReportPage />} />
             </Route>
-            <Route element={<ProtectedRoute permission={PERMISSIONS.EVENTS_CREATE} />}>
+            <Route element={<ProtectedRoute permission={PERMISSIONS.MONTHLY_REPORT_CREATE} />}>
               <Route path="/post" element={<MonthlyReportPage />} />
+            </Route>
+            <Route element={<ProtectedRoute permission={PERMISSIONS.EVENTS_CREATE} />}>
               <Route path="/post-event" element={<PostEventPage />} />
             </Route>
             <Route path="/newsletter" element={<Navigate to="/newsletters" replace />} />

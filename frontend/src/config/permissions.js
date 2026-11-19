@@ -43,6 +43,7 @@ export const PERMISSIONS = {
   REPORTS_SCHEDULE: 'reports:schedule',
 
   EVENTS_CREATE: 'events:create',
+  MONTHLY_REPORT_CREATE: 'monthly_report:create',
   EVENTS_VIEW_OWN: 'events:view_own',
   EVENTS_VIEW_SCOPE: 'events:view_scope',
   EVENTS_APPROVE: 'events:approve',
@@ -78,6 +79,7 @@ const ROLE_PERMISSIONS = {
     PERMISSIONS.DASHBOARD_VIEW,
     PERMISSIONS.SEARCH_VIEW,
     PERMISSIONS.EVENTS_CREATE,
+    PERMISSIONS.MONTHLY_REPORT_CREATE,
     PERMISSIONS.EVENTS_VIEW_OWN,
   ],
 

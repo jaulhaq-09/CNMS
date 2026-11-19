@@ -189,7 +189,7 @@ export default function MonthlyReportPage() {
     }
   }, [entries, stepIndex, reviewing, cluster, section, results, finished, key])
 
-  if (!can(PERMISSIONS.EVENTS_CREATE)) {
+  if (!can(PERMISSIONS.MONTHLY_REPORT_CREATE)) {
     return (
       <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
         You don&apos;t have permission to submit reports.

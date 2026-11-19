@@ -94,7 +94,7 @@ export default function UserManagementPage() {
         password: quickForm.password,
         role: chosenRole,
         department: quickForm.department,
-        clusters: quickForm.role === 'COORDINATOR' ? quickForm.clusters : [],
+        clusters: (quickForm.role === 'COORDINATOR' || quickForm.role === 'FACULTY') ? quickForm.clusters : [],
         employeeId: quickForm.username.trim() || undefined,
       })
       toast.success('User added successfully')
@@ -380,7 +380,7 @@ export default function UserManagementPage() {
               ))}
             </select>
           </label>
-          {quickForm.role === 'COORDINATOR' && (
+          {(quickForm.role === 'COORDINATOR' || quickForm.role === 'FACULTY') && (
             <div className="space-y-1 text-xs font-medium text-[#475467]">
               <span>Clusters</span>
               <div className="min-h-10 rounded-md border border-[#D0D5DD] flex items-center">

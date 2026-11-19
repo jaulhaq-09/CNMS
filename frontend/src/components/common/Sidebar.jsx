@@ -23,7 +23,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true, permission: PERMISSIONS.DASHBOARD_VIEW },
   { to: '/templates', label: 'Templates', icon: FileText, permission: PERMISSIONS.TEMPLATES_VIEW },
   { to: '/reports', label: 'Reports', icon: ClipboardList, permission: PERMISSIONS.REPORTS_VIEW },
-  { to: '/post', label: 'Activities', icon: CalendarPlus, permission: PERMISSIONS.EVENTS_CREATE },
+  { to: '/post', label: 'Monthly Report', icon: CalendarPlus, permission: PERMISSIONS.MONTHLY_REPORT_CREATE },
   { to: '/approvals', label: 'Approvals', icon: CheckSquare, permission: PERMISSIONS.EVENTS_APPROVE },
   { to: '/newsletters', label: 'Newsletters', icon: Newspaper, permission: PERMISSIONS.NEWSLETTER_GENERATE },
   { to: '/admin/departments', label: 'Departments', icon: Building2, permission: PERMISSIONS.DEPARTMENTS_MANAGE },
@@ -95,9 +95,7 @@ export default function Sidebar() {
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[#1B2340] to-transparent z-20" />
           <nav className="sidebar-nav-scroll relative z-10 h-full overflow-y-auto px-3 py-4 space-y-1">
             {visibleItems.map((item) => {
-              const label = isFaculty && item.to === '/post'
-                ? 'Monthly Report'
-                : isFaculty && item.to === '/post-publication'
+              const label = isFaculty && item.to === '/post-publication'
                   ? 'Publications'
                   : isFaculty && item.to === '/nptel-courses'
                     ? 'Courses & Certifications'

@@ -13,7 +13,7 @@ const PAGE_TITLES = {
   '/dashboard': 'Dashboard',
   '/templates': 'Templates',
   '/reports': 'Reports',
-  '/post': 'Activities',
+  '/post': 'Monthly Report',
   '/post-event': 'Post Event',
   '/approvals': 'Approvals',
   '/newsletters': 'Newsletters',

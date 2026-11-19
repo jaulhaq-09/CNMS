@@ -210,6 +210,35 @@ describe('UserManagementPage', () => {
     })
   })
 
+  it('allows and saves cluster assignments when creating a Faculty', async () => {
+    userService.getAll.mockResolvedValue({ data: [], pagination: { total: 0, pages: 1 } })
+    userService.create.mockResolvedValue({ data: { _id: 'faculty2' } })
+
+    render(<UserManagementPage />)
+    await screen.findByText('No users found.')
+    await waitFor(() => expect(clusterService.getByDepartment).toHaveBeenCalledWith('dept1'))
+
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'new.faculty' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'faculty2@college.edu' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'SecurePass123' } })
+    fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'FACULTY' } })
+    fireEvent.change(screen.getByLabelText('Department'), { target: { value: 'dept1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Select clusters' }))
+    fireEvent.click(await screen.findByLabelText('cluster-1'))
+    fireEvent.mouseDown(document.body)
+    fireEvent.click(screen.getByRole('button', { name: 'Add user' }))
+
+    await waitFor(() => {
+      expect(userService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'FACULTY',
+          department: 'dept1',
+          clusters: ['cluster-1'],
+        })
+      )
+    })
+  })
+
   it('lets an admin assign a cluster to an existing Coordinator from the table', async () => {
     userService.getAll.mockResolvedValue({
       data: [{

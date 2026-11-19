@@ -33,6 +33,12 @@ describe('hasPermission', () => {
         expect(hasPermission(ROLES.COORDINATOR, PERMISSIONS.DEPARTMENTS_MANAGE)).toBe(false);
     });
 
+    it('only FACULTY can access the monthly report wizard', () => {
+        expect(hasPermission(ROLES.FACULTY, PERMISSIONS.MONTHLY_REPORT_CREATE)).toBe(true);
+        expect(hasPermission(ROLES.COORDINATOR, PERMISSIONS.MONTHLY_REPORT_CREATE)).toBe(false);
+        expect(hasPermission(ROLES.COORDINATOR, PERMISSIONS.EVENTS_CREATE)).toBe(false);
+    });
+
     it('GUEST only has dashboard and search access', () => {
         expect(hasPermission(ROLES.GUEST, PERMISSIONS.DASHBOARD_VIEW)).toBe(true);
         expect(hasPermission(ROLES.GUEST, PERMISSIONS.SEARCH_VIEW)).toBe(true);

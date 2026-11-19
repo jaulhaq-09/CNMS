@@ -41,6 +41,36 @@ const CATEGORY_ORDER_BEFORE_NPTEL = [
 // FDP -> NPTEL pairing (both are faculty-upskilling sections).
 const CATEGORY_ORDER_AFTER_NPTEL = ['OTHER'];
 
+const MONTHLY_REPORT_CATEGORY_ORDER = [
+  'MOU',
+  'STUDENT_ACHIEVEMENT',
+  'PROFESSIONAL_ACTIVITY',
+  'WORKSHOP_ORGANIZED',
+  'INDUSTRIAL_VISIT',
+  'FACULTY_AWARD',
+  'RESOURCE_PERSON',
+  'FDP_ORGANIZED',
+  'COLLABORATIVE_RESEARCH',
+  'PUBLICATION',
+  'PATENT',
+  'BICEP_ACTIVITY',
+  'ALUMNI_INTERACTION',
+  'CLUB_ACTIVITY',
+  'NSS',
+  'NCC',
+  'SPORTS',
+  'PLACEMENT_ACTIVITY',
+  'HEC_EVENT',
+  'EVENTS_CONDUCTED',
+  'SPORTS_NCC',
+  'OTHER',
+  'ACHIEVEMENT',
+  'NPTEL',
+];
+const MONTHLY_REPORT_CATEGORY_POSITION = new Map(
+  MONTHLY_REPORT_CATEGORY_ORDER.map((category, index) => [category, index])
+);
+
 const APP_URL = process.env.APP_URL || 'http://localhost:5000';
 
 // Escape user-entered text before it goes into the newsletter HTML,
@@ -288,6 +318,11 @@ class NewsletterService {
       ACHIEVEMENT: 'Faculty Achievements',
       NPTEL: 'NPTEL Certifications',
     };
+    const orderedItems = [...curatedItems].sort((a, b) => {
+      const positionA = MONTHLY_REPORT_CATEGORY_POSITION.get(a.category) ?? Number.MAX_SAFE_INTEGER;
+      const positionB = MONTHLY_REPORT_CATEGORY_POSITION.get(b.category) ?? Number.MAX_SAFE_INTEGER;
+      return positionA - positionB;
+    });
 
     return `
       <html>
@@ -299,7 +334,7 @@ class NewsletterService {
               ${esc(report.name)}
             </h2>
             <p style="font-size:12px; color:#667085; margin:0 0 16px;">Reporting period: ${esc(period)}</p>
-            ${curatedItems
+            ${orderedItems
               .map((item) => {
                 const itemDate = item.date && !Number.isNaN(new Date(item.date).getTime())
                   ? new Date(item.date).toLocaleDateString()
