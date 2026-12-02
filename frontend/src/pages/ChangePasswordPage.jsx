@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { logout } from '../store/authSlice'
 import api from '../services/api'
+import authService from '../services/authService'
 
 const RULES = [
   { label: 'At least 8 characters', test: (p) => p.length >= 8 },
@@ -52,9 +53,18 @@ export default function ChangePasswordPage() {
     }
   }
 
-  const handleCancel = () => {
-    dispatch(logout())
-    navigate('/login', { replace: true })
+  const handleCancel = async () => {
+    const refreshToken = authService.getRefreshToken()
+    try {
+      if (refreshToken) await authService.logout(refreshToken)
+    } catch {
+      toast.error(
+        'Signed out here, but the server could not revoke this session. It will expire automatically.'
+      )
+    } finally {
+      dispatch(logout())
+      navigate('/login', { replace: true })
+    }
   }
 
   return (

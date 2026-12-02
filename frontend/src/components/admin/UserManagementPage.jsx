@@ -94,7 +94,7 @@ export default function UserManagementPage() {
         password: quickForm.password,
         role: chosenRole,
         department: quickForm.department,
-        clusters: (quickForm.role === 'COORDINATOR' || quickForm.role === 'FACULTY') ? quickForm.clusters : [],
+        clusters: quickForm.clusters || [],
         employeeId: quickForm.username.trim() || undefined,
       })
       toast.success('User added successfully')
@@ -168,10 +168,18 @@ export default function UserManagementPage() {
       const entries = await Promise.all(
         response.data.map(async (department) => {
           const clusters = await clusterService.getByDepartment(department._id)
-          return [
-            department._id,
-            getNumberedClusters((clusters.data || []).map((cluster) => cluster.name)),
-          ]
+          const fetched = getNumberedClusters((clusters.data || []).map((cluster) => cluster.name))
+          const options = Array.from(
+            new Set([
+              ...fetched,
+              'cluster-1',
+              'cluster-2',
+              'cluster-3',
+              'cluster-4',
+              'cluster-5',
+            ])
+          )
+          return [department._id, options]
         })
       )
       setClustersByDepartment(Object.fromEntries(entries))
@@ -380,31 +388,36 @@ export default function UserManagementPage() {
               ))}
             </select>
           </label>
-          {(quickForm.role === 'COORDINATOR' || quickForm.role === 'FACULTY') && (
-            <div className="space-y-1 text-xs font-medium text-[#475467]">
-              <span>Clusters</span>
-              <div className="min-h-10 rounded-md border border-[#D0D5DD] flex items-center">
-                <ChecklistCell
-                  values={quickForm.clusters}
-                  options={clustersByDepartment[quickForm.department] || []}
-                  disabled={!quickForm.department || !(clustersByDepartment[quickForm.department] || []).length}
-                  title="Choose one or more clusters"
-                  onSave={(clusters) => setQuickForm((prev) => ({ ...prev, clusters }))}
-                >
-                  <span className="text-sm text-[#475467]">
-                    {quickForm.clusters.length ? quickForm.clusters.join(', ') : 'Select clusters'}
-                  </span>
-                </ChecklistCell>
-              </div>
+          <div className="space-y-1 text-xs font-medium text-[#475467]">
+            <span>Cluster</span>
+            <div className="min-h-10 rounded-md border border-[#D0D5DD] flex items-center px-3 bg-white">
+              <ChecklistCell
+                values={quickForm.clusters}
+                options={clustersByDepartment[quickForm.department] || []}
+                disabled={!quickForm.department || !(clustersByDepartment[quickForm.department] || []).length}
+                title="Choose one or more clusters"
+                className="w-full inline-flex items-center text-left py-1 cursor-pointer text-[#475467]"
+                onSave={(clusters) => setQuickForm((prev) => ({ ...prev, clusters }))}
+              >
+                <span className="text-sm text-[#475467] truncate">
+                  {!quickForm.department
+                    ? 'Select department first'
+                    : quickForm.clusters.length
+                    ? quickForm.clusters.join(', ')
+                    : 'Select clusters'}
+                </span>
+              </ChecklistCell>
             </div>
-          )}
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-sm font-semibold px-6 py-2 rounded-md shadow-sm transition-all disabled:opacity-60 cursor-pointer"
-          >
-            {saving ? 'Adding…' : 'Add user'}
-          </button>
+          </div>
+          <div className="sm:col-span-2 xl:col-span-3 flex justify-end pt-1">
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-sm font-semibold px-6 py-2.5 rounded-md shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+            >
+              {saving ? 'Adding…' : 'Add user'}
+            </button>
+          </div>
         </form>
       </section>
 

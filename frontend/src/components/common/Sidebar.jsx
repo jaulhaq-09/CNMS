@@ -41,12 +41,16 @@ export default function Sidebar() {
   const isFaculty = currentUser?.role === 'FACULTY'
   const usesGoldAccent = isAdmin || isCoordinator || isFaculty
 
-  // Admin oversees the system and does not submit activities, publications, courses, or approve cluster events
-  const ADMIN_HIDDEN_PATHS = ['/post', '/approvals', '/post-publication', '/nptel-courses']
+  // Admin oversees the system and does not submit activities, publications, courses, or approve cluster events.
+  // Institutional report format is standard, so Templates is also hidden from the daily workflow.
+  const ADMIN_HIDDEN_PATHS = ['/post', '/approvals', '/post-publication', '/nptel-courses', '/templates']
+  // Coordinators approve activities and prepare cluster reports; final college newsletters are compiled by Admin.
+  const COORDINATOR_HIDDEN_PATHS = ['/newsletters', '/templates']
 
   const visibleItems = NAV_ITEMS.filter((item) => {
     if (!can(item.permission)) return false
     if (isAdmin && ADMIN_HIDDEN_PATHS.includes(item.to)) return false
+    if (isCoordinator && COORDINATOR_HIDDEN_PATHS.includes(item.to)) return false
     return true
   })
 
@@ -95,11 +99,14 @@ export default function Sidebar() {
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[#1B2340] to-transparent z-20" />
           <nav className="sidebar-nav-scroll relative z-10 h-full overflow-y-auto px-3 py-4 space-y-1">
             {visibleItems.map((item) => {
-              const label = isFaculty && item.to === '/post-publication'
+              const label =
+                isFaculty && item.to === '/post-publication'
                   ? 'Publications'
                   : isFaculty && item.to === '/nptel-courses'
-                    ? 'Courses & Certifications'
-                    : item.label
+                  ? 'Courses & Certifications'
+                  : isCoordinator && item.to === '/reports'
+                  ? 'Cluster Report'
+                  : item.label
               return (
               <NavLink
                 key={item.to}

@@ -24,6 +24,16 @@ async function checkScope({ role, department, clusters = [], sections = [], excl
   if (!department || !mongoose.isValidObjectId(idStr(department))) return 'Please choose a department.';
   if (role === 'COORDINATOR' && !clusters.length) return 'Please choose at least one cluster.';
 
+  if (clusters.length) {
+    for (const cName of new Set(clusters)) {
+      await Cluster.findOneAndUpdate(
+        { department: idStr(department), name: cName },
+        { $setOnInsert: { department: idStr(department), name: cName, isActive: true } },
+        { upsert: true, new: true }
+      );
+    }
+  }
+
   const found = await Cluster.find({
     department: idStr(department),
     isActive: true,
@@ -267,6 +277,17 @@ router.post('/', authenticate, authorize('SUPER_ADMIN'), ...validateCreateUser, 
 
     const assignedClusters = asList(clusters);
     const assignedSections = asList(sections);
+
+    if (department && assignedClusters.length) {
+      for (const cName of new Set(assignedClusters)) {
+        await Cluster.findOneAndUpdate(
+          { department: idStr(department), name: cName },
+          { $setOnInsert: { department: idStr(department), name: cName, isActive: true } },
+          { upsert: true, new: true }
+        );
+      }
+    }
+
     if (role === 'COORDINATOR') {
       const scopeError = await checkScope({
         role,

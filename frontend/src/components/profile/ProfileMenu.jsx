@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Pencil, LogOut, Settings, ScrollText, ChevronRight } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { logout } from '../../store/authSlice'
+import authService from '../../services/authService'
 import Avatar from './Avatar'
 import ProfilePanel from './ProfilePanel'
 import InstituteSettingsPanel from './InstituteSettingsPanel'
@@ -85,9 +87,18 @@ export default function ProfileMenu() {
     }
   }, [])
 
-  const handleLogout = () => {
-    dispatch(logout())
-    navigate('/login')
+  const handleLogout = async () => {
+    const refreshToken = authService.getRefreshToken()
+    try {
+      if (refreshToken) await authService.logout(refreshToken)
+    } catch {
+      toast.error(
+        'Signed out here, but the server could not revoke this session. It will expire automatically.'
+      )
+    } finally {
+      dispatch(logout())
+      navigate('/login')
+    }
   }
 
   const openEditor = () => {

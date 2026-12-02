@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const ExcelJS = require('exceljs');
 const User = require('../models/User');
 const Department = require('../models/Department');
+const Cluster = require('../models/Cluster');
 const EmailService = require('./emailService');
 const AuditService = require('./auditService');
 const AppError = require('../utils/AppError');
@@ -23,6 +24,8 @@ const HEADER_ALIASES = {
   designation: 'designation', position: 'designation',
   employeeid: 'employeeId', empid: 'employeeId', facultyid: 'employeeId', staffid: 'employeeId',
   department: 'department', dept: 'department', departmentcode: 'department',
+  cluster: 'cluster', clusters: 'cluster', clustername: 'cluster',
+  role: 'role', userrole: 'role', facultyrole: 'role',
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -166,6 +169,19 @@ async function validateRows(rawRows) {
       if (!department) errors.push(`Unknown department "${clean(raw.department, 60)}"`);
     }
 
+    const rawCluster = clean(raw.cluster, 100);
+    const clusters = rawCluster
+      ? rawCluster.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean)
+      : [];
+
+    let role = 'FACULTY';
+    if (raw.role) {
+      const rUpper = String(raw.role).trim().toUpperCase();
+      if (['SUPER_ADMIN', 'ADMIN'].includes(rUpper)) role = 'SUPER_ADMIN';
+      else if (['COORDINATOR'].includes(rUpper)) role = 'COORDINATOR';
+      else if (['FACULTY'].includes(rUpper)) role = 'FACULTY';
+    }
+
     if (email && !seenEmail.has(email)) seenEmail.set(email, raw.rowNumber);
     if (employeeId && !seenId.has(employeeId)) seenId.set(employeeId, raw.rowNumber);
 
@@ -182,6 +198,8 @@ async function validateRows(rawRows) {
         employeeId,
         departmentId: department ? department._id : undefined,
         departmentName: department ? department.name : '',
+        clusters,
+        role,
       });
     }
   });
@@ -204,6 +222,8 @@ async function previewImport(buffer) {
       designation: v.designation || '',
       employeeId: v.employeeId || '',
       department: v.departmentName,
+      cluster: v.clusters && v.clusters.length ? v.clusters.join(', ') : '',
+      role: v.role || 'FACULTY',
     })),
     invalid,
   };
@@ -234,6 +254,18 @@ async function processJob(job, rows, actorId) {
     try {
       const temp = generateTempPassword();
       const expiresAt = new Date(Date.now() + TEMP_PASSWORD_DAYS * 24 * 60 * 60 * 1000);
+
+      if (row.departmentId && row.clusters && row.clusters.length) {
+        for (const cName of new Set(row.clusters)) {
+          await Cluster.findOneAndUpdate(
+            { department: row.departmentId, name: cName },
+            { $setOnInsert: { department: row.departmentId, name: cName, isActive: true } },
+            { upsert: true, new: true }
+          );
+        }
+      }
+
+      const assignedRole = row.role || 'FACULTY';
       const user = await User.create({
         firstName: row.firstName,
         lastName: row.lastName,
@@ -242,7 +274,9 @@ async function processJob(job, rows, actorId) {
         designation: row.designation,
         employeeId: row.employeeId,
         department: row.departmentId,
-        role: 'GUEST', // Admin assigns the real role afterwards
+        role: assignedRole,
+        roles: [assignedRole],
+        clusters: row.clusters || [],
         password: temp, // hashed by the model's pre-save hook
         mustChangePassword: true,
         tempPasswordExpiresAt: expiresAt,
@@ -355,12 +389,13 @@ async function buildTemplate() {
     { header: 'Designation', key: 'designation', width: 24 },
     { header: 'Employee ID', key: 'employeeId', width: 16 },
     { header: 'Department', key: 'department', width: 16 },
+    { header: 'Cluster', key: 'cluster', width: 18 },
   ];
   ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
   ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B2340' } };
   ws.addRow({
     name: 'Dr. Asha Rao', email: 'asha.rao@yourcollege.edu', phone: '9876543210',
-    designation: 'Associate Professor', employeeId: 'EMP1001', department: 'CSE',
+    designation: 'Associate Professor', employeeId: 'EMP1001', department: 'CSE', cluster: 'cluster-1',
   });
   ws.views = [{ state: 'frozen', ySplit: 1 }];
 
@@ -377,7 +412,8 @@ async function buildTemplate() {
     'Required: Name, Email. Everything else is optional.',
     'Email becomes the person\'s username. Each email must be unique.',
     'Department: use a code or name from the reference sheet. Leave blank if unknown.',
-    'Roles, clusters and sections are assigned afterwards in the app, not in this file.',
+    'Cluster: specify cluster (e.g. cluster-1, cluster-2). Multiple clusters can be comma-separated.',
+    'Roles and sections can also be updated in the app after import.',
     'Up to 1000 rows per upload.',
   ].forEach((t) => notes.addRow([t]));
 

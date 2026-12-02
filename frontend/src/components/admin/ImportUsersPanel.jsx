@@ -184,8 +184,8 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
               <div className="rounded-lg bg-white border border-gray-200 p-4 text-sm text-gray-600 space-y-2">
                 <p className="font-medium text-[#1B2340]">Not sure how the file should look?</p>
                 <p>
-                  Columns: <b>Name</b>, <b>Email</b> (required), Phone, Designation, Employee ID, Department.
-                  Roles, clusters and sections are assigned afterwards.
+                  Columns: <b>Name</b>, <b>Email</b> (required), Phone, Designation, Employee ID, Department, Cluster.
+                  Roles and sections can also be assigned afterwards.
                 </p>
                 <button onClick={handleDownloadTemplate} className="text-[#C9962C] font-medium hover:underline">
                   Download the template
@@ -257,7 +257,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                   <div className="max-h-64 overflow-y-auto">
                     <table className="w-full text-sm">
                       <thead className="text-left text-xs uppercase text-gray-500">
-                        <tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Department</th></tr>
+                        <tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Department</th><th className="px-3 py-2">Cluster</th></tr>
                       </thead>
                       <tbody>
                         {preview.sample.map((r) => (
@@ -268,6 +268,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                             </td>
                             <td className="px-3 py-2">{r.email}</td>
                             <td className="px-3 py-2 text-gray-500">{r.department || '—'}</td>
+                            <td className="px-3 py-2 text-gray-700 font-medium">{r.cluster || '—'}</td>
                           </tr>
                         ))}
                       </tbody>

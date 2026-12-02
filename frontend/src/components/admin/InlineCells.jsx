@@ -102,6 +102,7 @@ export function ChecklistCell({
   labelFor = (value) => value,
   includeNone = false,
   noneLabel = 'None',
+  className,
 }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState([])
@@ -152,7 +153,7 @@ export function ChecklistCell({
 
   if (disabled) {
     return (
-      <span className={LOCKED} title={title}>
+      <span className={className || LOCKED} title={title}>
         {children}
       </span>
     )
@@ -187,7 +188,7 @@ export function ChecklistCell({
         type="button"
         onClick={openPopup}
         title="Click to edit"
-        className={TRIGGER}
+        className={className || TRIGGER}
       >
         {children}
       </button>
