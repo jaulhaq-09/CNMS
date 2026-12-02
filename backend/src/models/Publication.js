@@ -28,10 +28,12 @@ const publicationSchema = new mongoose.Schema({
     },
   },
   publicationYear: { type: Number, min: 1900, max: 2100 },
+  publicationDate: Date,
   volume: String, // JOURNAL
   issue: String, // JOURNAL
   pages: String, // JOURNAL, CONFERENCE, BOOK_CHAPTER
-  publisher: String, // BOOK, BOOK_CHAPTER
+  issn: String, // JOURNAL
+  publisher: String, // JOURNAL, CONFERENCE, BOOK, BOOK_CHAPTER
   editors: String, // BOOK_CHAPTER (comma separated)
   edition: String, // BOOK
   isbn: String, // BOOK, BOOK_CHAPTER
@@ -40,6 +42,10 @@ const publicationSchema = new mongoose.Schema({
     // e.g. ['Scopus', 'SCI', 'WoS']
     type: [String],
     default: [],
+  },
+  indexingQuartile: {
+    type: String,
+    enum: ['Q1', 'Q2', 'Q3', 'Q4'],
   },
   // Only meaningful for CONFERENCE type — left blank for JOURNAL entries.
   conferenceStartDate: Date,

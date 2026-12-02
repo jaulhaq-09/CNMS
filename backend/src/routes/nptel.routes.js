@@ -5,6 +5,7 @@ const authenticate = require('../middleware/authenticate');
 const logger = require('../utils/logger');
 const { validateNptelCourse } = require('../middleware/validation');
 const uploadCertificate = require('../middleware/uploadCertificate');
+const { canDecide } = require('../utils/approvalRules');
 
 router.post(
   '/',
@@ -211,7 +212,11 @@ router.delete('/:id', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Course not found' });
     }
 
-    if (course.faculty.toString() !== req.user._id.toString() && req.user.role !== 'SUPER_ADMIN') {
+    const isOwner = course.faculty.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorInScope = req.user.role === 'COORDINATOR' && canDecide(req.user, course);
+
+    if (!isOwner && !isAdmin && !isCoordinatorInScope) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to delete this entry',

@@ -5,6 +5,7 @@ import usePermissions from '../hooks/usePermissions'
 import { PERMISSIONS } from '../config/permissions'
 import { Outlet, useLocation } from 'react-router-dom'
 import NotificationWidget from '../components/NotificationWidget'
+import LoginSubmissionsPopup from '../components/common/LoginSubmissionsPopup'
 import Sidebar from '../components/common/Sidebar'
 import { formatDateLong } from '../utils/date'
 import ProfileMenu from '../components/profile/ProfileMenu'
@@ -45,8 +46,10 @@ export default function DashboardLayout() {
   }, [canSearch])
 
   const pageTitle =
-    PAGE_TITLES[location.pathname] ||
-    (location.pathname.startsWith('/publications/') ? 'Publication Details' : 'Dashboard')
+    role === 'COORDINATOR' && location.pathname === '/reports'
+      ? 'Cluster Report'
+      : PAGE_TITLES[location.pathname] ||
+        (location.pathname.startsWith('/publications/') ? 'Publication Details' : 'Dashboard')
 
   return (
     <div className={`h-screen ${role === 'SUPER_ADMIN' || role === 'COORDINATOR' || role === 'FACULTY' ? 'bg-[#F7F6F2]' : 'bg-gradient-to-br from-[#F5F6F8] via-[#FBEEEC] to-[#F0F3FA]'} flex overflow-hidden`}>
@@ -57,6 +60,7 @@ export default function DashboardLayout() {
         }
       `}</style>
       <Sidebar />
+      <LoginSubmissionsPopup />
       {canSearch && <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />}
 
       <div className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">

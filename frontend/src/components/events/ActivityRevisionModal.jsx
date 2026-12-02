@@ -42,6 +42,7 @@ export default function ActivityRevisionModal({ item, onClose, onResubmitted }) 
       return {
         eventName: item.eventName || '',
         description: item.description || '',
+        descriptionAfter: item.descriptionAfter || '',
         eventDate: item.eventDate ? String(item.eventDate).slice(0, 10) : '',
         location: item.location || '',
       }
@@ -227,6 +228,20 @@ export default function ActivityRevisionModal({ item, onClose, onResubmitted }) 
                     {newPhotos.length} new photo(s) selected
                   </p>
                 )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#1B2340] mb-1">
+                  Description after photos (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  name="descriptionAfter"
+                  value={form.descriptionAfter}
+                  onChange={handleChange}
+                  placeholder="Optional follow-up summary displayed below the photos..."
+                  className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                />
               </div>
             </>
           )}

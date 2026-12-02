@@ -51,26 +51,38 @@ export default function ReportPage() {
   }, [])
 
   useEffect(() => {
-    if (view === 'list' || view === 'scheduler') loadReports()
-  }, [view, loadReports])
+    if (!isAdmin && (view === 'list' || view === 'scheduler')) {
+      loadReports()
+    }
+  }, [isAdmin, view, loadReports])
 
-  const tabs = [
-    ...(isCoordinator ? [{ id: 'cluster-report', label: 'Cluster Monthly Report' }] : []),
-    ...(isAdmin ? [{ id: 'consolidation', label: 'Consolidation Center' }] : []),
-    ...(canExport ? [{ id: 'export', label: 'Quick Export' }] : []),
-    { id: 'builder', label: 'Build Report' },
-    { id: 'list', label: `My Reports${reports.length > 0 ? ` (${reports.length})` : ''}` },
-    { id: 'scheduler', label: 'Schedule Reports' },
-  ]
+  const tabs = isAdmin
+    ? [
+        { id: 'consolidation', label: 'Consolidation Center' },
+        { id: 'format-settings', label: 'Format & Settings' },
+      ]
+    : [
+        ...(isCoordinator ? [{ id: 'cluster-report', label: 'Cluster Monthly Report' }] : []),
+        ...(canExport ? [{ id: 'export', label: 'Quick Export' }] : []),
+        { id: 'builder', label: 'Build Report' },
+        { id: 'list', label: `My Reports${reports.length > 0 ? ` (${reports.length})` : ''}` },
+        { id: 'scheduler', label: 'Schedule Reports' },
+      ]
+
+  if (isCoordinator) {
+    return <CoordinatorClusterReport />
+  }
+
+  if (isAdmin) {
+    return <AdminConsolidationCenter />
+  }
 
   return (
     <div className="space-y-6">
-      {!isAdmin && (
-        <PageHeader
-          title="Reports"
-          description="Build, review, export, and schedule reports for your role and department."
-        />
-      )}
+      <PageHeader
+        title="Reports"
+        description="Build, review, export, and schedule reports for your role and department."
+      />
       <nav className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <button
@@ -94,7 +106,6 @@ export default function ReportPage() {
       )}
 
       {view === 'cluster-report' && <CoordinatorClusterReport />}
-      {view === 'consolidation' && isAdmin && <AdminConsolidationCenter />}
       {view === 'export' && canExport && <ExportCenter />}
       {view === 'builder' && (
         <ReportBuilder

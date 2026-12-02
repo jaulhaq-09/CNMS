@@ -81,9 +81,12 @@ export default function ProfileMenu() {
     }
     document.addEventListener('mousedown', onClickOutside)
     document.addEventListener('keydown', onKey)
+    const onOpenSettings = () => setSettingsOpen(true)
+    window.addEventListener('cnms:open-institute-settings', onOpenSettings)
     return () => {
       document.removeEventListener('mousedown', onClickOutside)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('cnms:open-institute-settings', onOpenSettings)
     }
   }, [])
 
@@ -194,8 +197,8 @@ export default function ProfileMenu() {
               {canManageSettings && (
                 <MenuItem
                   icon={Settings}
-                  label="Institute settings"
-                  hint="Name, contact and newsletter numbering"
+                  label="Institute & Format settings"
+                  hint="Cover pages, branding, editorial board & edition"
                   onClick={openSettings}
                 />
               )}

@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const Publication = require('../models/Publication');
 const Patent = require('../models/Patent');
@@ -6,8 +7,12 @@ const NptelCourse = require('../models/NptelCourse');
 const Newsletter = require('../models/Newsletter');
 const NewsletterTemplate = require('../models/NewsletterTemplate');
 const Report = require('../models/Report');
+const Settings = require('../models/Settings');
+const User = require('../models/User');
 const SettingsService = require('./settingsService');
 const EmailService = require('./emailService');
+const { buildNewsletterRecipientQuery } = require('../utils/newsletterRecipients');
+const { MOMENTUM_SECTIONS, groupCuratedItems, cleanReportText } = require('../utils/momentumSections');
 const aiService = require('./aiService');
 const logger = require('../utils/logger');
 const {
@@ -28,113 +33,6 @@ const CATEGORY_LABELS = {
   SPORTS_NCC: 'Sports and NCC Events',
   OTHER: 'Other Activities',
 };
-
-const MOMENTUM_SECTIONS = [
-  {
-    key: 'MOU',
-    title: 'Memorandum of Understanding',
-    matches: (it) =>
-      it.category === 'MOU' ||
-      it.type === 'MOU' ||
-      String(it.section || '').toLowerCase().includes('understanding') ||
-      String(it.category || '').toLowerCase().includes('mou'),
-  },
-  {
-    key: 'EVENTS_CONDUCTED',
-    title: 'Events Conducted',
-    matches: (it) =>
-      it.category === 'EVENTS_CONDUCTED' ||
-      it.type === 'EVENT' ||
-      it.category === 'HEC_EVENT' ||
-      it.category === 'HEFC_EVENT' ||
-      it.category === 'Event',
-  },
-  {
-    key: 'RESOURCE_PERSON',
-    title: 'Faculty as Resource Person',
-    matches: (it) =>
-      it.category === 'RESOURCE_PERSON' ||
-      String(it.category || '').toLowerCase().includes('resource'),
-  },
-  {
-    key: 'RESEARCH_FUNDING',
-    title: 'Research Funding & Grants',
-    matches: (it) =>
-      it.category === 'COLLABORATIVE_RESEARCH' ||
-      it.category === 'GRANT' ||
-      it.category === 'RESEARCH_FUNDING',
-  },
-  {
-    key: 'FACULTY_ACHIEVEMENTS',
-    title: 'Faculty Achievements & Awards',
-    matches: (it) =>
-      it.type === 'ACHIEVEMENT' ||
-      it.category === 'FACULTY_AWARD' ||
-      it.category === 'AWARD' ||
-      it.category === 'ACHIEVEMENT',
-  },
-  {
-    key: 'STUDENT_ACHIEVEMENT',
-    title: 'Students Achievements',
-    matches: (it) =>
-      it.category === 'STUDENT_ACHIEVEMENT' ||
-      String(it.category || '').toLowerCase().includes('student_achievement'),
-  },
-  {
-    key: 'WORKSHOP_ORGANIZED',
-    title: 'Student Workshops Conducted / Organised',
-    matches: (it) =>
-      it.category === 'WORKSHOP_ORGANIZED' ||
-      it.category === 'PROFESSIONAL_ACTIVITY' ||
-      it.category === 'INDUSTRIAL_VISIT',
-  },
-  {
-    key: 'FDP_ORGANIZED',
-    title: 'Faculty Development Programmes (FDP) Organised',
-    matches: (it) =>
-      it.category === 'FDP_ORGANIZED' ||
-      String(it.category || '').toLowerCase().includes('fdp'),
-  },
-  {
-    key: 'PUBLICATIONS',
-    title: 'International Journal / Conference / Book Publications',
-    matches: (it) => it.type === 'PUBLICATION' || it.category === 'PUBLICATION',
-  },
-  {
-    key: 'PATENTS',
-    title: 'Patent Granted / Published',
-    matches: (it) => it.type === 'PATENT' || it.category === 'PATENT',
-  },
-  {
-    key: 'ALUMNI_INTERACTION',
-    title: 'Alumni Interaction',
-    matches: (it) => it.category === 'ALUMNI_INTERACTION',
-  },
-  {
-    key: 'CLUB_ACTIVITIES',
-    title: 'Club & BICEP Activities',
-    matches: (it) => it.category === 'CLUB_ACTIVITY' || it.category === 'BICEP_ACTIVITY',
-  },
-  {
-    key: 'SPORTS_NCC',
-    title: 'Sports and NCC / NSS Activities',
-    matches: (it) =>
-      it.category === 'SPORTS_NCC' ||
-      it.category === 'SPORTS' ||
-      it.category === 'NCC' ||
-      it.category === 'NSS',
-  },
-  {
-    key: 'PLACEMENT_ACTIVITIES',
-    title: 'Placement Activities',
-    matches: (it) => it.category === 'PLACEMENT_ACTIVITY',
-  },
-  {
-    key: 'OTHER',
-    title: 'Other Activities & Certifications',
-    matches: (it) => it.type === 'NPTEL' || it.category === 'OTHER' || it.category === 'NPTEL',
-  },
-];
 
 const MONTHLY_REPORT_CATEGORY_ORDER = [
   'MOU',
@@ -183,6 +81,25 @@ const esc = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+
+const isAutoReportTitle = (title = '') => /\s-\s\d{4}-\d{2}-\d{2}$/.test(String(title).trim());
+
+const estimateTextHeight = (text = '', extra = 0) => {
+  const str = String(text || '').trim();
+  if (!str) return extra;
+  const lines = str
+    .split(/\r?\n/)
+    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 86)), 0);
+  return 12 + lines * 19 + extra;
+};
+
+const estimatePhotosHeight = (photos = []) => {
+  const count = Math.min(Array.isArray(photos) ? photos.length : 0, 4);
+  if (count === 0) return 0;
+  if (count === 1) return 210;
+  if (count === 2) return 165;
+  return 320;
+};
 
 class NewsletterService {
   static async getDefaultTemplate() {
@@ -366,12 +283,26 @@ class NewsletterService {
         endDate: periodEndDate,
       });
 
+      const includedEvents = [];
+      const includedPublications = [];
+      curatedItems.forEach((it, idx) => {
+        const rawId = it.id || it._id;
+        if (!mongoose.Types.ObjectId.isValid(rawId)) return;
+        if (it.sourceModel === 'Publication' || it.type === 'PUBLICATION') {
+          includedPublications.push({ publicationId: rawId, position: idx });
+        } else if (!it.sourceModel || it.sourceModel === 'Event' || it.type === 'EVENT') {
+          includedEvents.push({ eventId: rawId, position: idx });
+        }
+      });
+
       const newsletter = new Newsletter({
         name: `${settings.instituteName} Newsletter — Volume ${settings.currentVolume}, Issue ${settings.currentIssue}`,
         description: `Coordinator-curated content consolidated from ${report.sourceReportIds?.length || 0} cluster reports.`,
         compiledHtml,
         template: template._id,
         sourceReport: report._id,
+        includedEvents,
+        includedPublications,
         periodStartDate,
         periodEndDate,
         status: 'DRAFT',
@@ -407,11 +338,16 @@ class NewsletterService {
   }
 
   static generateConsolidatedNewsletterHTML({ settings, report, curatedItems, startDate, endDate }) {
-    const monthYear = new Date(startDate).toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric',
-    });
+    const monthYear =
+      (settings.monthYear && String(settings.monthYear).trim()) ||
+      new Date(startDate).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+      });
     const momentumGroups = this.groupCuratedItems(curatedItems);
+    const includeEditorial = settings.showEditorialPage !== false;
+    const includeBackCover = settings.showBackCover !== false;
+    const activityStartPage = includeEditorial ? 3 : 2;
 
     return `
       <!DOCTYPE html>
@@ -524,9 +460,9 @@ class NewsletterService {
         <body>
           <div class="newsletter-container">
             ${this.renderCoverPage(settings, monthYear)}
-            ${this.renderEditorialAndTOCPage(settings, momentumGroups)}
-            ${this.renderActivityPages(momentumGroups, 3)}
-            ${this.renderBackCoverPage(settings)}
+            ${includeEditorial ? this.renderEditorialAndTOCPage(settings, momentumGroups) : ''}
+            ${this.renderActivityPages(momentumGroups, activityStartPage)}
+            ${includeBackCover ? this.renderBackCoverPage(settings) : ''}
           </div>
         </body>
       </html>
@@ -534,29 +470,10 @@ class NewsletterService {
   }
 
   static groupCuratedItems(curatedItems = []) {
-    const grouped = {};
-    MOMENTUM_SECTIONS.forEach((sec) => {
-      grouped[sec.key] = { key: sec.key, title: sec.title, items: [] };
-    });
-
-    curatedItems.forEach((item) => {
-      let matchedKey = null;
-      for (const sec of MOMENTUM_SECTIONS) {
-        if (sec.matches(item)) {
-          matchedKey = sec.key;
-          break;
-        }
-      }
-      if (!matchedKey) matchedKey = 'OTHER';
-      grouped[matchedKey].items.push(item);
-    });
-
-    return MOMENTUM_SECTIONS
-      .map((sec) => grouped[sec.key])
-      .filter((sec) => sec.items.length > 0);
+    return groupCuratedItems(curatedItems);
   }
 
-  static renderPublicationItem(item, idx) {
+  static renderPublicationItem(item) {
     const authors = Array.isArray(item.authors)
       ? item.authors.join(', ')
       : item.facultyName || 'Faculty Member';
@@ -564,18 +481,17 @@ class NewsletterService {
     const indexing = Array.isArray(item.indexing) && item.indexing.length > 0
       ? ` <span style="display:inline-block; padding:1px 5px; font-size:10px; font-weight:700; background:#FEF3F2; color:#B42318; border:1px solid #FECDCA; border-radius:3px;">${esc(item.indexing.join(', '))}</span>`
       : '';
-    const cluster = item.cluster ? ` <span style="font-size:10px; color:#667085;">[${esc(item.departmentName || '')} ${esc(item.cluster)}]</span>` : '';
     const remarks = item.coordinatorRemarks
       ? `<div style="margin-top:4px; font-size:11px; font-weight:600; color:#8F6317; background:#FBF3E7; padding:2px 8px; border-radius:3px; display:inline-block;">Coordinator Note: ${esc(item.coordinatorRemarks)}</div>`
       : '';
 
     return `
-      <div class="activity-card" style="margin-bottom:12px; font-size:12px; line-height:1.6;">
+      <div class="activity-card" style="margin-bottom:10px; font-size:12px; line-height:1.6;">
         <div style="display:flex; align-items:flex-start; gap:8px;">
-          <span style="font-weight:700; color:#9A4B13; font-size:13px; line-height:1.2; min-width:18px;">${idx}.</span>
+          <span style="font-weight:700; color:#18224B; font-size:14px; line-height:1.2; min-width:12px;">&bull;</span>
           <div style="flex:1;">
             <strong>${esc(authors)}</strong>. &ldquo;${esc(item.title || 'Untitled Publication')}&rdquo;
-            <em>${esc(item.journalOrConference || item.description || '')}</em>${doi}${indexing}${cluster}
+            <em>${esc(item.journalOrConference || item.description || '')}</em>${doi}${indexing}
             ${remarks}
           </div>
         </div>
@@ -583,7 +499,7 @@ class NewsletterService {
     `;
   }
 
-  static renderPatentItem(item, idx) {
+  static renderPatentItem(item) {
     const inventors = Array.isArray(item.inventors) && item.inventors.length > 0
       ? item.inventors.join(', ')
       : item.facultyName || 'Inventor';
@@ -593,17 +509,16 @@ class NewsletterService {
       : item.filingDate
       ? ` (Filed: ${new Date(item.filingDate).toLocaleDateString()})`
       : '';
-    const cluster = item.cluster ? ` <span style="font-size:10px; color:#667085;">[${esc(item.departmentName || '')} ${esc(item.cluster)}]</span>` : '';
     const remarks = item.coordinatorRemarks
       ? `<div style="margin-top:4px; font-size:11px; font-weight:600; color:#8F6317; background:#FBF3E7; padding:2px 8px; border-radius:3px; display:inline-block;">Coordinator Note: ${esc(item.coordinatorRemarks)}</div>`
       : '';
 
     return `
-      <div class="activity-card" style="margin-bottom:12px; font-size:12px; line-height:1.6;">
+      <div class="activity-card" style="margin-bottom:10px; font-size:12px; line-height:1.6;">
         <div style="display:flex; align-items:flex-start; gap:8px;">
-          <span style="font-weight:700; color:#9A4B13; font-size:13px; line-height:1.2; min-width:18px;">${idx}.</span>
+          <span style="font-weight:700; color:#18224B; font-size:14px; line-height:1.2; min-width:12px;">&bull;</span>
           <div style="flex:1;">
-            <strong>${esc(inventors)}</strong> has been ${statusText} a patent titled &ldquo;${esc(item.title || 'Untitled Patent')}&rdquo; ${esc(item.description || '')}${dateText}.${cluster}
+            <strong>${esc(inventors)}</strong> has been ${statusText} a patent titled &ldquo;${esc(item.title || 'Untitled Patent')}&rdquo; ${esc(item.description || '')}${dateText}.
             ${remarks}
           </div>
         </div>
@@ -611,46 +526,81 @@ class NewsletterService {
     `;
   }
 
-  static renderGenericItem(item, idx) {
+  static renderTextBlock(item) {
+    if (item.type === 'PUBLICATION') return this.renderPublicationItem(item);
+    if (item.type === 'PATENT') return this.renderPatentItem(item);
+
     const dateStr = item.date && !Number.isNaN(new Date(item.date).getTime())
       ? ` on ${new Date(item.date).toLocaleDateString()}`
       : '';
-    const meta = [item.facultyName, item.cluster, item.section].filter(Boolean).map(esc).join(', ');
-    const metaText = meta ? ` <span style="font-size:10px; color:#667085;">(${meta})</span>` : '';
+    const cleanedTitle = cleanReportText(item.title || '');
+    const cleanedDesc = cleanReportText(item.description || '');
+    const hideAutoTitle = isAutoReportTitle(item.title) && Boolean(cleanedDesc);
     const remarks = item.coordinatorRemarks
-      ? `<div style="margin-top:4px; font-size:11px; font-weight:600; color:#8F6317; background:#FBF3E7; padding:2px 8px; border-radius:3px; display:inline-block;">Coordinator Note: ${esc(item.coordinatorRemarks)}</div>`
+      ? `<div style="margin-top:4px; font-size:11px; font-weight:600; color:#8F6317; background:#FBF3E7; padding:2px 8px; border-radius:3px; display:inline-block;">Coordinator Note: ${esc(cleanReportText(item.coordinatorRemarks))}</div>`
       : '';
 
-    let photoHtml = '';
-    if (Array.isArray(item.photos) && item.photos.length > 0) {
-      photoHtml = `
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 4px 0;">
-          ${item.photos.slice(0, 4).map((p, pIdx) => {
-            const src = photoSrc(p.url || p);
-            const caption = p.caption || '';
-            return `
-              <div style="flex:1 1 45%; max-width:48%; border:1px solid #D0D5DD; border-radius:4px; overflow:hidden; background:#FAF8F5;">
-                <img src="${esc(src)}" alt="${esc(caption || `Photo ${pIdx + 1}`)}" style="width:100%; height:135px; object-fit:cover; display:block;" />
-                ${caption ? `<div style="padding:3px 6px; font-size:10px; font-style:italic; color:#475467; background:#FAF8F5; border-top:1px solid #E4E7EC; text-align:center;">${esc(caption)}</div>` : ''}
-              </div>
-            `;
-          }).join('')}
+    const bodyHtml = hideAutoTitle
+      ? `<span style="white-space:pre-line;">${esc(cleanedDesc)}</span>`
+      : `<strong>${esc(cleanedTitle || 'Activity')}</strong>${dateStr}${cleanedDesc ? `. <span style="white-space:pre-line;">${esc(cleanedDesc)}</span>` : ''}`;
+
+    return `
+      <div class="activity-card" style="margin-bottom:8px; font-size:12px; line-height:1.6;">
+        <div style="display:flex; align-items:flex-start; gap:8px;">
+          <span style="font-weight:700; color:#18224B; font-size:14px; line-height:1.2; min-width:12px;">&bull;</span>
+          <div style="flex:1;">
+            <div>${bodyHtml}</div>
+            ${remarks}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  static renderPhotosBlock(photos = []) {
+    const list = Array.isArray(photos) ? photos.slice(0, 4) : [];
+    if (list.length === 0) return '';
+
+    if (list.length === 1) {
+      const p = list[0];
+      const src = photoSrc(p.url || p);
+      const caption = p.caption || '';
+      return `
+        <div style="width:68%; margin:8px auto 10px auto; border:1px solid #D0D5DD; border-radius:4px; overflow:hidden; background:#FAF8F5;">
+          <img src="${esc(src)}" alt="${esc(caption || 'Photo 1')}" style="width:100%; height:190px; object-fit:cover; display:block;" />
+          ${caption ? `<div style="padding:3px 6px; font-size:10px; font-style:italic; color:#475467; background:#FAF8F5; border-top:1px solid #E4E7EC; text-align:center;">${esc(caption)}</div>` : ''}
         </div>
       `;
     }
 
     return `
-      <div class="activity-card" style="margin-bottom:14px; font-size:12px; line-height:1.6;">
-        <div style="display:flex; align-items:flex-start; gap:8px;">
-          <span style="font-weight:700; color:#9A4B13; font-size:13px; line-height:1.2; min-width:18px;">${idx}.</span>
-          <div style="flex:1;">
-            <strong>${esc(item.title || 'Activity')}</strong>${dateStr}. ${esc(item.description || '')}${metaText}
-            ${remarks}
-            ${photoHtml}
-          </div>
-        </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 10px 18px;">
+        ${list.map((p, pIdx) => {
+          const src = photoSrc(p.url || p);
+          const caption = p.caption || '';
+          return `
+            <div style="flex:1 1 45%; max-width:48%; border:1px solid #D0D5DD; border-radius:4px; overflow:hidden; background:#FAF8F5;">
+              <img src="${esc(src)}" alt="${esc(caption || `Photo ${pIdx + 1}`)}" style="width:100%; height:145px; object-fit:cover; display:block;" />
+              ${caption ? `<div style="padding:3px 6px; font-size:10px; font-style:italic; color:#475467; background:#FAF8F5; border-top:1px solid #E4E7EC; text-align:center;">${esc(caption)}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
+  }
+
+  static renderAfterBlock(text = '') {
+    const cleaned = cleanReportText(text);
+    if (!cleaned) return '';
+    return `
+      <div style="margin:6px 0 10px 20px; font-size:12px; line-height:1.6; white-space:pre-line;">
+        ${esc(cleaned)}
+      </div>
+    `;
+  }
+
+  static renderGenericItem(item) {
+    return `${this.renderTextBlock(item)}${this.renderPhotosBlock(item.photos)}${this.renderAfterBlock(item.descriptionAfter)}`;
   }
 
   static renderRunningHeader() {
@@ -693,29 +643,66 @@ class NewsletterService {
       `;
     }
 
+    const PAGE_MAX_H = 760;
+    const HEADER_H = 38;
     const pages = [];
-    let currentPageItems = [];
-    let currentPageWeight = 0;
+    let current = [];
+    let usedH = 0;
+
+    const flush = () => {
+      if (current.length > 0) {
+        pages.push(current);
+        current = [];
+        usedH = 0;
+      }
+    };
+
+    const pushBlock = (block, h) => {
+      if (usedH > 0 && usedH + h > PAGE_MAX_H) {
+        flush();
+      }
+      current.push(block);
+      usedH += h;
+    };
 
     momentumGroups.forEach((group) => {
-      currentPageItems.push({ isHeader: true, title: group.title });
-      currentPageWeight += 1;
+      const firstItem = group.items[0];
+      const firstText = firstItem?.description || firstItem?.title || '';
+      const firstH = estimateTextHeight(firstText, firstItem?.coordinatorRemarks ? 24 : 0);
 
-      group.items.forEach((item, idx) => {
-        const itemWeight = (Array.isArray(item.photos) && item.photos.length > 0) ? 3 : 1;
-        if (currentPageWeight + itemWeight > 5 && currentPageItems.length > 1) {
-          pages.push(currentPageItems);
-          currentPageItems = [];
-          currentPageWeight = 0;
+      if (usedH > 0 && usedH + HEADER_H + firstH > PAGE_MAX_H) {
+        flush();
+      }
+
+      current.push({ kind: 'header', title: group.title });
+      usedH += HEADER_H;
+
+      group.items.forEach((item) => {
+        const textSource =
+          item.type === 'PUBLICATION' || item.type === 'PATENT'
+            ? `${item.title || ''} ${item.description || ''}`
+            : isAutoReportTitle(item.title)
+            ? item.description || item.title
+            : `${item.title || ''} ${item.description || ''}`;
+
+        const textH = estimateTextHeight(textSource, item.coordinatorRemarks ? 24 : 0);
+        pushBlock({ kind: 'text', item }, textH);
+
+        if (item.type !== 'PUBLICATION' && item.type !== 'PATENT') {
+          if (Array.isArray(item.photos) && item.photos.length > 0) {
+            pushBlock({ kind: 'photos', photos: item.photos }, estimatePhotosHeight(item.photos));
+          }
+          if (item.descriptionAfter && String(item.descriptionAfter).trim()) {
+            pushBlock(
+              { kind: 'after', text: item.descriptionAfter },
+              estimateTextHeight(item.descriptionAfter, 4)
+            );
+          }
         }
-        currentPageItems.push({ isHeader: false, item, idx: idx + 1 });
-        currentPageWeight += itemWeight;
       });
     });
 
-    if (currentPageItems.length > 0) {
-      pages.push(currentPageItems);
-    }
+    flush();
 
     let currentPageNumber = startIndex;
     return pages.map((pageSlice) => {
@@ -725,20 +712,19 @@ class NewsletterService {
             ${this.renderRunningHeader()}
             <div style="flex:1;">
               ${pageSlice.map((entry) => {
-                if (entry.isHeader) {
-                  return `
-                    <div class="section-banner">
-                      ${esc(entry.title)}
-                    </div>
-                  `;
+                if (entry.kind === 'header') {
+                  return `<div class="section-banner">${esc(entry.title)}</div>`;
                 }
-                const it = entry.item;
-                if (it.type === 'PUBLICATION') {
-                  return this.renderPublicationItem(it, entry.idx);
-                } else if (it.type === 'PATENT') {
-                  return this.renderPatentItem(it, entry.idx);
+                if (entry.kind === 'text') {
+                  return this.renderTextBlock(entry.item);
                 }
-                return this.renderGenericItem(it, entry.idx);
+                if (entry.kind === 'photos') {
+                  return this.renderPhotosBlock(entry.photos);
+                }
+                if (entry.kind === 'after') {
+                  return this.renderAfterBlock(entry.text);
+                }
+                return '';
               }).join('')}
             </div>
             ${this.renderRunningFooter(currentPageNumber)}
@@ -777,6 +763,7 @@ class NewsletterService {
           category: catKey,
           title: e.eventName,
           description: e.description,
+          descriptionAfter: e.descriptionAfter || '',
           date: e.eventDate,
           photos: e.photos,
           departmentName: e.department?.name || '',
@@ -848,10 +835,27 @@ class NewsletterService {
   }
 
   static renderCoverPage(settings, monthYear) {
+    if (settings.coverMode === 'full-page' && settings.coverImageUrl) {
+      return `
+        <div class="page page-first" style="padding:0; overflow:hidden;">
+          <img src="${esc(photoSrc(settings.coverImageUrl))}" alt="Newsletter Cover" style="width:100%; height:297mm; object-fit:cover; display:block;" />
+        </div>
+      `;
+    }
+
     const volume = settings.currentVolume || 12;
     const issue = settings.currentIssue != null ? String(settings.currentIssue).padStart(2, '0') : '02';
     const logoSrc = BMS_LOGO_DATA_URL;
-    const campusSrc = BMS_CAMPUS_PHOTO_DATA_URL;
+    const campusSrc =
+      settings.coverMode === 'custom-hero' && settings.coverImageUrl
+        ? photoSrc(settings.coverImageUrl)
+        : BMS_CAMPUS_PHOTO_DATA_URL;
+    const ribbonBg =
+      settings.coverAccent === 'emerald'
+        ? 'linear-gradient(90deg, #065F46 0%, #059669 100%)'
+        : settings.coverAccent === 'navy-gold'
+        ? 'linear-gradient(90deg, #1B2340 0%, #8F6317 100%)'
+        : 'linear-gradient(90deg, #18224B 0%, #2A3B82 100%)';
 
     return `
       <div class="page page-first" style="display:flex; flex-direction:column; justify-content:space-between; padding:12mm 14mm 10mm;">
@@ -874,7 +878,7 @@ class NewsletterService {
         </div>
 
         <!-- Volume and Issue Royal Blue Ribbon Banner -->
-        <div style="background:linear-gradient(90deg, #18224B 0%, #2A3B82 100%); color:#ffffff; padding:10px 20px; font-family:'Montserrat', sans-serif; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:1px; margin:16px 0; border-radius:4px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+        <div style="background:${ribbonBg}; color:#ffffff; padding:10px 20px; font-family:'Montserrat', sans-serif; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:1px; margin:16px 0; border-radius:4px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
           <span>Volume - ${volume}, Issue &ndash; ${issue}</span>
           <span style="color:#FCE8D5;">Monthly Newsletter / ${esc(monthYear)}</span>
         </div>
@@ -995,17 +999,31 @@ class NewsletterService {
         <!-- Editorial Board Box -->
         <div style="background:#F4F6F8; border:1px solid #D0D5DD; border-radius:4px; padding:8px 12px; font-family:'Montserrat', sans-serif; font-size:9.5px; color:#344054;">
           <strong style="color:#18224B; text-transform:uppercase;">Editorial Board:</strong>
-          Chief Editor: <strong>${esc(principalName)}</strong> (Principal) &bull;
-          Editor: <strong>Dr. C. Kavitha</strong> (Dean, Academics) &bull;
-          Associate Editors: <strong>Dr. Ambika R</strong>, <strong>Dr. G. S. Anitha</strong>, <strong>Dr. Arun Kumar B R</strong> &bull;
-          Student Coordinators
+          ${
+            Array.isArray(settings.editorialBoard) && settings.editorialBoard.length > 0
+              ? settings.editorialBoard
+                  .map((m) => `<strong>${esc(m.name)}</strong>${m.role ? ` (${esc(m.role)})` : ''}`)
+                  .join(' &bull; ')
+              : `Chief Editor: <strong>${esc(principalName)}</strong> (Principal) &bull; Editor: <strong>Dr. C. Kavitha</strong> (Dean, Academics) &bull; Associate Editors: <strong>Dr. Ambika R</strong>, <strong>Dr. G. S. Anitha</strong>, <strong>Dr. Arun Kumar B R</strong> &bull; Student Coordinators`
+          }
         </div>
       </div>
     `;
   }
 
   static renderBackCoverPage(settings) {
-    const campusBack = BACKCOVER_PHOTO_DATA_URL;
+    if (settings.backCoverMode === 'full-page' && settings.backCoverImageUrl) {
+      return `
+        <div class="page" style="padding:0; overflow:hidden;">
+          <img src="${esc(photoSrc(settings.backCoverImageUrl))}" alt="Newsletter Back Cover" style="width:100%; height:297mm; object-fit:cover; display:block;" />
+        </div>
+      `;
+    }
+
+    const campusBack =
+      settings.backCoverMode === 'custom-photo' && settings.backCoverImageUrl
+        ? photoSrc(settings.backCoverImageUrl)
+        : BACKCOVER_PHOTO_DATA_URL;
     const logoSrc = BMS_LOGO_DATA_URL;
     const address = settings.address || 'Post Box No. 6443, Doddaballapur Main Road, Avalahalli, Yelahanka, Bengaluru – 560 119';
     const phone = settings.phone || '080 - 68730444';
@@ -1161,7 +1179,7 @@ class NewsletterService {
         .populate('createdBy', 'firstName lastName email')
         .populate('publishedBy', 'firstName lastName email')
         .populate('department', 'name')
-        .populate('sourceReport', 'name')
+        .populate('sourceReport', 'name curatedItems summary')
         .populate('includedEvents.eventId', 'eventName eventDate');
 
       if (!newsletter) {
@@ -1223,6 +1241,7 @@ class NewsletterService {
         newsletter.deliveryStats.delivered = deliveryResult.delivered;
         newsletter.deliveryStats.bounced = deliveryResult.bounced;
         await newsletter.save();
+        await this.markSourceActivitiesPublished(newsletter);
       } catch (sendError) {
         // Sending failed: put it back so it is not wrongly shown as published.
         // A failed scheduled send goes back to DRAFT so the scheduler does not
@@ -1246,15 +1265,134 @@ class NewsletterService {
     }
   }
 
+  /**
+   * Resolves the exact active users who will be emailed when this newsletter
+   * is published, along with department/cluster/role details for pre-publish confirmation.
+   */
+  static async getNewsletterRecipientsPreview(newsletter) {
+    const query = buildNewsletterRecipientQuery(newsletter);
+    const users = await User.find(query)
+      .select('email firstName lastName role roles department clusters designation employeeId')
+      .populate('department', 'name code')
+      .sort({ role: 1, firstName: 1, lastName: 1, email: 1 })
+      .lean();
+
+    const roleBreakdown = {};
+    const recipients = users.map((user) => {
+      const primaryRole = user.role || (Array.isArray(user.roles) && user.roles[0]) || 'FACULTY';
+      roleBreakdown[primaryRole] = (roleBreakdown[primaryRole] || 0) + 1;
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.email;
+      return {
+        _id: user._id,
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        fullName,
+        email: user.email,
+        role: primaryRole,
+        roles: Array.isArray(user.roles) && user.roles.length > 0 ? user.roles : [primaryRole],
+        departmentName: user.department?.name || 'Institute / All Departments',
+        departmentCode: user.department?.code || '',
+        clusters: Array.isArray(user.clusters) ? user.clusters : [],
+        designation: user.designation || '',
+        employeeId: user.employeeId || '',
+      };
+    });
+
+    return {
+      totalCount: recipients.length,
+      roleBreakdown,
+      targetRoles: newsletter.recipients?.roles || [],
+      scope: newsletter.department?.name || 'College-wide (All Faculty, Coordinators & Admin)',
+      recipients,
+    };
+  }
+
+  static async markSourceActivitiesPublished(newsletter) {
+    try {
+      const eventIds = new Set(
+        (newsletter.includedEvents || []).map((e) => String(e.eventId)).filter((id) => mongoose.Types.ObjectId.isValid(id))
+      );
+      const pubIds = new Set(
+        (newsletter.includedPublications || []).map((p) => String(p.publicationId)).filter((id) => mongoose.Types.ObjectId.isValid(id))
+      );
+      const patentIds = new Set();
+      const achievementIds = new Set();
+      const nptelIds = new Set();
+
+      if (newsletter.sourceReport) {
+        const report = await Report.findById(newsletter.sourceReport).select('curatedItems').lean();
+        const items = Array.isArray(report?.curatedItems) ? report.curatedItems : [];
+        items.forEach((it) => {
+          const rawId = String(it.id || it._id || '');
+          if (!mongoose.Types.ObjectId.isValid(rawId)) return;
+          const model = it.sourceModel || '';
+          const type = it.type || '';
+          if (model === 'Publication' || type === 'PUBLICATION') pubIds.add(rawId);
+          else if (model === 'Patent' || type === 'PATENT') patentIds.add(rawId);
+          else if (model === 'FacultyAchievement' || type === 'ACHIEVEMENT') achievementIds.add(rawId);
+          else if (model === 'NptelCourse' || type === 'NPTEL') nptelIds.add(rawId);
+          else eventIds.add(rawId);
+        });
+      }
+
+      const publishedAt = newsletter.publishedAt || new Date();
+      const ops = [];
+      if (eventIds.size > 0) {
+        ops.push(
+          Event.updateMany(
+            { _id: { $in: [...eventIds] } },
+            { $set: { status: 'PUBLISHED', publishedIn: newsletter._id, publishedAt } }
+          )
+        );
+      }
+      if (pubIds.size > 0) {
+        ops.push(
+          Publication.updateMany(
+            { _id: { $in: [...pubIds] } },
+            { $set: { status: 'PUBLISHED', publishedIn: newsletter._id } }
+          )
+        );
+      }
+      if (patentIds.size > 0) {
+        ops.push(
+          Patent.updateMany(
+            { _id: { $in: [...patentIds] } },
+            { $set: { status: 'PUBLISHED', publishedIn: newsletter._id } }
+          )
+        );
+      }
+      if (achievementIds.size > 0) {
+        ops.push(
+          FacultyAchievement.updateMany(
+            { _id: { $in: [...achievementIds] } },
+            { $set: { status: 'PUBLISHED', publishedIn: newsletter._id } }
+          )
+        );
+      }
+      if (nptelIds.size > 0) {
+        ops.push(
+          NptelCourse.updateMany(
+            { _id: { $in: [...nptelIds] } },
+            { $set: { publishedIn: newsletter._id } }
+          )
+        );
+      }
+      if (ops.length > 0) await Promise.all(ops);
+    } catch (err) {
+      logger.error(`Failed marking source activities published for newsletter ${newsletter._id}: ${err.message}`);
+    }
+  }
+
   static async deleteNewsletter(id) {
     try {
       const newsletter = await Newsletter.findById(id).select('status');
       if (!newsletter) throw new Error('Newsletter not found');
-      if (newsletter.status === 'PUBLISHED') {
-        throw new Error('A published newsletter cannot be deleted');
-      }
 
       await Newsletter.deleteOne({ _id: id });
+
+      if (newsletter.status === 'DRAFT') {
+        await Settings.updateOne({ currentIssue: { $gt: 1 } }, { $inc: { currentIssue: -1 } });
+      }
 
       return { message: 'Newsletter deleted successfully' };
     } catch (error) {
@@ -1263,5 +1401,7 @@ class NewsletterService {
     }
   }
 }
+
+NewsletterService.MOMENTUM_SECTIONS = MOMENTUM_SECTIONS;
 
 module.exports = NewsletterService;

@@ -101,33 +101,48 @@ exports.getEventById = async (req, res) => {
 exports.updateEvent = async (req, res) => {
   try {
     const event = await EventService.getEventById(req.params.id);
+    const isOwner = event.createdBy._id.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorReviewer =
+      req.user.role === 'COORDINATOR' &&
+      ['SUBMITTED', 'APPROVED'].includes(event.status) &&
+      canDecide(req.user, event);
 
-    if (event.createdBy._id.toString() !== req.user._id.toString() && req.user.role !== 'SUPER_ADMIN') {
+    if (!isOwner && !isAdmin && !isCoordinatorReviewer) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to update this event',
       });
     }
 
+    const payload = { ...req.body };
+    if (!isAdmin) {
+      ['_id', '__v', 'status', 'createdBy', 'organizer', 'approvalHistory', 'department', 'isAdmin'].forEach(
+        (field) => delete payload[field]
+      );
+    }
+
     if (
-      req.user.role !== 'SUPER_ADMIN' &&
-      (req.body.cluster !== undefined || req.body.section !== undefined)
+      !isAdmin &&
+      !isCoordinatorReviewer &&
+      (payload.cluster !== undefined || payload.section !== undefined)
     ) {
       const scope = resolveScope(req.user, {
-        cluster: req.body.cluster !== undefined ? req.body.cluster : event.cluster,
-        section: req.body.section !== undefined ? req.body.section : event.section,
+        cluster: payload.cluster !== undefined ? payload.cluster : event.cluster,
+        section: payload.section !== undefined ? payload.section : event.section,
       });
       if (scope.error) {
         return res.status(403).json({ success: false, message: scope.error });
       }
-      req.body.cluster = scope.cluster;
-      req.body.section = scope.section;
+      payload.cluster = scope.cluster;
+      payload.section = scope.section;
     }
 
     // Whether the editor may bypass the draft-only rule is decided here from
     // the logged-in user's role, never from anything in the request body.
-    const updatedEvent = await EventService.updateEvent(req.params.id, req.body, req.user._id, {
-      isAdmin: req.user.role === 'SUPER_ADMIN',
+    const updatedEvent = await EventService.updateEvent(req.params.id, payload, req.user._id, {
+      isAdmin,
+      allowSubmitted: isCoordinatorReviewer,
     });
 
     res.json({
@@ -148,7 +163,11 @@ exports.deleteEvent = async (req, res) => {
   try {
     const event = await EventService.getEventById(req.params.id);
 
-    if (event.createdBy._id.toString() !== req.user._id.toString() && req.user.role !== 'SUPER_ADMIN') {
+    const isOwner = event.createdBy._id.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorInScope = req.user.role === 'COORDINATOR' && canDecide(req.user, event);
+
+    if (!isOwner && !isAdmin && !isCoordinatorInScope) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to delete this event',
@@ -156,6 +175,7 @@ exports.deleteEvent = async (req, res) => {
     }
 
     const result = await EventService.deleteEvent(req.params.id);
+    await AuditService.log('EVENT_DELETED', req.user._id, 'Event', event._id, {}, event.eventName);
 
     res.json({
       success: true,

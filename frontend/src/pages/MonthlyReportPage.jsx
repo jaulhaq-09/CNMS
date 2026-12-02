@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
@@ -24,6 +25,7 @@ import PublicationForm from '../components/publications/PublicationForm'
 import PatentEntryForm from '../components/patents/PatentEntryForm'
 import SimpleStepForm, { EMPTY_SIMPLE, simpleProblem, todayISO } from '../components/report/SimpleStepForm'
 import { compressAll } from '../utils/compressImage'
+import { saveDraftPhotos, loadDraftPhotos, clearDraftPhotos } from '../utils/draftPhotoStore'
 import PageHeader from '../components/common/PageHeader'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -38,16 +40,14 @@ function loadDraft(key) {
   }
 }
 
-// Photos (File objects) can't be stored; keep only how many there were.
+// Photos are persisted separately in IndexedDB; keep localStorage JSON light.
 function serialize(entries) {
   const out = {}
   Object.entries(entries).forEach(([cat, e]) => {
     out[cat] = {
       skipped: !!e.skipped,
       items: (e.items || []).map((it) =>
-        Array.isArray(it.files)
-          ? { ...it, files: [], lostPhotos: Math.max(it.files.length, it.lostPhotos || 0) }
-          : it
+        Array.isArray(it.files) ? { ...it, files: [], lostPhotos: 0 } : it
       ),
     }
   })
@@ -60,7 +60,16 @@ const itemKey = (step, item) => `${step.category}:${item.uid}`
 function normalize(entries) {
   const out = {}
   Object.entries(entries || {}).forEach(([cat, e]) => {
-    out[cat] = (e.items || []).some((it) => it.nil) ? { skipped: true, items: [] } : e
+    if ((e.items || []).some((it) => it.nil)) {
+      out[cat] = { skipped: true, items: [] }
+    } else {
+      out[cat] = {
+        ...e,
+        items: (e.items || []).map((it) =>
+          'lostPhotos' in it ? { ...it, lostPhotos: 0 } : it
+        ),
+      }
+    }
   })
   return out
 }
@@ -85,6 +94,7 @@ function simpleSummary(item) {
   const bits = []
   if (item.date) bits.push(formatDate(item.date))
   if (item.description?.trim()) bits.push(item.description.trim())
+  if (item.descriptionAfter?.trim()) bits.push(item.descriptionAfter.trim())
   return bits.join(' · ')
 }
 
@@ -142,12 +152,47 @@ export default function MonthlyReportPage() {
   const [showErrors, setShowErrors] = useState(false)
   const [results, setResults] = useState(initialDraft?.results || {})
   const [submitting, setSubmitting] = useState(false)
+  const [submitModal, setSubmitModal] = useState(null)
   const [confirmed, setConfirmed] = useState(false)
   const [finished, setFinished] = useState(false)
   const [showRestored, setShowRestored] = useState(
     !!initialDraft && Object.keys(initialDraft.entries || {}).length > 0
   )
   const progress = useRef(initialDraft?.progress || {})
+  const photosHydrated = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    photosHydrated.current = false
+    loadDraftPhotos(key).then((photoMap) => {
+      if (cancelled) return
+      if (Object.keys(photoMap).length > 0) {
+        setEntries((prev) => {
+          const next = { ...prev }
+          let changed = false
+          Object.entries(next).forEach(([cat, entry]) => {
+            if (!entry?.items?.length) return
+            let catChanged = false
+            const updatedItems = entry.items.map((it) => {
+              const restored = photoMap[`${cat}:${it.uid}`]
+              if (restored?.length && (!it.files || it.files.length === 0)) {
+                catChanged = true
+                changed = true
+                return { ...it, files: restored, lostPhotos: 0 }
+              }
+              return it
+            })
+            if (catChanged) next[cat] = { ...entry, items: updatedItems }
+          })
+          return changed ? next : prev
+        })
+      }
+      photosHydrated.current = true
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [key])
 
   useEffect(() => {
     if (scope.clusters.length === 1) setCluster(scope.clusters[0])
@@ -186,6 +231,9 @@ export default function MonthlyReportPage() {
       )
     } catch {
       /* storage full or blocked — the wizard still works, just without autosave */
+    }
+    if (photosHydrated.current) {
+      saveDraftPhotos(key, entries)
     }
   }, [entries, stepIndex, reviewing, cluster, section, results, finished, key])
 
@@ -242,6 +290,7 @@ export default function MonthlyReportPage() {
     } catch {
       /* ignore */
     }
+    clearDraftPhotos(key)
     progress.current = {}
     setEntries({})
     setResults({})
@@ -250,16 +299,49 @@ export default function MonthlyReportPage() {
     goTo(0)
   }
 
+  // Live countdown ticker while submitting & auto-redirect countdown on completion
+  useEffect(() => {
+    if (!submitModal) return undefined
+    if (submitModal.phase === 'submitting') {
+      const id = setInterval(() => {
+        setSubmitModal((prev) =>
+          prev && prev.phase === 'submitting' && prev.etaSeconds > 1
+            ? { ...prev, etaSeconds: prev.etaSeconds - 1 }
+            : prev
+        )
+      }, 1000)
+      return () => clearInterval(id)
+    }
+    if (submitModal.phase === 'success' && submitModal.redirectIn !== null) {
+      if (submitModal.redirectIn <= 0) {
+        setSubmitModal(null)
+        navigate('/dashboard')
+        return undefined
+      }
+      const id = setTimeout(() => {
+        setSubmitModal((prev) =>
+          prev && prev.phase === 'success' && prev.redirectIn !== null
+            ? { ...prev, redirectIn: prev.redirectIn - 1 }
+            : prev
+        )
+      }, 1000)
+      return () => clearTimeout(id)
+    }
+    return undefined
+  }, [submitModal, navigate])
+
   // ---------- final submit ----------
-  const sendItem = async (step, item, k, nth = 1, total = 1) => {
+  const sendItem = async (step, item, k, nth = 1, total = 1, onStage) => {
     const prog = (progress.current[k] = progress.current[k] || {})
 
     if (step.type === 'simple') {
       const date = item.nil ? todayISO() : item.date
       if (!prog.id) {
+        onStage?.(item.nil ? 'Marking as NIL…' : 'Saving entry details…')
         const res = await eventService.create({
           eventName: total > 1 ? `${step.label} (${nth}) - ${date}` : `${step.label} - ${date}`,
           description: item.nil ? 'NIL' : item.description.trim(),
+          descriptionAfter: item.nil ? '' : (item.descriptionAfter || '').trim(),
           eventType: 'Other',
           eventDate: date,
           department: scope.departmentId,
@@ -271,6 +353,7 @@ export default function MonthlyReportPage() {
       }
       if (!item.nil && item.files.length > 0 && !prog.photos) {
         prog.photos = true
+        onStage?.(`Compressing & uploading ${item.files.length} photo${item.files.length > 1 ? 's' : ''}…`)
         try {
           const small = await compressAll(item.files)
           await eventService.uploadPhotos(prog.id, small)
@@ -279,15 +362,18 @@ export default function MonthlyReportPage() {
           toast.error(`${step.label}: saved, but the photos could not be uploaded. ${why}`)
         }
       }
+      onStage?.('Submitting to coordinator…')
       await eventService.submit(prog.id)
       return
     }
 
     const service = step.type === 'publication' ? publicationService : patentService
     if (!prog.id) {
+      onStage?.('Saving entry…')
       const res = await service.create(item.payload)
       prog.id = res.data._id
     }
+    onStage?.('Submitting to coordinator…')
     await service.submit(prog.id)
   }
 
@@ -295,6 +381,7 @@ export default function MonthlyReportPage() {
     setSubmitting(true)
     const next = { ...results }
 
+    const queue = []
     for (const step of STEPS) {
       const entry = entries[step.category]
       // A plain section marked "nothing to report" is still sent, as a NIL entry.
@@ -302,17 +389,87 @@ export default function MonthlyReportPage() {
         step.type === 'simple' && entry?.skipped
           ? [{ uid: 'nil', nil: true, date: '', description: '', files: [] }]
           : entry?.items || []
-      for (const [idx, item] of items.entries()) {
+      items.forEach((item, idx) => {
         const k = itemKey(step, item)
-        if (next[k]?.state === 'sent') continue
-        try {
-          await sendItem(step, item, k, idx + 1, items.length)
-          next[k] = { state: 'sent' }
-        } catch (err) {
-          next[k] = { state: 'error', message: errorMessage(err) }
+        if (next[k]?.state !== 'sent') {
+          queue.push({ step, item, k, nth: idx + 1, total: items.length })
         }
-        setResults({ ...next })
+      })
+    }
+
+    const total = queue.length
+    const totalPhotos = queue.reduce((n, q) => n + (q.item.files?.length || 0), 0)
+    const startedAt = Date.now()
+    const initialEta = Math.max(2, Math.ceil(total * 0.8 + totalPhotos * 0.7))
+
+    setSubmitModal({
+      phase: 'submitting',
+      total,
+      completed: 0,
+      currentLabel: queue[0]?.step.label || 'Preparing report…',
+      currentDetail: 'Starting submission…',
+      etaSeconds: initialEta,
+      log: queue.map((q, i) => ({
+        key: q.k,
+        label: q.total > 1 ? `${q.step.label} (${q.nth}/${q.total})` : q.step.label,
+        status: i === 0 ? 'active' : 'pending',
+      })),
+      redirectIn: null,
+    })
+
+    let completedCount = 0
+    for (let i = 0; i < queue.length; i += 1) {
+      const { step, item, k, nth, total: groupTotal } = queue[i]
+      const entryLabel = groupTotal > 1 ? `${step.label} (${nth}/${groupTotal})` : step.label
+
+      setSubmitModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              currentLabel: entryLabel,
+              currentDetail: 'Submitting…',
+              log: prev.log.map((row) =>
+                row.key === k ? { ...row, status: 'active' } : row
+              ),
+            }
+          : prev
+      )
+
+      let itemStatus = 'done'
+      let itemErr = ''
+      try {
+        await sendItem(step, item, k, nth, groupTotal, (stage) => {
+          setSubmitModal((prev) =>
+            prev ? { ...prev, currentDetail: stage } : prev
+          )
+        })
+        next[k] = { state: 'sent' }
+      } catch (err) {
+        const msg = errorMessage(err)
+        next[k] = { state: 'error', message: msg }
+        itemStatus = 'error'
+        itemErr = msg
       }
+      setResults({ ...next })
+
+      completedCount += 1
+      const remaining = total - completedCount
+      const elapsed = Date.now() - startedAt
+      const avgMs = elapsed / Math.max(1, completedCount)
+      const nextEta = remaining > 0 ? Math.max(1, Math.ceil((avgMs * remaining) / 1000)) : 0
+
+      setSubmitModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              completed: completedCount,
+              etaSeconds: nextEta,
+              log: prev.log.map((row) =>
+                row.key === k ? { ...row, status: itemStatus, error: itemErr } : row
+              ),
+            }
+          : prev
+      )
     }
 
     setSubmitting(false)
@@ -323,9 +480,34 @@ export default function MonthlyReportPage() {
       } catch {
         /* ignore */
       }
+      clearDraftPhotos(key)
       setFinished(true)
+      setSubmitModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: 'success',
+              completed: total,
+              etaSeconds: 0,
+              currentLabel: 'All sections submitted!',
+              currentDetail: 'Your Monthly Progress Report has been sent to your coordinator.',
+              redirectIn: 4,
+            }
+          : prev
+      )
       window.scrollTo({ top: 0 })
     } else {
+      setSubmitModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: 'error',
+              etaSeconds: 0,
+              currentLabel: `${failed} section${failed > 1 ? 's' : ''} could not be submitted`,
+              currentDetail: 'Review the highlighted items below, fix any issues, and retry.',
+            }
+          : prev
+      )
       toast.error(`${failed} section${failed > 1 ? 's' : ''} could not be submitted. Fix them and retry.`)
     }
   }
@@ -382,32 +564,235 @@ export default function MonthlyReportPage() {
     )
   }
 
+  const submitModalPortal = submitModal
+    ? createPortal(
+        (() => {
+          const total = Math.max(1, submitModal.total)
+          const pct = Math.min(100, Math.round((submitModal.completed / total) * 100))
+          const remaining = Math.max(0, submitModal.total - submitModal.completed)
+          const modalRingLen = 2 * Math.PI * 38
+          const isSuccess = submitModal.phase === 'success'
+          const isError = submitModal.phase === 'error'
+
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101828]/55 backdrop-blur-sm animate-[fadeIn_0.15s_ease-out]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="submit-progress-title"
+            >
+              <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E4E7EC] overflow-hidden">
+                {/* Top Navy & Gold Banner */}
+                <div className="bg-gradient-to-r from-[#1B2340] via-[#1F1938] to-[#241C42] px-6 py-4 text-white flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#E0B563] font-semibold">
+                      Monthly Progress Report
+                    </p>
+                    <h2 id="submit-progress-title" className="font-serif text-lg font-semibold mt-0.5">
+                      {isSuccess
+                        ? 'Report Submitted'
+                        : isError
+                          ? 'Attention Needed'
+                          : 'Submitting Report'}
+                    </h2>
+                  </div>
+                  {submitModal.phase === 'submitting' && (
+                    <span className="px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium text-[#E0B563] tabular-nums">
+                      ~{submitModal.etaSeconds}s left
+                    </span>
+                  )}
+                </div>
+
+                {/* Progress Ring & Live Status */}
+                <div className="p-6 space-y-5">
+                  <div className="flex flex-col items-center text-center">
+                    <div className="relative w-24 h-24">
+                      <svg width="96" height="96" viewBox="0 0 96 96" className="-rotate-90">
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r="38"
+                          fill="none"
+                          stroke="#F2F4F7"
+                          strokeWidth="7"
+                        />
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r="38"
+                          fill="none"
+                          stroke={isSuccess ? '#2E7D5B' : isError ? '#B42318' : '#C9962C'}
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                          strokeDasharray={modalRingLen}
+                          strokeDashoffset={modalRingLen * (1 - pct / 100)}
+                          className="transition-all duration-300"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        {isSuccess ? (
+                          <CheckCircle2 size={32} className="text-[#2E7D5B]" />
+                        ) : isError ? (
+                          <AlertCircle size={32} className="text-[#B42318]" />
+                        ) : (
+                          <>
+                            <span className="text-lg font-bold text-[#1B2340] tabular-nums">
+                              {pct}%
+                            </span>
+                            <span className="text-[10px] text-[#667085] tabular-nums">
+                              {submitModal.completed}/{submitModal.total}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="text-sm font-semibold text-[#1B2340] mt-3">
+                      {submitModal.currentLabel}
+                    </p>
+                    <p className="text-xs text-[#667085] mt-1">
+                      {submitModal.currentDetail}
+                    </p>
+                  </div>
+
+                  {/* Linear Progress Bar + Countdown */}
+                  <div>
+                    <div className="w-full h-2 rounded-full bg-[#F2F4F7] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          isSuccess
+                            ? 'bg-[#2E7D5B]'
+                            : isError
+                              ? 'bg-[#B42318]'
+                              : 'bg-gradient-to-r from-[#C9962C] to-[#E0B563]'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#667085] mt-1.5 tabular-nums">
+                      <span>
+                        {isSuccess
+                          ? 'All sections verified and sent'
+                          : `${remaining} item${remaining === 1 ? '' : 's'} remaining`}
+                      </span>
+                      {submitModal.phase === 'submitting' && (
+                        <span>Est. {submitModal.etaSeconds}s</span>
+                      )}
+                      {isSuccess && submitModal.redirectIn !== null && (
+                        <span className="text-[#2E7D5B] font-medium">
+                          Dashboard in {submitModal.redirectIn}s…
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Scrollable Mini Checklist */}
+                  <ul className="max-h-44 overflow-y-auto divide-y divide-[#F2F4F7] border border-[#E4E7EC] rounded-lg bg-[#FCFCFD] text-xs">
+                    {submitModal.log.map((row) => (
+                      <li key={row.key} className="px-3 py-2 flex items-center gap-2.5">
+                        {row.status === 'done' ? (
+                          <Check size={13} className="text-[#2E7D5B] shrink-0" />
+                        ) : row.status === 'active' ? (
+                          <Loader2 size={13} className="text-[#C9962C] animate-spin shrink-0" />
+                        ) : row.status === 'error' ? (
+                          <AlertCircle size={13} className="text-[#B42318] shrink-0" />
+                        ) : (
+                          <span className="w-3 h-3 rounded-full border border-[#D0D5DD] shrink-0" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`truncate ${
+                              row.status === 'active'
+                                ? 'font-semibold text-[#1B2340]'
+                                : row.status === 'error'
+                                  ? 'font-medium text-[#B42318]'
+                                  : 'text-[#475467]'
+                            }`}
+                          >
+                            {row.label}
+                          </p>
+                          {row.error && (
+                            <p className="text-[11px] text-[#B42318] truncate">{row.error}</p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Footer Actions */}
+                  {submitModal.phase === 'submitting' ? (
+                    <p className="text-[11px] text-center text-[#98A2B3]">
+                      Please keep this tab open until submission finishes.
+                    </p>
+                  ) : isSuccess ? (
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setSubmitModal(null)}
+                        className={outline}
+                      >
+                        Stay here
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubmitModal(null)
+                          navigate('/dashboard')
+                        }}
+                        className={gold}
+                      >
+                        Back to Dashboard
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setSubmitModal(null)}
+                        className={gold}
+                      >
+                        Close &amp; fix errors
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        })(),
+        document.body
+      )
+    : null
+
   if (finished) {
     const sentCount = Object.values(results).filter((r) => r.state === 'sent').length
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-10 text-center space-y-3">
-        <CheckCircle2 size={40} className="mx-auto text-[#2E7D5B]" />
-        <h1 className="font-serif font-semibold text-2xl text-[#1B2340]">Report submitted</h1>
-        <p className="text-sm text-[#667085] max-w-md mx-auto">
-          {sentCount} item{sentCount === 1 ? '' : 's'} sent to your coordinator for review.
-        </p>
-        <div className="flex justify-center gap-3 pt-2">
-          <button onClick={() => navigate('/dashboard')} className={gold}>Back to Dashboard</button>
-          <button
-            onClick={() => {
-              progress.current = {}
-              setEntries({})
-              setResults({})
-              setConfirmed(false)
-              setFinished(false)
-              goTo(0)
-            }}
-            className={outline}
-          >
-            Start another report
-          </button>
+      <>
+        <div className="bg-white border border-[#E4E7EC] rounded-lg p-10 text-center space-y-3">
+          <CheckCircle2 size={40} className="mx-auto text-[#2E7D5B]" />
+          <h1 className="font-serif font-semibold text-2xl text-[#1B2340]">Report submitted</h1>
+          <p className="text-sm text-[#667085] max-w-md mx-auto">
+            {sentCount} item{sentCount === 1 ? '' : 's'} sent to your coordinator for review.
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
+            <button onClick={() => navigate('/dashboard')} className={gold}>Back to Dashboard</button>
+            <button
+              onClick={() => {
+                progress.current = {}
+                setEntries({})
+                setResults({})
+                setConfirmed(false)
+                setFinished(false)
+                goTo(0)
+              }}
+              className={outline}
+            >
+              Start another report
+            </button>
+          </div>
         </div>
-      </div>
+        {submitModalPortal}
+      </>
     )
   }
 
@@ -560,7 +945,10 @@ export default function MonthlyReportPage() {
   const stepView = (() => {
     if (step.type === 'simple') {
       const firstIsBlank =
-        items.length === 1 && !items[0].description?.trim() && !(items[0].files?.length > 0)
+        items.length === 1 &&
+        !items[0].description?.trim() &&
+        !items[0].descriptionAfter?.trim() &&
+        !(items[0].files?.length > 0)
       return (
         <div className="space-y-5">
           {entry?.skipped ? (
@@ -837,7 +1225,7 @@ export default function MonthlyReportPage() {
 
       {showRestored && (
         <div className="flex items-center justify-between gap-3 bg-[#EFF4FF] text-[#1B2340] text-sm rounded-lg px-4 py-3">
-          <span>Your saved draft was restored. Photos aren&apos;t kept on refresh — re-attach them if needed.</span>
+          <span>Your saved draft and attached photos were restored.</span>
           <button type="button" onClick={() => setShowRestored(false)} className="text-xs font-medium hover:underline shrink-0">
             Dismiss
           </button>
@@ -950,6 +1338,7 @@ export default function MonthlyReportPage() {
           {reviewing ? reviewView : stepView}
         </main>
       </div>
+      {submitModalPortal}
     </div>
   )
 }

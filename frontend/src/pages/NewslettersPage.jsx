@@ -1,14 +1,30 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  Calendar,
+  Eye,
+  Printer,
+  Send,
+  Trash2,
+  X,
+} from 'lucide-react'
 import newsletterService from '../services/newsletterService'
-import templateService from '../services/templateService'
-import exportService from '../services/exportService'
+import reportService from '../services/reportService'
 import usePermissions from '../hooks/usePermissions'
 import { PERMISSIONS } from '../config/permissions'
 import Pagination from '../components/common/Pagination'
-import { formatDate, formatDateTime, formatDateRange } from '../utils/date'
+import { formatDate, formatDateTime } from '../utils/date'
 import PageHeader from '../components/common/PageHeader'
-import { useLocation, useNavigate } from 'react-router-dom'
+import FormattedBmsitReportDocument from '../components/report/FormattedBmsitReportDocument'
+import {
+  LiveCountdownClock,
+  PublishNewsletterModal,
+  ScheduleNewsletterModal,
+} from '../components/newsletter/NewsletterPublishScheduleModals'
 
 const TABS = [
   { key: '', label: 'All' },
@@ -18,21 +34,10 @@ const TABS = [
 ]
 
 const STATUS_STYLES = {
-  DRAFT: 'bg-[#F2F4F7] text-[#667085]',
-  SCHEDULED: 'bg-[#FBF3E7] text-[#B07C1F]',
+  DRAFT: 'bg-amber-100 text-amber-800',
+  SCHEDULED: 'bg-[#EEF2FF] text-[#1B2340]',
   PUBLISHED: 'bg-[#ECFDF3] text-[#067647]',
-  ARCHIVED: 'bg-[#F2F4F7] text-[#667085]',
-}
-
-const INPUT_CLASS =
-  'w-full px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]'
-const LABEL_CLASS = 'block text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold mb-1'
-
-// "YYYY-MM-DDTHH:mm" in local time, used as the minimum for the schedule picker.
-const nowForInput = () => {
-  const d = new Date()
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 16)
+  ARCHIVE: 'bg-[#F2F4F7] text-[#667085]',
 }
 
 export default function NewslettersPage() {
@@ -40,13 +45,18 @@ export default function NewslettersPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const isAdmin = role === 'SUPER_ADMIN'
-  const canGenerate = can(PERMISSIONS.NEWSLETTER_GENERATE)
   const canManage = can(PERMISSIONS.NEWSLETTER_PUBLISH)
-  const canExport = can(PERMISSIONS.EXPORT_VIEW)
-  // Only the Admin sees drafts and scheduled issues.
   const visibleTabs = canManage ? TABS : TABS.filter((t) => t.key === 'PUBLISHED')
 
-  // List
+  // Master Consolidated Reports (Admin only)
+  const [masterReports, setMasterReports] = useState([])
+  const [masterLoading, setMasterLoading] = useState(false)
+  const [previewMaster, setPreviewMaster] = useState(null)
+  const [creatingFromMasterId, setCreatingFromMasterId] = useState(null)
+  const [confirmDeleteMasterId, setConfirmDeleteMasterId] = useState(null)
+  const [deletingMasterId, setDeletingMasterId] = useState(null)
+
+  // Newsletters list
   const [newsletters, setNewsletters] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -54,25 +64,31 @@ export default function NewslettersPage() {
   const [page, setPage] = useState(1)
   const [pagination, setPagination] = useState({ totalPages: 1 })
 
-  // Card actions
-  const [expandedId, setExpandedId] = useState(null)
-  const [schedulingId, setSchedulingId] = useState(null)
-  const [scheduleDate, setScheduleDate] = useState('')
-  const [actioningId, setActioningId] = useState(null)
-  const [publishConfirmId, setPublishConfirmId] = useState(null)
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null)
-  const [exporting, setExporting] = useState(false)
+  // Preview Modal State
+  const [previewItem, setPreviewItem] = useState(null)
+  const [loadingPreviewId, setLoadingPreviewId] = useState(null)
 
-  // Generate panel
-  const [panelOpen, setPanelOpen] = useState(false)
-  const [templates, setTemplates] = useState([])
-  const [templatesLoading, setTemplatesLoading] = useState(false)
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
-  const [templateId, setTemplateId] = useState('')
-  const [confirming, setConfirming] = useState(false)
-  const [generating, setGenerating] = useState(false)
-  const [formError, setFormError] = useState('')
+  // Card & Modal actions
+  const [scheduleModalItem, setScheduleModalItem] = useState(null)
+  const [publishModalItem, setPublishModalItem] = useState(null)
+  const [actioningId, setActioningId] = useState(null)
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null)
+  const [highlightedNewsletterId, setHighlightedNewsletterId] = useState(null)
+
+  const loadMasterReports = useCallback(async () => {
+    if (!isAdmin) return []
+    setMasterLoading(true)
+    try {
+      const res = await reportService.getMasterReports()
+      const list = Array.isArray(res?.data) ? res.data : []
+      setMasterReports(list)
+      return list
+    } catch {
+      return []
+    } finally {
+      setMasterLoading(false)
+    }
+  }, [isAdmin])
 
   const load = useCallback(
     async (pageNum = 1, status = tab) => {
@@ -99,71 +115,92 @@ export default function NewslettersPage() {
   }, [tab])
 
   useEffect(() => {
+    loadMasterReports()
+  }, [loadMasterReports])
+
+  const openPreviewModal = async (newsletterOrId) => {
+    const id = typeof newsletterOrId === 'string' ? newsletterOrId : newsletterOrId?._id
+    if (!id) return
+    setLoadingPreviewId(id)
+    try {
+      const res = await newsletterService.getById(id)
+      setPreviewItem(res?.data || (typeof newsletterOrId === 'object' ? newsletterOrId : null))
+    } catch {
+      if (typeof newsletterOrId === 'object') setPreviewItem(newsletterOrId)
+      else toast.error('Could not load newsletter preview.')
+    } finally {
+      setLoadingPreviewId(null)
+    }
+  }
+
+  // Handle redirect after Consolidate or Reports -> Preview Report
+  useEffect(() => {
     const newsletterId = location.state?.newsletterId
-    if (!newsletterId) return
+    const masterReportId = location.state?.masterReportId
+    if (!newsletterId && !masterReportId) return
 
-    setExpandedId(newsletterId)
-    setTab('DRAFT')
     navigate(location.pathname, { replace: true, state: null })
-  }, [location.pathname, location.state, navigate])
 
-  const openPanel = async () => {
-    setPanelOpen(true)
-    if (templates.length > 0 || templatesLoading) return
-    setTemplatesLoading(true)
-    try {
-      const response = await templateService.getAll({}, 1, 100)
-      setTemplates(Array.isArray(response?.data) ? response.data : [])
-    } catch (err) {
-      // Not fatal: the backend falls back to the default template.
-      setTemplates([])
-    } finally {
-      setTemplatesLoading(false)
-    }
-  }
-
-  const closePanel = () => {
-    setPanelOpen(false)
-    setConfirming(false)
-    setFormError('')
-  }
-
-  const handleReview = (e) => {
-    e.preventDefault()
-    setFormError('')
-    if (!startDate || !endDate) {
-      setFormError('Choose a start and end date for the reporting period.')
+    if (newsletterId) {
+      setPreviewMaster(null)
+      setPreviewItem(null)
+      setTab('')
+      setHighlightedNewsletterId(newsletterId)
+      load(1, '')
       return
     }
-    if (new Date(startDate) > new Date(endDate)) {
-      setFormError('The start date must be before the end date.')
-      return
+
+    if (masterReportId) {
+      loadMasterReports().then((list) => {
+        const match = list.find((m) => m._id === masterReportId)
+        if (match) setPreviewMaster(match)
+      })
     }
-    setConfirming(true)
+  }, [location.pathname, location.state, navigate, load, loadMasterReports])
+
+  useEffect(() => {
+    if (!highlightedNewsletterId) return
+    const timer = setTimeout(() => {
+      const el = document.getElementById(`newsletter-card-${highlightedNewsletterId}`)
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 100)
+    const clearTimer = setTimeout(() => setHighlightedNewsletterId(null), 5000)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(clearTimer)
+    }
+  }, [highlightedNewsletterId, newsletters])
+
+  const handleGenerateFromMaster = async (masterId) => {
+    if (!masterId) return
+    setCreatingFromMasterId(masterId)
+    try {
+      const res = await newsletterService.generateFromConsolidatedReport(masterId)
+      toast.success(res.message || 'Final newsletter is ready below!')
+      setPreviewMaster(null)
+      setPreviewItem(null)
+      setTab('')
+      await Promise.all([load(1, ''), loadMasterReports()])
+      if (res?.data?._id) setHighlightedNewsletterId(res.data._id)
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not generate final newsletter.')
+    } finally {
+      setCreatingFromMasterId(null)
+    }
   }
 
-  const handleGenerate = async () => {
-    setGenerating(true)
-    setFormError('')
+  const handleDeleteMasterReport = async (master) => {
+    setDeletingMasterId(master._id)
     try {
-      const response = await newsletterService.generate(startDate, endDate, templateId || undefined)
-      const created = response.data
-      toast.success('Newsletter generated and saved as a draft')
-      closePanel()
-      setStartDate('')
-      setEndDate('')
-      setTemplateId('')
-      // Show the new draft at the top of the Drafts tab, preview open.
-      setTab('DRAFT')
-      await load(1, 'DRAFT')
-      setExpandedId(created?._id || null)
+      await reportService.deleteMasterReport(master._id)
+      setConfirmDeleteMasterId(null)
+      if (previewMaster?._id === master._id) setPreviewMaster(null)
+      toast.success(`Deleted consolidated report "${master.name}".`)
+      loadMasterReports()
     } catch (err) {
-      const message = err.response?.data?.message || 'Could not generate a newsletter for this period.'
-      setFormError(message)
-      setConfirming(false)
-      toast.error(message)
+      toast.error(err.response?.data?.message || 'Could not delete consolidated report.')
     } finally {
-      setGenerating(false)
+      setDeletingMasterId(null)
     }
   }
 
@@ -172,34 +209,30 @@ export default function NewslettersPage() {
     try {
       await newsletterService.publish(id)
       toast.success('Newsletter published and emailed')
-      setPublishConfirmId(null)
-      await load(page)
+      setPublishModalItem(null)
+      if (previewItem?._id === id) setPreviewItem(null)
+      await Promise.all([load(page), loadMasterReports()])
     } catch (err) {
       const message = err.response?.data?.message || 'Could not publish this newsletter.'
       setError(message)
       toast.error(message)
-      setPublishConfirmId(null)
+      setPublishModalItem(null)
     } finally {
       setActioningId(null)
     }
   }
 
-  const handleSchedule = async (id) => {
-    if (!scheduleDate) {
-      toast.error('Choose a date and time to schedule.')
-      return
-    }
-    if (new Date(scheduleDate).getTime() <= Date.now()) {
+  const handleSchedule = async (id, isoDateString) => {
+    if (!isoDateString || new Date(isoDateString).getTime() <= Date.now()) {
       toast.error('Choose a date and time in the future.')
       return
     }
     setActioningId(id)
     try {
-      await newsletterService.schedule(id, new Date(scheduleDate).toISOString())
+      await newsletterService.schedule(id, isoDateString)
       toast.success('Newsletter scheduled')
-      setSchedulingId(null)
-      setScheduleDate('')
-      await load(page)
+      setScheduleModalItem(null)
+      await Promise.all([load(page), loadMasterReports()])
     } catch (err) {
       const message = err.response?.data?.message || 'Could not schedule this newsletter.'
       setError(message)
@@ -214,7 +247,8 @@ export default function NewslettersPage() {
       await newsletterService.delete(id)
       toast.success('Newsletter deleted')
       setDeleteConfirmId(null)
-      await load(page)
+      if (previewItem?._id === id) setPreviewItem(null)
+      await Promise.all([load(page), loadMasterReports()])
     } catch (err) {
       const message = err.response?.data?.message || 'Could not delete this newsletter.'
       setError(message)
@@ -222,417 +256,525 @@ export default function NewslettersPage() {
     }
   }
 
-  const handleExport = async () => {
-    try {
-      setExporting(true)
-      const response = await exportService.exportNewsletters({}, 'EXCEL')
-      exportService.downloadFile(response.data, `newsletters_${Date.now()}.xlsx`)
-      toast.success('Newsletters exported')
-    } catch (err) {
-      toast.error('Could not export newsletters.')
-    } finally {
-      setExporting(false)
+  const printLegacyIframe = (html) => {
+    const win = window.open('', '_blank', 'width=960,height=800')
+    if (!win) {
+      window.print()
+      return
     }
+    win.document.open()
+    win.document.write(html || '')
+    win.document.close()
+    win.focus()
+    setTimeout(() => win.print(), 350)
   }
 
-  const selectedTemplateLabel = (() => {
-    if (!templateId) return 'Default / MPR template'
-    const t = templates.find((tpl) => tpl._id === templateId)
-    return t ? `${t.name}${t.isMprTemplate ? ' (MPR)' : ''}` : 'Selected template'
-  })()
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 font-sans">
       {isAdmin ? (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <p className="max-w-2xl text-sm text-[#667085]">
-            Review monthly drafts or turn consolidated coordinator submissions into a formatted newsletter. Preview every draft before publishing or scheduling it.
-          </p>
-          <div className="flex flex-wrap gap-2 sm:justify-end">
-            {canExport && (
-              <button
-                type="button"
-                onClick={handleExport}
-                disabled={exporting}
-                title="Download all newsletters as an Excel file"
-                className="text-sm font-medium px-4 py-2 rounded-lg border border-[#C9962C] text-[#1B2340] hover:bg-[#C9962C]/10 disabled:opacity-60"
-              >
-                {exporting ? 'Exporting…' : 'Export Excel'}
-              </button>
-            )}
-            {canGenerate && !panelOpen && (
-              <button
-                type="button"
-                onClick={openPanel}
-                className="text-sm font-semibold px-4 py-2 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] hover:brightness-105 transition-all"
-              >
-                + New newsletter
-              </button>
-            )}
+        <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div>
+            <h2 className="text-base font-semibold text-[#1B2340]">
+              Final Consolidated Reports &amp; Newsletters
+            </h2>
+            <p className="text-xs text-[#667085] mt-0.5">
+              Preview consolidated institutional reports, export PDF, generate the final newsletter, schedule, or publish via email.
+            </p>
+          </div>
+
+          <div className="pt-3 border-t border-[#F2F4F7] flex flex-wrap items-center gap-2 text-xs text-[#475467]">
+            <button
+              type="button"
+              onClick={() => navigate('/reports')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F8F9FB] border border-[#E4E7EC] font-medium text-[#1B2340] hover:border-[#C9962C] cursor-pointer"
+            >
+              <span className="w-4 h-4 rounded-full bg-[#1B2340] text-white text-[10px] font-bold flex items-center justify-center">
+                1
+              </span>
+              Consolidate Coordinator Reports
+            </button>
+            <ArrowRight size={13} className="text-[#98A2B3]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFFBF2] border border-[#F4DBA3] font-medium text-[#8F6317]">
+              <span className="w-4 h-4 rounded-full bg-[#C9962C] text-[#1B2340] text-[10px] font-bold flex items-center justify-center">
+                2
+              </span>
+              Preview Final Consolidated Report &amp; Export PDF
+            </span>
+            <ArrowRight size={13} className="text-[#98A2B3]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F0F9F4] border border-[#B7E4CE] font-medium text-[#067647]">
+              <span className="w-4 h-4 rounded-full bg-[#067647] text-white text-[10px] font-bold flex items-center justify-center">
+                3
+              </span>
+              Generate Newsletter &amp; Publish
+            </span>
           </div>
         </div>
       ) : (
-      <PageHeader
-        title="Newsletters"
-        description={canManage
-          ? 'The monthly college newsletter is drafted for you on the last day of each month. Review it, then publish or schedule it.'
-          : 'Published college newsletters.'}
-      >
-          {canExport && (
-            <button
-              type="button"
-              onClick={handleExport}
-              disabled={exporting}
-              title="Download all newsletters as an Excel file"
-              className="text-sm font-medium px-4 py-2 rounded-md border border-[#C9962C] text-[#1B2340] hover:bg-[#C9962C]/10 disabled:opacity-60"
-            >
-              {exporting ? 'Exporting…' : 'Export Excel'}
-            </button>
-          )}
-          {canGenerate && !panelOpen && (
-            <button
-              type="button"
-              onClick={openPanel}
-              className="text-sm font-semibold px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
-            >
-              + New newsletter
-            </button>
-          )}
-      </PageHeader>
+        <PageHeader
+          title="Newsletters"
+          description={
+            canManage
+              ? 'Review drafted monthly college newsletters, preview PDF pages, then schedule or publish.'
+              : 'Published college newsletters.'
+          }
+        />
       )}
 
-      {panelOpen && canGenerate && (
-        <form
-          onSubmit={handleReview}
-          className="bg-white border border-[#E4E7EC] rounded-lg p-5 space-y-4"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h3 className="font-semibold text-[#1B2340]">New newsletter</h3>
-              <p className="text-xs text-[#667085] mt-1">
-                Every approved event, publication, patent, achievement and NPTEL course in this period
-                is compiled into a draft.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={closePanel}
-              disabled={generating}
-              className="text-xs text-[#667085] hover:underline disabled:opacity-50"
-            >
-              Close
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label htmlFor="nl-start" className={LABEL_CLASS}>Period start</label>
-              <input
-                id="nl-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => {
-                  setStartDate(e.target.value)
-                  setConfirming(false)
-                }}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label htmlFor="nl-end" className={LABEL_CLASS}>Period end</label>
-              <input
-                id="nl-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value)
-                  setConfirming(false)
-                }}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div>
-              <label htmlFor="nl-template" className={LABEL_CLASS}>Template</label>
-              <select
-                id="nl-template"
-                value={templateId}
-                onChange={(e) => {
-                  setTemplateId(e.target.value)
-                  setConfirming(false)
-                }}
-                disabled={templatesLoading}
-                className={`${INPUT_CLASS} disabled:opacity-60`}
-              >
-                <option value="">
-                  {templatesLoading ? 'Loading templates...' : 'Default / MPR template'}
-                </option>
-                {templates.map((t) => (
-                  <option key={t._id} value={t._id}>
-                    {t.name}
-                    {t.isMprTemplate ? ' (MPR)' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {formError && (
-            <div className="px-4 py-3 rounded-md bg-red-50 text-red-700 text-sm border border-red-200">
-              {formError}
-            </div>
-          )}
-
-          {!confirming ? (
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
-            >
-              Generate newsletter
-            </button>
-          ) : (
-            <div className="bg-[#F5F6F8] border border-[#E4E7EC] rounded-md p-4 space-y-3">
-              <p className="text-sm text-[#1B2340]">
-                This will compile a draft for <strong>{formatDateRange(startDate, endDate)}</strong> using{' '}
-                <strong>{selectedTemplateLabel}</strong> and advance the newsletter issue number. If you
-                delete the draft afterward, fix the issue number in Settings.
-              </p>
-              <div className="flex gap-2">
+      {/* Consolidated Master Reports + Newsletters */}
+      <div className="space-y-6">
+          {/* Consolidated Master Reports Section (Admin only) */}
+          {isAdmin && (masterLoading || masterReports.length > 0) && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Award size={16} className="text-[#067647]" />
+                  <h3 className="text-sm font-semibold text-[#1B2340] tabular-nums">
+                    Consolidated Master Reports ({masterReports.length})
+                  </h3>
+                </div>
                 <button
                   type="button"
-                  disabled={generating}
-                  onClick={handleGenerate}
-                  className="px-4 py-2 rounded-md bg-[#1B2340] text-white text-sm font-medium hover:bg-[#242b52] disabled:opacity-50"
+                  onClick={() => navigate('/reports')}
+                  className="text-xs font-semibold text-[#8F6317] hover:underline cursor-pointer"
                 >
-                  {generating ? 'Generating...' : 'Confirm & generate'}
-                </button>
-                <button
-                  type="button"
-                  disabled={generating}
-                  onClick={() => setConfirming(false)}
-                  className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-white disabled:opacity-50"
-                >
-                  Cancel
+                  + Consolidate More in Reports
                 </button>
               </div>
+
+              {masterLoading && masterReports.length === 0 ? (
+                <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 text-xs text-[#667085]">
+                  Loading consolidated reports…
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {masterReports.map((master) => {
+                    const items = Array.isArray(master.curatedItems) ? master.curatedItems : []
+                    const sourceClusters = [
+                      ...new Set(
+                        (master.sourceReportIds || []).map((sr) => sr?.cluster).filter(Boolean)
+                      ),
+                    ]
+                    const isConfirmingDelete = confirmDeleteMasterId === master._id
+                    const isDeleting = deletingMasterId === master._id
+                    const hasNewsletter = Boolean(master.newsletter)
+
+                    return (
+                      <div
+                        key={master._id}
+                        className="bg-[#FAFDFB] border border-[#B7E4CE] rounded-xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                              {master.name}
+                            </h4>
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF3] text-[#067647]">
+                              Consolidated Master Report
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#1B2340]">
+                              {items.length} formatted {items.length === 1 ? 'entry' : 'entries'}
+                            </span>
+                            {hasNewsletter && (
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFFBF2] border border-[#F4DBA3] text-[#8F6317]">
+                                Newsletter: {master.newsletter.status}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-[#667085]">
+                            Merged {master.summary?.totalCoordinators || master.sourceReportIds?.length || 0}{' '}
+                            coordinator report(s)
+                            {sourceClusters.length > 0 ? ` (${sourceClusters.join(', ')})` : ''} ·{' '}
+                            {new Date(master.summary?.consolidatedAt || master.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewMaster(master)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            <Eye size={13} /> Preview &amp; Export PDF
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={creatingFromMasterId === master._id || items.length === 0}
+                            onClick={() => handleGenerateFromMaster(master._id)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-xs font-bold disabled:opacity-50 cursor-pointer"
+                          >
+                            <BookOpen size={13} />
+                            {creatingFromMasterId === master._id
+                              ? 'Generating…'
+                              : hasNewsletter
+                              ? 'Open Final Newsletter'
+                              : 'Generate Final Newsletter'}
+                          </button>
+
+                          {isConfirmingDelete ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => handleDeleteMasterReport(master)}
+                                className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                              >
+                                {isDeleting ? 'Deleting…' : 'Confirm Delete'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => setConfirmDeleteMasterId(null)}
+                                className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteMasterId(master._id)}
+                              title="Delete consolidated report and restore coordinator reports to Pending"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                            >
+                              <Trash2 size={13} /> Delete
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )}
-        </form>
-      )}
 
-      <div className="flex flex-wrap gap-2">
-        {visibleTabs.map((t) => (
-          <button
-            key={t.key || 'all'}
-            type="button"
-            onClick={() => {
-              setTab(t.key)
-              setExpandedId(null)
-            }}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-              tab === t.key
-                ? 'bg-[#1B2340] text-white border-[#1B2340]'
-                : 'bg-white text-[#667085] border-[#E4E7EC] hover:bg-[#F5F6F8]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="text-sm text-[#B42318]">{error}</p>}
-
-      {loading ? (
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white border border-[#E4E7EC] rounded-lg p-5 space-y-2">
-              <div className="h-4 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
-              <div className="h-3 w-1/4 bg-[#F2F4F7] rounded animate-pulse" />
-            </div>
-          ))}
-        </div>
-      ) : newsletters.length === 0 ? (
-        <div className="bg-white border border-dashed border-[#E4E7EC] rounded-lg p-10 text-center">
-          <p className="text-sm text-[#667085]">
-            {canManage
-              ? tab ? 'No newsletters in this tab.' : 'No newsletters yet.'
-              : 'No newsletters have been published yet.'}
-            {canGenerate && !tab && ' Use "New newsletter" to create the first one.'}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {newsletters.map((newsletter) => {
-            const id = newsletter._id
-            const isExpanded = expandedId === id
-            const isScheduling = schedulingId === id
-            const isActioning = actioningId === id
-            const isDraftOrScheduled = newsletter.status === 'DRAFT' || newsletter.status === 'SCHEDULED'
-
-            return (
-              <div
-                key={id}
-                className="bg-white border border-[#E4E7EC] rounded-lg p-5 hover:shadow-sm transition-shadow"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-semibold text-[#1B2340]">{newsletter.name}</h3>
-                    <p className="text-xs text-[#667085] mt-1">
-                      {newsletter.periodStartDate && formatDate(newsletter.periodStartDate)}
-                      {newsletter.periodEndDate && ` – ${formatDate(newsletter.periodEndDate)}`}
-                      {' · '}
-                      {newsletter.department?.name || 'College-wide'}
-                      {newsletter.recipients?.totalCount != null &&
-                        ` · ${newsletter.recipients.totalCount} items`}
-                    </p>
-                    {newsletter.sourceReport && (
-                      <p className="mt-1 text-xs font-medium text-[#9A6B17]">
-                        Built from consolidated coordinator submissions
-                      </p>
-                    )}
-                    {newsletter.status === 'PUBLISHED' && (
-                      <p className="text-xs text-[#667085] mt-1">
-                        Sent to {newsletter.deliveryStats?.totalSent ?? 0} recipients
-                        {newsletter.deliveryStats?.delivered != null &&
-                          ` · ${newsletter.deliveryStats.delivered} delivered`}
-                      </p>
-                    )}
-                    {newsletter.status === 'SCHEDULED' && newsletter.scheduledFor && (
-                      <p className="text-xs text-[#667085] mt-1">
-                        Scheduled for {formatDateTime(newsletter.scheduledFor)}
-                      </p>
-                    )}
-                  </div>
-                  <span
-                    className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-medium ${
-                      STATUS_STYLES[newsletter.status] || 'bg-[#F2F4F7] text-[#667085]'
+          {/* Status Filter Pills for Newsletters */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                {visibleTabs.map((t) => (
+                  <button
+                    key={t.key || 'all'}
+                    type="button"
+                    onClick={() => setTab(t.key)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                      tab === t.key
+                        ? 'bg-[#1B2340] text-white border-[#1B2340]'
+                        : 'bg-white text-[#475467] border-[#E4E7EC] hover:bg-[#F5F6F8]'
                     }`}
                   >
-                    {newsletter.status}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 mt-4">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedId(isExpanded ? null : id)}
-                    className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-xs text-[#667085] hover:bg-[#F5F6F8]"
-                  >
-                    {isExpanded ? 'Hide preview' : 'Preview'}
+                    {t.label}
                   </button>
-
-                  {canManage && newsletter.status === 'DRAFT' &&
-                    (publishConfirmId === id ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-[#667085]">
-                          Email it to {newsletter.department?.name ? 'the department' : 'the whole college'} now?
-                        </span>
-                        <button
-                          type="button"
-                          disabled={isActioning}
-                          onClick={() => handlePublish(id)}
-                          className="text-xs font-semibold text-[#1B2340] hover:underline disabled:opacity-50"
-                        >
-                          {isActioning ? 'Publishing...' : 'Yes, publish'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPublishConfirmId(null)}
-                          className="text-xs text-[#667085] hover:underline"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setPublishConfirmId(id)}
-                        className="px-3 py-1.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-xs font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
-                      >
-                        Publish now
-                      </button>
-                    ))}
-
-                  {canManage && isDraftOrScheduled && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSchedulingId(isScheduling ? null : id)
-                        setScheduleDate('')
-                      }}
-                      className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-xs text-[#667085] hover:bg-[#F5F6F8]"
-                    >
-                      {isScheduling ? 'Cancel' : newsletter.status === 'SCHEDULED' ? 'Reschedule' : 'Schedule'}
-                    </button>
-                  )}
-
-                  {canManage && newsletter.status !== 'PUBLISHED' &&
-                    (deleteConfirmId === id ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-500">Delete?</span>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(id)}
-                          className="text-red-600 font-semibold text-xs hover:underline"
-                        >
-                          Yes
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteConfirmId(null)}
-                          className="text-gray-500 text-xs hover:underline"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteConfirmId(id)}
-                        className="px-3 py-1.5 rounded-md border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50 transition-colors"
-                      >
-                        Delete
-                      </button>
-                    ))}
-                </div>
-
-                {isScheduling && (
-                  <div className="mt-3 flex items-center gap-2">
-                    <input
-                      type="datetime-local"
-                      min={nowForInput()}
-                      value={scheduleDate}
-                      onChange={(e) => setScheduleDate(e.target.value)}
-                      className="border border-[#E4E7EC] rounded-md px-3 py-1.5 text-sm"
-                    />
-                    <button
-                      type="button"
-                      disabled={isActioning}
-                      onClick={() => handleSchedule(id)}
-                      className="px-3 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-medium hover:bg-[#242b52] disabled:opacity-50"
-                    >
-                      {isActioning ? 'Saving...' : 'Confirm'}
-                    </button>
-                  </div>
-                )}
-
-                {isExpanded && (
-                  <div className="mt-4 pt-4 border-t border-[#E4E7EC]">
-                    {/* sandbox="" blocks scripts and forms, so the preview can never run code. */}
-                    <iframe
-                      title={`Preview of ${newsletter.name}`}
-                      sandbox=""
-                      srcDoc={newsletter.compiledHtml}
-                      className="w-full h-[640px] rounded-md border border-[#E4E7EC] bg-white"
-                    />
-                  </div>
-                )}
+                ))}
               </div>
-            )
-          })}
-        </div>
+            </div>
+
+            {error && <p className="text-sm text-[#B42318]">{error}</p>}
+
+            {/* Newsletters List */}
+            {loading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="bg-white border border-[#E4E7EC] rounded-xl p-5 space-y-2">
+                    <div className="h-4 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
+                    <div className="h-3 w-1/4 bg-[#F2F4F7] rounded animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            ) : newsletters.length === 0 ? (
+              <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-10 text-center">
+                <p className="text-sm text-[#667085]">
+                  {canManage
+                    ? tab
+                      ? 'No newsletters in this status tab.'
+                      : 'No final newsletters generated yet. Consolidate coordinator reports in Reports and click Generate Final Newsletter.'
+                    : 'No newsletters have been published yet.'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {newsletters.map((newsletter) => {
+                  const id = newsletter._id
+                  const isDraftOrScheduled =
+                    newsletter.status === 'DRAFT' || newsletter.status === 'SCHEDULED'
+
+                  return (
+                    <div
+                      key={id}
+                      id={`newsletter-card-${id}`}
+                      className={`rounded-xl p-4 sm:p-5 shadow-xs space-y-3 border transition-all ${
+                        highlightedNewsletterId === id
+                          ? 'bg-[#FFFBF2] border-[#C9962C] ring-2 ring-[#C9962C]/30'
+                          : 'bg-white border-[#E4E7EC]'
+                      }`}
+                    >
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <BookOpen size={15} className="text-[#8F6317] shrink-0" />
+                            <h3 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                              {newsletter.name}
+                            </h3>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                                STATUS_STYLES[newsletter.status] || 'bg-[#F2F4F7] text-[#667085]'
+                              }`}
+                            >
+                              {newsletter.status}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#667085]">
+                            <span>
+                              {newsletter.periodStartDate && formatDate(newsletter.periodStartDate)}
+                              {newsletter.periodEndDate && ` – ${formatDate(newsletter.periodEndDate)}`}
+                            </span>
+                            <span>· {newsletter.department?.name || 'College-wide'}</span>
+                            {newsletter.recipients?.totalCount != null && (
+                              <span>· {newsletter.recipients.totalCount} items</span>
+                            )}
+                            {newsletter.sourceReport?.name && (
+                              <span className="text-[#8F6317] font-medium">
+                                · Source: {newsletter.sourceReport.name}
+                              </span>
+                            )}
+                          </div>
+
+                          {newsletter.status === 'PUBLISHED' && (
+                            <p className="text-xs text-[#067647] font-medium">
+                              Sent to {newsletter.deliveryStats?.totalSent ?? 0} recipients
+                              {newsletter.deliveryStats?.delivered != null &&
+                                ` · ${newsletter.deliveryStats.delivered} delivered`}
+                            </p>
+                          )}
+                          {newsletter.status === 'SCHEDULED' && newsletter.scheduledFor && (
+                            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                              <span className="text-xs text-[#1B2340] font-medium">
+                                Scheduled for {formatDateTime(newsletter.scheduledFor)}
+                              </span>
+                              <LiveCountdownClock targetDate={newsletter.scheduledFor} />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Clean Action Bar */}
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={loadingPreviewId === id}
+                            onClick={() => openPreviewModal(newsletter)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            <Eye size={13} />
+                            {loadingPreviewId === id ? 'Opening…' : 'Preview & PDF'}
+                          </button>
+
+                          {canManage && newsletter.status === 'DRAFT' && (
+                            <button
+                              type="button"
+                              onClick={() => setPublishModalItem(newsletter)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-xs font-bold hover:brightness-105 cursor-pointer"
+                            >
+                              <Send size={12} /> Publish Now
+                            </button>
+                          )}
+
+                          {canManage && isDraftOrScheduled && (
+                            <button
+                              type="button"
+                              onClick={() => setScheduleModalItem(newsletter)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F9FAFB] text-xs font-semibold text-[#344054] cursor-pointer"
+                            >
+                              <Calendar size={13} />
+                              {newsletter.status === 'SCHEDULED' ? 'Reschedule' : 'Schedule'}
+                            </button>
+                          )}
+
+                          {canManage &&
+                            (deleteConfirmId === id ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(id)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  Confirm Delete
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteConfirmId(null)}
+                                  className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteConfirmId(id)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                              >
+                                <Trash2 size={13} /> Delete
+                              </button>
+                            ))}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            <Pagination
+              currentPage={page}
+              totalPages={pagination.totalPages}
+              onPageChange={(p) => load(p)}
+            />
+          </div>
+      </div>
+
+      {/* MODAL 1: Fullscreen Preview of Consolidated Master Report (with Generate Final Newsletter + Print/PDF) */}
+      {previewMaster && (
+        <FormattedBmsitReportDocument
+          enableReader
+          defaultFullscreen
+          onClose={() => setPreviewMaster(null)}
+          title={previewMaster.name || 'BMSIT&M Institutional Monthly Newsletter Report'}
+          subtitle={`Master Consolidated Report · ${previewMaster.curatedItems?.length || 0} formatted entries`}
+          items={previewMaster.curatedItems || []}
+          readerActions={
+            <>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                <Printer size={13} /> Print / Export PDF
+              </button>
+              <button
+                type="button"
+                disabled={creatingFromMasterId === previewMaster._id}
+                onClick={() => handleGenerateFromMaster(previewMaster._id)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <BookOpen size={12} />{' '}
+                {creatingFromMasterId === previewMaster._id
+                  ? 'Generating…'
+                  : previewMaster.newsletter
+                  ? 'Open Final Newsletter'
+                  : 'Generate Final Newsletter'}
+              </button>
+            </>
+          }
+        />
       )}
 
-      <Pagination currentPage={page} totalPages={pagination.totalPages} onPageChange={(p) => load(p)} />
+      {/* MODAL 2: Fullscreen Preview of Newsletter Issue */}
+      {previewItem &&
+        (Array.isArray(previewItem.sourceReport?.curatedItems) &&
+        previewItem.sourceReport.curatedItems.length > 0 ? (() => {
+          const volMatch = String(previewItem.name || '').match(/Volume\s+(\d+)/i)
+          const issMatch = String(previewItem.name || '').match(/Issue\s+(\d+)/i)
+          return (
+          <FormattedBmsitReportDocument
+            enableReader
+            defaultFullscreen
+            onClose={() => setPreviewItem(null)}
+            title={previewItem.name}
+            subtitle={previewItem.description || 'BMSIT&M Institutional Monthly Newsletter'}
+            volume={volMatch ? Number(volMatch[1]) : undefined}
+            issue={issMatch ? Number(issMatch[1]) : undefined}
+            items={previewItem.sourceReport.curatedItems}
+            readerActions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  <Printer size={13} /> Print / PDF
+                </button>
+                {canManage && previewItem.status === 'DRAFT' && (
+                  <button
+                    type="button"
+                    disabled={actioningId === previewItem._id}
+                    onClick={() => setPublishModalItem(previewItem)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <Send size={12} /> Publish &amp; Email Now
+                  </button>
+                )}
+              </>
+            }
+          />
+          )
+        })() : (
+          <div className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-xs p-2 sm:p-4 flex flex-col">
+            <div className="flex-1 flex flex-col min-h-0 rounded-xl border border-[#CBD5E1] overflow-hidden bg-[#DDE3EC]">
+              <div className="bg-[#1B2340] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <BookOpen size={15} className="text-[#E0B563] shrink-0" />
+                  <span className="text-xs font-semibold truncate">{previewItem.name}</span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white">
+                    {previewItem.status}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => printLegacyIframe(previewItem.compiledHtml)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    <Printer size={13} /> Print / PDF
+                  </button>
+                  {canManage && previewItem.status === 'DRAFT' && (
+                    <button
+                      type="button"
+                      disabled={actioningId === previewItem._id}
+                      onClick={() => setPublishModalItem(previewItem)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      <Send size={12} /> Publish Now
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setPreviewItem(null)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    <X size={13} /> Close
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 min-h-0 p-3 sm:p-5 overflow-auto flex justify-center">
+                <iframe
+                  title={`Preview of ${previewItem.name}`}
+                  sandbox=""
+                  srcDoc={previewItem.compiledHtml}
+                  className="w-full max-w-[900px] h-full min-h-[600px] rounded-lg border border-gray-300 bg-white shadow-lg"
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+
+      {/* Clean Publish Confirmation Modal */}
+      <PublishNewsletterModal
+        newsletter={publishModalItem}
+        publishing={Boolean(publishModalItem && actioningId === publishModalItem._id)}
+        onConfirm={handlePublish}
+        onClose={() => setPublishModalItem(null)}
+      />
+
+      {/* Clock-Style Up-to-Down Date & Time Schedule Modal */}
+      <ScheduleNewsletterModal
+        newsletter={scheduleModalItem}
+        initialDate={scheduleModalItem?.scheduledFor}
+        saving={Boolean(scheduleModalItem && actioningId === scheduleModalItem._id)}
+        onConfirm={handleSchedule}
+        onClose={() => setScheduleModalItem(null)}
+      />
     </div>
   )
 }

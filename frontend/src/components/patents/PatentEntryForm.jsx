@@ -7,6 +7,7 @@ import patentService from '../../services/patentService'
 import departmentService from '../../services/departmentService'
 import { Field, Section, inputClass } from '../report/formKit'
 import { DraftRestoredBanner } from '../../hooks/useFormDraft'
+import { buildPatentStatement } from '../../utils/citation'
 
 const STATUSES = [
   { value: 'APPLIED', label: 'Applied', hint: 'Filed, not yet published' },
@@ -60,7 +61,7 @@ function validate(form, inventors, departmentId, clusterRequired, cluster) {
  * monthly report wizard instead of calling the API.
  */
 export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel }) {
-  const { can, scope } = usePermissions()
+  const { can, scope, user } = usePermissions()
   const clusters = scope.clusters || []
 
   const [form, setForm] = useState(initial?.form || EMPTY)
@@ -204,12 +205,20 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
     }
 
     if (onCollect) {
-      const label = STATUSES.find((s) => s.value === form.grantStatus)?.label
+      const departmentName =
+        user?.department?.name || departments.find((item) => String(item._id) === String(departmentId))?.name || ''
+      const facultyName = [user?.firstName, user?.lastName].filter(Boolean).join(' ')
       onCollect({
         payload,
         raw: { form, inventors },
         title: payload.title,
-        detail: `${payload.grantingAuthority} · ${label}`,
+        detail: buildPatentStatement({
+          ...payload,
+          facultyName,
+          designation: user?.designation,
+          departmentName,
+          department: undefined,
+        }),
       })
       return
     }

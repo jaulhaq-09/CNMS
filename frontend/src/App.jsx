@@ -35,6 +35,7 @@ import { PERMISSIONS } from './config/permissions'
 import EventApprovalPage from './pages/EventApprovalPage'
 import DepartmentManagementPage from './components/admin/DepartmentManagementPage'
 import UserManagementPage from './components/admin/UserManagementPage'
+import AdminNewsletterSettingsPanel from './components/report/AdminNewsletterSettingsPanel'
 
 export default function App() {
   return (
@@ -104,7 +105,9 @@ export default function App() {
               <Route path="/newsletters" element={<NewslettersPage />} />
             </Route>
             <Route path="/admin/audit-log" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/admin/settings" element={<Navigate to="/dashboard" replace />} />
+            <Route element={<ProtectedRoute permission={PERMISSIONS.NEWSLETTER_PUBLISH} />}>
+              <Route path="/admin/settings" element={<AdminNewsletterSettingsPanel />} />
+            </Route>
             <Route element={<ProtectedRoute permission={PERMISSIONS.EVENTS_CREATE} />}>
               <Route path="/post-achievement" element={<PostFacultyAchievementPage />} />
               <Route path="/post-patent" element={<PostPatentPage />} />

@@ -11,9 +11,13 @@ import reportService from '../../services/reportService'
 vi.mock('react-redux', () => ({ useSelector: vi.fn() }))
 vi.mock('../../services/reportService', () => ({
   default: {
+    getAll: vi.fn(),
     getApprovedActivities: vi.fn(),
     getCoordinatorReports: vi.fn(),
+    consolidateClusterReport: vi.fn(),
+    forwardClusterReportById: vi.fn(),
     forwardClusterReport: vi.fn(),
+    delete: vi.fn(),
   },
 }))
 
@@ -84,6 +88,66 @@ describe('FormattedBmsitReportDocument helpers', () => {
     expect(screen.getByText('MoU signed with ABC Corp')).toBeInTheDocument()
     expect(container).toBeDefined()
   })
+
+  it('renders description, photos, and descriptionAfter in order', () => {
+    const items = [
+      {
+        id: 'placement-1',
+        title: 'Placement Activities',
+        category: 'PLACEMENT_ACTIVITY',
+        type: 'EVENT',
+        date: '2026-02-28',
+        description: 'Top placement summary stats',
+        photos: [{ url: '/uploads/events/logo1.jpg', caption: 'Company Logos' }],
+        descriptionAfter: '12 members were selected for BL Kashyap & Sons Ltd.',
+        included: true,
+      },
+    ]
+
+    const { container } = render(
+      <FormattedBmsitReportDocument title="Placement Report" items={items} />
+    )
+
+    const html = container.innerHTML
+    const descIdx = html.indexOf('Top placement summary stats')
+    const imgIdx = html.indexOf('/uploads/events/logo1.jpg')
+    const afterIdx = html.indexOf('12 members were selected for BL Kashyap')
+
+    expect(descIdx).toBeGreaterThan(-1)
+    expect(imgIdx).toBeGreaterThan(descIdx)
+    expect(afterIdx).toBeGreaterThan(imgIdx)
+  })
+
+  it('groups Alumni Interaction entries separately from Events Conducted and omits auto titles', () => {
+    const items = [
+      {
+        id: 'al-1',
+        title: 'Alumni Interaction (1) - 2026-03-24',
+        category: 'ALUMNI_INTERACTION',
+        type: 'EVENT',
+        date: '2026-03-24',
+        description: 'An alumni talk by Mr. Rakesh G. B was organized.',
+        photos: [{ url: '/uploads/events/al1.jpg' }],
+      },
+      {
+        id: 'al-2',
+        title: 'Alumni Interaction (2) - 2026-03-25',
+        category: 'ALUMNI_INTERACTION',
+        type: 'EVENT',
+        date: '2026-03-25',
+        description: 'CSE organized an Alumni Talk featuring Mr. Shri Adithya M.',
+        photos: [{ url: '/uploads/events/al2a.jpg' }, { url: '/uploads/events/al2b.jpg' }],
+      },
+    ]
+
+    const groups = groupActivitiesByMomentum(items)
+    expect(groups).toHaveLength(1)
+    expect(groups[0].title).toBe('Alumni Interaction')
+
+    render(<FormattedBmsitReportDocument title="Alumni Flow" items={items} />)
+    expect(screen.getByText('An alumni talk by Mr. Rakesh G. B was organized.')).toBeInTheDocument()
+    expect(screen.queryByText(/Alumni Interaction \(1\) - 2026-03-24/)).not.toBeInTheDocument()
+  })
 })
 
 describe('CoordinatorClusterReport', () => {
@@ -104,48 +168,63 @@ describe('CoordinatorClusterReport', () => {
         },
       })
     )
+    reportService.getAll.mockResolvedValue({ data: [] })
     reportService.getApprovedActivities.mockResolvedValue({ data: sampleActivities })
     reportService.getCoordinatorReports.mockResolvedValue({ data: [] })
+    reportService.consolidateClusterReport.mockResolvedValue({
+      data: {
+        _id: 'draft-1',
+        name: 'Cluster Report - cluster-1',
+        type: 'CLUSTER_REPORT',
+        status: 'DRAFT',
+        curatedItems: sampleActivities,
+      },
+    })
   })
 
   it('renders correctly and loads approved activities for coordinator', async () => {
     render(<CoordinatorClusterReport />)
 
     expect(screen.getByText('Cluster Faculty Activity Report')).toBeInTheDocument()
-    expect(screen.getByText('Formatted Report')).toBeInTheDocument()
-    expect(screen.getByText('Curate & Filter')).toBeInTheDocument()
-
-    await waitFor(() => {
-      expect(reportService.getApprovedActivities).toHaveBeenCalled()
-    })
-  })
-
-  it('switches between Formatted view and Curate view seamlessly', async () => {
-    render(<CoordinatorClusterReport />)
-
-    await waitFor(() => {
-      expect(reportService.getApprovedActivities).toHaveBeenCalled()
-    })
-
-    const curateBtn = screen.getByText('Curate & Filter')
-    fireEvent.click(curateBtn)
-
+    expect(screen.getByRole('button', { name: /^Preview/i })).toBeInTheDocument()
     expect(screen.getByText('Select All')).toBeInTheDocument()
-    expect(screen.getByText('Deselect All')).toBeInTheDocument()
 
-    const formattedBtn = screen.getByText('Formatted Report')
-    fireEvent.click(formattedBtn)
-    expect(screen.getAllByText(/BMS INSTITUTE OF TECHNOLOGY/i).length).toBeGreaterThan(0)
+    await waitFor(() => {
+      expect(reportService.getApprovedActivities).toHaveBeenCalled()
+    })
   })
 
-  it('allows opening the confirmation modal to forward the report', async () => {
+  it('opens fullscreen preview modal and closes cleanly', async () => {
     render(<CoordinatorClusterReport />)
 
     await waitFor(() => {
       expect(reportService.getApprovedActivities).toHaveBeenCalled()
     })
 
-    const forwardBtn = screen.getByText('Forward Formatted Report to Admin')
+    const previewBtn = screen.getByRole('button', { name: /^Preview/i })
+    fireEvent.click(previewBtn)
+    expect(screen.getAllByText(/BMS INSTITUTE OF TECHNOLOGY/i).length).toBeGreaterThan(0)
+
+    const closeBtn = screen.getByText('Close')
+    fireEvent.click(closeBtn)
+    expect(screen.getByText('Deselect All')).toBeInTheDocument()
+  })
+
+  it('consolidates cluster activities and opens the forward confirmation modal', async () => {
+    render(<CoordinatorClusterReport />)
+
+    await waitFor(() => {
+      expect(reportService.getApprovedActivities).toHaveBeenCalled()
+    })
+
+    const consolidateBtn = screen.getByRole('button', { name: /Consolidate Report/i })
+    fireEvent.click(consolidateBtn)
+
+    await waitFor(() => {
+      expect(reportService.consolidateClusterReport).toHaveBeenCalled()
+    })
+
+    const forwardBtn = await screen.findByRole('button', { name: /Forward to Admin/i })
     fireEvent.click(forwardBtn)
 
     expect(screen.getByText('Forward cluster report to Admin')).toBeInTheDocument()

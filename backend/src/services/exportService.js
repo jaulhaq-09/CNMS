@@ -28,7 +28,7 @@ class ExportService {
       const data = events.map((event) => ({
         'Event Name': event.eventName,
         'Type': event.eventType,
-        'Description': event.description,
+        'Description': [event.description, event.descriptionAfter].filter(Boolean).join('\n\n'),
         'Date': event.eventDate.toDateString(),
         'Location': event.location || 'N/A',
         'Department': event.department?.name || 'N/A',

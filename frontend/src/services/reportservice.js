@@ -63,6 +63,16 @@ const reportService = {
     return response.data;
   },
 
+  consolidateClusterReport: async (payload) => {
+    const response = await api.post('/api/reports/coordinator/consolidate', payload);
+    return response.data;
+  },
+
+  forwardClusterReportById: async (id, payload = {}) => {
+    const response = await api.post(`/api/reports/coordinator/${id}/forward`, payload);
+    return response.data;
+  },
+
   forwardClusterReport: async (payload) => {
     const response = await api.post('/api/reports/coordinator/forward', payload);
     return response.data;
@@ -70,6 +80,21 @@ const reportService = {
 
   getCoordinatorReports: async () => {
     const response = await api.get('/api/reports/admin/coordinator-reports');
+    return response.data;
+  },
+
+  deleteCoordinatorReport: async (id) => {
+    const response = await api.delete(`/api/reports/admin/coordinator-reports/${id}`);
+    return response.data;
+  },
+
+  getMasterReports: async () => {
+    const response = await api.get('/api/reports/admin/master-reports');
+    return response.data;
+  },
+
+  deleteMasterReport: async (id) => {
+    const response = await api.delete(`/api/reports/admin/master-reports/${id}`);
     return response.data;
   },
 

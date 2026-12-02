@@ -40,11 +40,28 @@ export function formatAuthors(authors = []) {
   return `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`
 }
 
-function monthYear(value) {
+export function formatCollegeDate(value) {
   if (!value) return ''
-  const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return ''
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
+}
+
+export function formatPatentDate(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date).replaceAll('/', '.')
 }
 
 const clean = (parts) => parts.map((p) => String(p ?? '').trim()).filter(Boolean)
@@ -54,53 +71,76 @@ const pagesText = (pages) => {
   return text ? `pp. ${text.replace(/\s*-\s*/g, '–')}` : ''
 }
 
-function volumeIssue(volume, issue) {
-  const v = String(volume || '').trim()
-  const i = String(issue || '').trim()
-  if (v && i) return `${v}(${i})`
-  if (v) return `vol. ${v}`
-  if (i) return `no. ${i}`
-  return ''
+function conferenceDates(start, end) {
+  if (!start) return ''
+  const first = new Date(start)
+  const last = end ? new Date(end) : first
+  if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return ''
+
+  const sameMonth =
+    first.getUTCMonth() === last.getUTCMonth() && first.getUTCFullYear() === last.getUTCFullYear()
+  if (sameMonth) {
+    const month = MONTHS[first.getUTCMonth()].replace('.', '')
+    const day = String(first.getUTCDate()).padStart(2, '0')
+    const endDay = end ? `–${String(last.getUTCDate()).padStart(2, '0')}` : ''
+    return `${month} ${day}${endDay}, ${first.getUTCFullYear()}`
+  }
+
+  return [formatCollegeDate(start), end ? formatCollegeDate(end) : ''].filter(Boolean).join(' – ')
 }
 
-// Builds the one-line reference used in the monthly progress report.
-// Change the layout of any type here and the form and detail page follow.
+function indexingText(indexing, quartile) {
+  const values = Array.isArray(indexing) ? indexing.map((value) => String(value).trim()).filter(Boolean) : []
+  if (values.includes('Not Indexed')) return 'Not Indexed'
+  if (!values.length) return ''
+  return `Indexed in ${values.join(', ')}${quartile ? `, ${quartile}` : ''}`
+}
+
+// Formats publication metadata in the reference style used by the college MPR.
 export function buildCitation(p = {}) {
   const title = String(p.title || '').trim()
   const authors = formatAuthors(p.authors)
   if (!title || !authors) return ''
 
   const doi = bareDoi(p.doi)
-  const doiText = doi ? `doi: ${doi}` : ''
-  const year = p.publicationYear || ''
+  const doiText = doi ? `DOI: ${doi}` : ''
+  const year = p.publicationYear || (p.publicationDate ? new Date(p.publicationDate).getUTCFullYear() : '')
+  const indexedText = indexingText(p.indexing, p.indexingQuartile)
+  const indexed = indexedText === 'Not Indexed' ? indexedText : indexedText ? `(${indexedText})` : ''
+  const titlePrefix = `${authors}. \u201c${title},\u201d`
 
   if (p.publicationType === 'BOOK') {
-    const parts = clean([
-      authors,
-      title,
-      p.edition ? `${String(p.edition).trim()} ed.` : '',
-      p.publisher,
-      year,
+    const details = clean([
+      p.edition ? `${String(p.edition).trim()} edition` : '',
+      p.publisher ? `Publisher: ${p.publisher}` : '',
+      year ? String(year) : '',
       p.isbn ? `ISBN: ${String(p.isbn).trim()}` : '',
       doiText,
     ])
-    return `${parts.join(', ')}.`
+    return `${titlePrefix} ${details.join(', ')}.`
   }
 
-  let tail
+  let details
   if (p.publicationType === 'CONFERENCE') {
-    tail = [
-      p.venueName ? `in ${p.venueName}` : '',
+    const conferenceYear = year ? `${year} ` : ''
+    const conferenceDetails = clean([
+      p.venueName ? `in ${conferenceYear}${p.venueName}` : '',
       p.conferenceVenue,
-      monthYear(p.conferenceStartDate) || year,
+      conferenceDates(p.conferenceStartDate, p.conferenceEndDate),
       pagesText(p.pages),
-      doiText,
-    ]
-  } else if (p.publicationType === 'BOOK_CHAPTER') {
-    tail = [
-      p.venueName ? `in ${p.venueName}` : '',
-      p.editors ? `${String(p.editors).trim()} (Eds.)` : '',
+    ]).join(', ')
+    const publicationDetails = clean([
       p.publisher,
+      year,
+      doiText,
+      indexed,
+    ]).join(', ')
+    return `${titlePrefix} ${conferenceDetails}${publicationDetails ? `. ${publicationDetails}` : ''}.`
+  } else if (p.publicationType === 'BOOK_CHAPTER') {
+    details = [
+      p.venueName ? `in ${p.venueName}` : '',
+      p.editors ? `edited by ${String(p.editors).trim()}` : '',
+      p.publisher ? `Publisher: ${p.publisher}` : '',
       year,
       pagesText(p.pages),
       p.isbn ? `ISBN: ${String(p.isbn).trim()}` : '',
@@ -108,9 +148,63 @@ export function buildCitation(p = {}) {
     ]
   } else {
     // JOURNAL
-    tail = [p.venueName, volumeIssue(p.volume, p.issue), pagesText(p.pages), year, doiText]
+    details = [
+      p.venueName ? `Published in ${p.venueName}` : '',
+      p.volume
+        ? `(Volume: ${String(p.volume).trim()}${p.issue ? `, Issue: ${String(p.issue).trim()}` : ''})`
+        : p.issue
+        ? `Issue: ${String(p.issue).trim()}`
+        : '',
+      p.pages ? `Page(s): ${String(p.pages).trim().replace(/\s*-\s*/g, '–')}` : '',
+      formatCollegeDate(p.publicationDate) || year,
+      p.issn ? `Electronic ISSN: ${String(p.issn).trim()}` : '',
+      doiText,
+      p.publisher ? `Publisher: ${p.publisher}` : '',
+      indexed,
+    ]
   }
 
-  const body = clean(tail).join(', ')
-  return body ? `${authors}, “${title},” ${body}.` : `${authors}, “${title}.”`
+  const body = clean(details).join(', ')
+  return body ? `${titlePrefix} ${body}.` : `${authors}. \u201c${title}.\u201d`
+}
+
+export function buildPatentStatement(p = {}) {
+  const title = String(p.title || '').trim()
+  if (!title) return ''
+
+  const inventors = Array.isArray(p.inventors) ? p.inventors.map((name) => String(name).trim()).filter(Boolean) : []
+  const leadName = inventors.length ? inventors.join(', ') : String(p.facultyName || 'Faculty Member').trim()
+  const department = String(p.departmentName || p.department?.name || p.department || '').trim()
+  const subject = clean([
+    leadName,
+    p.designation,
+    department && !/^department\s+of\s/i.test(department) ? `Department of ${department}` : department,
+  ]).join(', ')
+  const status = p.grantStatus || p.patentStatus || 'APPLIED'
+  const authority = String(p.grantingAuthority || '').trim()
+  const authorityArticle =
+    authority && !/^the\s/i.test(authority) && /^intellectual property office\b/i.test(authority) ? 'the ' : ''
+
+  let action
+  let authorityText
+  let date
+  if (status === 'GRANTED') {
+    action = 'has been granted a patent titled'
+    authorityText = authority ? ` by ${authorityArticle}${authority}` : ''
+    date = p.grantDate || p.filingDate
+  } else if (status === 'PUBLISHED') {
+    action = 'has had a patent titled'
+    authorityText = authority ? ` published by ${authorityArticle}${authority}` : ' published'
+    date = p.publishedDate || p.publicationDate
+  } else {
+    action = 'has filed a patent application titled'
+    authorityText = authority ? ` with ${authorityArticle}${authority}` : ''
+    date = p.filingDate
+  }
+
+  const dateText = date ? ` on ${formatPatentDate(date)}` : ''
+  const number = p.patentNumber ? ` (Patent No. ${String(p.patentNumber).trim()})` : ''
+  const subjectText = subject ? `${subject}, ` : ''
+
+  return `${subjectText}${action} \u201c${title}\u201d${authorityText}${dateText}${number}.`
 }

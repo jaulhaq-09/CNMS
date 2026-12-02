@@ -156,17 +156,21 @@ router.put('/:id', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Patent not found' });
     }
 
-    if (
-      patent.submittedBy.toString() !== req.user._id.toString() &&
-      req.user.role !== 'SUPER_ADMIN'
-    ) {
+    const isOwner = patent.submittedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorReviewer =
+      req.user.role === 'COORDINATOR' &&
+      ['SUBMITTED', 'APPROVED'].includes(patent.status) &&
+      canDecide(req.user, patent);
+
+    if (!isOwner && !isAdmin && !isCoordinatorReviewer) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to update this patent',
       });
     }
 
-    if (!['DRAFT', 'REJECTED'].includes(patent.status) && req.user.role !== 'SUPER_ADMIN') {
+    if (!['DRAFT', 'REJECTED'].includes(patent.status) && !isAdmin && !isCoordinatorReviewer) {
       return res.status(400).json({
         success: false,
         message: 'Only draft or rejected patents can be edited',
@@ -175,7 +179,8 @@ router.put('/:id', authenticate, async (req, res) => {
 
     const changes = withoutProtected(req.body);
     if (
-      req.user.role !== 'SUPER_ADMIN' &&
+      !isAdmin &&
+      !isCoordinatorReviewer &&
       (changes.cluster !== undefined || changes.section !== undefined)
     ) {
       const scope = resolveScope(req.user, {
@@ -213,10 +218,11 @@ router.delete('/:id', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Patent not found' });
     }
 
-    if (
-      patent.submittedBy.toString() !== req.user._id.toString() &&
-      req.user.role !== 'SUPER_ADMIN'
-    ) {
+    const isOwner = patent.submittedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorInScope = req.user.role === 'COORDINATOR' && canDecide(req.user, patent);
+
+    if (!isOwner && !isAdmin && !isCoordinatorInScope) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to delete this patent',
@@ -224,6 +230,7 @@ router.delete('/:id', authenticate, async (req, res) => {
     }
 
     await Patent.findByIdAndDelete(req.params.id);
+    await AuditService.log('PATENT_DELETED', req.user._id, 'Patent', patent._id, {}, patent.title);
 
     res.json({ success: true, message: 'Patent deleted successfully' });
   } catch (error) {
@@ -419,10 +426,10 @@ router.post(
         });
       }
 
-      if (patent.status !== 'SUBMITTED') {
+      if (!['SUBMITTED', 'APPROVED'].includes(patent.status)) {
         return res.status(400).json({
           success: false,
-          message: 'Can only reject submitted patents',
+          message: 'Can only reject submitted or approved patents',
         });
       }
 

@@ -10,6 +10,10 @@ const eventSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  descriptionAfter: {
+    type: String,
+    default: '',
+  },
   eventType: {
     type: String,
     enum: ['Conference', 'Workshop', 'Seminar', 'Sports', 'Cultural', 'Academic', 'Social', 'Other'],

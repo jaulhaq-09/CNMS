@@ -18,6 +18,10 @@ const facultyAchievementService = {
     const response = await api.put(`/api/faculty-achievements/${id}`, data);
     return response.data;
   },
+  delete: async (id) => {
+    const response = await api.delete(`/api/faculty-achievements/${id}`);
+    return response.data;
+  },
   submit: async (id) => {
     const response = await api.post(`/api/faculty-achievements/${id}/submit`);
     return response.data;

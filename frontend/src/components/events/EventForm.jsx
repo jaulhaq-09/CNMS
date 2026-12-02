@@ -38,6 +38,7 @@ export default function EventForm({ onPosted }) {
   const [form, setForm] = useState({
     eventName: '',
     description: '',
+    descriptionAfter: '',
     eventType: '',
     eventDate: '',
     eventTime: '',
@@ -126,6 +127,7 @@ export default function EventForm({ onPosted }) {
       const response = await eventService.create({
         eventName: form.eventName,
         description: form.description,
+        descriptionAfter: form.descriptionAfter || undefined,
         eventType: form.eventType,
         eventDate: form.eventDate,
         eventTime: form.eventTime || undefined,
@@ -161,6 +163,7 @@ export default function EventForm({ onPosted }) {
       setForm({
         eventName: '',
         description: '',
+        descriptionAfter: '',
         eventType: '',
         eventDate: '',
         eventTime: '',
@@ -425,6 +428,19 @@ export default function EventForm({ onPosted }) {
         {selectedFiles.length > 0 && (
           <p className="text-xs text-[#667085] mt-1">{selectedFiles.length} photo(s) selected</p>
         )}
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">
+          Description after photos (optional)
+        </label>
+        <textarea
+          rows={3}
+          value={form.descriptionAfter}
+          onChange={update('descriptionAfter')}
+          placeholder="Add any follow-up description or summary to display below the photos…"
+          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+        />
       </div>
 
       <div className="bg-[#F8F7F3] border border-[#E8E2D6] rounded-lg p-3 sm:p-4">

@@ -101,9 +101,12 @@ export default function PublicationDetailPage() {
 
   const extraFields = [
     ['Year', publication.publicationYear],
+    ['Publication date', publication.publicationDate ? formatDate(publication.publicationDate) : ''],
     ['Volume', publication.volume],
     ['Issue', publication.issue],
     ['Pages', publication.pages],
+    ['Electronic ISSN', publication.issn],
+    ['Indexing quartile', publication.indexingQuartile],
     ['Publisher', publication.publisher],
     ['Editors', publication.editors],
     ['Edition', publication.edition],

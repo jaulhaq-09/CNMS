@@ -3,6 +3,7 @@ import React, { useEffect, useState, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import eventService from '../services/eventService'
+import ActivityRevisionModal from '../components/events/ActivityRevisionModal'
 import usePermissions from '../hooks/usePermissions'
 import { PERMISSIONS } from '../config/permissions'
 import { formatDate, formatDateTime } from '../utils/date'
@@ -42,6 +43,7 @@ export default function EventDetailPage() {
   const [confirmOriginal, setConfirmOriginal] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [revising, setRevising] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -301,6 +303,12 @@ export default function EventDetailPage() {
             </div>
           )}
 
+          {event.descriptionAfter && (
+            <div className="mb-4">
+              <p className="text-[#334155] text-sm whitespace-pre-wrap">{event.descriptionAfter}</p>
+            </div>
+          )}
+
           {(isOwner || user?.role === 'SUPER_ADMIN') && (
             <div className="space-y-2">
               <input
@@ -386,6 +394,33 @@ export default function EventDetailPage() {
           </div>
         )}
 
+        {isOwner && event.status === 'REJECTED' && (
+          <div className="mt-6 pt-6 border-t border-[#E4E7EC] space-y-3">
+            <div className="p-4 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] space-y-1">
+              <p className="text-xs font-semibold text-[#B42318]">
+                Coordinator&apos;s Correction Note:
+              </p>
+              <p className="text-sm text-[#912018] whitespace-pre-wrap">
+                {(() => {
+                  const list = (event.approvalHistory || []).filter(
+                    (h) => h.action === 'REJECTED' || h.feedback
+                  )
+                  return list.length > 0
+                    ? list[list.length - 1].feedback || 'Please update the activity details and resubmit.'
+                    : 'Please update the activity details and resubmit.'
+                })()}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRevising(true)}
+              className="px-4 py-2 rounded-md bg-[#1B2340] text-white text-sm font-semibold hover:bg-[#29345A] transition-colors"
+            >
+              Revise &amp; Resubmit
+            </button>
+          </div>
+        )}
+
         {isOwner && event.status === 'DRAFT' && (
           <div className="mt-6 pt-6 border-t border-[#E4E7EC] flex items-center gap-2">
             {confirmingDelete ? (
@@ -446,6 +481,16 @@ export default function EventDetailPage() {
             ))}
           </div>
         </div>
+      )}
+      {revising && (
+        <ActivityRevisionModal
+          item={{ ...event, itemType: 'event' }}
+          onClose={() => setRevising(false)}
+          onResubmitted={() => {
+            setRevising(false)
+            load()
+          }}
+        />
       )}
     </div>
   )

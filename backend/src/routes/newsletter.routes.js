@@ -25,6 +25,14 @@ router.post(
 // Everyone signed in can list; the controller limits what each role sees.
 router.get('/', authenticate, newsletterController.getAllNewsletters);
 
+router.get(
+  '/:id/recipients',
+  authenticate,
+  authorize('COORDINATOR', 'SUPER_ADMIN'),
+  validateMongoId,
+  newsletterController.getNewsletterRecipients
+);
+
 router.get('/:id', authenticate, validateMongoId, newsletterController.getNewsletterById);
 
 router.post(

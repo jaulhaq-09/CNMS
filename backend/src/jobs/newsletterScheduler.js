@@ -168,27 +168,63 @@ async function createMonthlyDraft(now) {
   }
 }
 
-newsletterQueue.process(async () => {
-  const now = new Date();
-  const published = await publishDueNewsletters(now);
-  const draft = await createMonthlyDraft(now);
-  return { published, drafted: draft ? 1 : 0 };
-});
+let tickRunning = false;
+
+async function runSchedulerTick() {
+  if (tickRunning) return null;
+  tickRunning = true;
+  try {
+    const now = new Date();
+    const published = await publishDueNewsletters(now);
+    const draft = await createMonthlyDraft(now);
+    return { published, drafted: draft ? 1 : 0 };
+  } finally {
+    tickRunning = false;
+  }
+}
+
+newsletterQueue.process(async () => runSchedulerTick());
 
 newsletterQueue.on('failed', (job, err) => {
   logger.error(`[newsletterScheduler] Job failed: ${err.message}`);
 });
 
+let fallbackInterval = null;
+
 function startNewsletterScheduler() {
-  newsletterQueue.add(
-    {},
-    {
-      repeat: { every: 5 * 60 * 1000 }, // every 5 minutes
-      removeOnComplete: true,
-      removeOnFail: true,
-    }
-  );
-  logger.info('[newsletterScheduler] Repeating job registered (every 5 min)');
+  try {
+    newsletterQueue
+      .add(
+        {},
+        {
+          repeat: { every: 5 * 60 * 1000 }, // every 5 minutes
+          removeOnComplete: true,
+          removeOnFail: true,
+        }
+      )
+      .catch((err) => {
+        logger.warn(`[newsletterScheduler] Bull/Redis queue unavailable (${err.message}); using local timer.`);
+      });
+  } catch (err) {
+    logger.warn(`[newsletterScheduler] Bull/Redis init skipped (${err.message}); using local timer.`);
+  }
+
+  // Fallback in-process timer ensures scheduled newsletters publish on time even without Redis
+  if (!fallbackInterval) {
+    setTimeout(() => {
+      runSchedulerTick().catch((err) =>
+        logger.error(`[newsletterScheduler] Startup tick error: ${err.message}`)
+      );
+    }, 10000);
+    fallbackInterval = setInterval(() => {
+      runSchedulerTick().catch((err) =>
+        logger.error(`[newsletterScheduler] Fallback tick error: ${err.message}`)
+      );
+    }, 60 * 1000);
+    if (typeof fallbackInterval.unref === 'function') fallbackInterval.unref();
+  }
+
+  logger.info('[newsletterScheduler] Scheduler active (60s local tick + Bull queue)');
 }
 
-module.exports = { newsletterQueue, startNewsletterScheduler };
+module.exports = { newsletterQueue, startNewsletterScheduler, runSchedulerTick };

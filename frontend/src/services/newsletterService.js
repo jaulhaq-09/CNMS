@@ -33,6 +33,11 @@ const newsletterService = {
     return response.data;
   },
 
+  getRecipients: async (id) => {
+    const response = await api.get(`/api/newsletters/${id}/recipients`);
+    return response.data;
+  },
+
   schedule: async (id, scheduledFor) => {
     const response = await api.post(`/api/newsletters/${id}/schedule`, {
       scheduledFor,

@@ -1,12 +1,15 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
 import usePermissions from '../hooks/usePermissions'
 import { PERMISSIONS, SCOPE_LEVEL } from '../config/permissions'
+import { compareSubmissionOrder, groupSubmissionsByTopic } from '../config/reportWizardSteps'
 import eventService from '../services/eventService'
 import publicationService from '../services/publicationService'
 import facultyAchievementService from '../services/facultyAchievementService'
 import patentService from '../services/patentService'
 import { formatDate } from '../utils/date'
 import toast from 'react-hot-toast'
+import { Trash2 } from 'lucide-react'
 import PageHeader from '../components/common/PageHeader'
 
 const ITEM_LABELS = {
@@ -53,6 +56,7 @@ const initials = (name) =>
     .join('') || '?'
 
 export default function EventApprovalPage() {
+  const location = useLocation()
   const { can, scope, role, canAccessScope } = usePermissions()
 
   const [events, setEvents] = useState([])
@@ -63,7 +67,14 @@ export default function EventApprovalPage() {
   const [feedback, setFeedback] = useState('')
   const [truncated, setTruncated] = useState(false)
   const [bulkKey, setBulkKey] = useState(null)
-  const [openKey, setOpenKey] = useState(null)
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false)
+  const [openKey, setOpenKey] = useState(location.state?.openKey || null)
+
+  useEffect(() => {
+    if (location.state?.openKey) {
+      setOpenKey(location.state.openKey)
+    }
+  }, [location.state?.openKey])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -127,7 +138,7 @@ export default function EventApprovalPage() {
 
       setEvents(
         [...scopedEvents, ...scopedPubs, ...scopedAchievements, ...scopedPatents].sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          compareSubmissionOrder
         )
       )
     } catch (err) {
@@ -204,11 +215,6 @@ export default function EventApprovalPage() {
 
   // Approves every pending item of one faculty member, one after another.
   const handleApproveAll = async (group) => {
-    const ok = window.confirm(
-      `Approve all ${group.items.length} pending item(s) from ${group.name}?`
-    )
-    if (!ok) return
-
     setBulkKey(group.key)
     setError(null)
     let done = 0
@@ -233,45 +239,63 @@ export default function EventApprovalPage() {
     if (failed > 0) setError(`${failed} item(s) from ${group.name} could not be approved. Please try them one by one.`)
   }
 
+  const handleDeleteAll = async (group) => {
+    setBulkKey(group.key)
+    setError(null)
+    let done = 0
+    let failed = 0
+    const deletedIds = new Set()
+
+    for (const item of group.items) {
+      const id = item.id || item._id
+      try {
+        await serviceFor(item.itemType).delete(id)
+        deletedIds.add(id)
+        done += 1
+      } catch {
+        failed += 1
+      }
+    }
+
+    setEvents((prev) => prev.filter((e) => !deletedIds.has(e.id || e._id)))
+    setConfirmDeleteAll(false)
+    setBulkKey(null)
+
+    if (done > 0) toast.success(`Deleted ${done} item(s) from ${group.name}.`)
+    if (failed > 0) setError(`${failed} item(s) from ${group.name} could not be deleted.`)
+  }
+
   const openGroup = groups.find((g) => g.key === openKey) || null
   const where = (g) =>
     [[...g.clusters].join(', '), [...g.sections].join(', ')].filter(Boolean).join(' · ')
 
-  const renderItem = (event) => {
+  const renderItem = (event, itemIndex) => {
     const id = event.id || event._id
     const isRejecting = rejectingId === id
     const isActioning = actioningId === id || bulkKey !== null
+    const hideAutoTitle =
+      event.itemType === 'event' && /\s-\s\d{4}-\d{2}-\d{2}$/.test(String(event.eventName || '').trim())
 
     return (
       <div key={id} className="border-t border-[#EEF0F3] px-5 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-semibold text-[#1B2340]">
-                {event.itemType === 'publication' ||
-                  event.itemType === 'achievement' ||
-                  event.itemType === 'patent'
-                  ? event.title
-                  : event.eventName}
-              </h3>
-              <span
-                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase ${event.itemType === 'publication'
-                    ? 'bg-[#EFF4FF] text-[#1B2340]'
-                    : event.itemType === 'achievement'
-                      ? 'bg-[#ECFDF3] text-[#067647]'
-                      : event.itemType === 'patent'
-                        ? 'bg-[#FBEBC9] text-[#B07C1F]'
-                        : 'bg-[#F2F4F7] text-[#667085]'
-                  }`}
-              >
-                {event.itemType === 'publication'
-                  ? 'Publication'
-                  : event.itemType === 'achievement'
-                    ? 'Achievement'
-                    : event.itemType === 'patent'
-                      ? 'Patent'
-                      : 'Event'}
-              </span>
+              {itemIndex !== undefined && (
+                <span className="text-xs font-bold text-[#8F6317]">{itemIndex + 1}.</span>
+              )}
+              {!hideAutoTitle && (
+                <h3 className="font-semibold text-[#1B2340]">
+                  {event.itemType === 'publication' ||
+                    event.itemType === 'achievement' ||
+                    event.itemType === 'patent'
+                    ? event.title
+                    : event.eventName}
+                </h3>
+              )}
+              {hideAutoTitle && event.eventDate && (
+                <span className="text-xs text-[#667085]">{formatDate(event.eventDate)}</span>
+              )}
             </div>
 
             {event.itemType !== 'event' && (event.department?.name || event.cluster) && (
@@ -320,6 +344,9 @@ export default function EventApprovalPage() {
                       )
                     })}
                   </div>
+                )}
+                {event.descriptionAfter && (
+                  <p className="text-sm text-[#334155] mt-3 whitespace-pre-line">{event.descriptionAfter}</p>
                 )}
               </>
             )}
@@ -477,16 +504,59 @@ export default function EventApprovalPage() {
                 {where(openGroup) || 'No cluster'} &middot; {openGroup.items.length} pending
               </p>
             </div>
-            <button
-              type="button"
-              disabled={bulkKey !== null || actioningId !== null}
-              onClick={() => handleApproveAll(openGroup)}
-              className="shrink-0 px-4 py-2 rounded-md bg-[#C9962C] text-[#1B2340] text-sm font-semibold hover:bg-[#b88625] disabled:opacity-50"
-            >
-              {bulkKey === openGroup.key ? 'Approving…' : `Approve all (${openGroup.items.length})`}
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={bulkKey !== null || actioningId !== null}
+                onClick={() => handleApproveAll(openGroup)}
+                className="shrink-0 px-4 py-2 rounded-md bg-[#C9962C] text-[#1B2340] text-sm font-semibold hover:bg-[#b88625] disabled:opacity-50"
+              >
+                {bulkKey === openGroup.key ? 'Working…' : `Approve all (${openGroup.items.length})`}
+              </button>
+              {confirmDeleteAll ? (
+                <div className="flex items-center gap-1.5 bg-[#FEF3F2] border border-[#FECDCA] px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-semibold text-[#B42318]">Delete all {openGroup.items.length}?</span>
+                  <button
+                    type="button"
+                    disabled={bulkKey !== null}
+                    onClick={() => handleDeleteAll(openGroup)}
+                    className="px-2.5 py-1 rounded bg-[#B42318] text-white text-xs font-semibold hover:bg-[#912018] disabled:opacity-50"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteAll(false)}
+                    className="px-2 py-1 rounded border border-[#D0D5DD] bg-white text-xs text-[#475467]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={bulkKey !== null || actioningId !== null}
+                  onClick={() => setConfirmDeleteAll(true)}
+                  className="inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-md border border-[#FECDCA] bg-white text-[#B42318] text-sm font-semibold hover:bg-[#FEF3F2] disabled:opacity-50"
+                >
+                  <Trash2 size={14} /> Delete All ({openGroup.items.length})
+                </button>
+              )}
+            </div>
           </div>
-          {openGroup.items.map(renderItem)}
+          {groupSubmissionsByTopic(openGroup.items).map((topic) => (
+            <div key={topic.key} className="border-t border-[#E4E7EC]">
+              <div className="bg-[#FCE8D5]/75 border-l-4 border-l-[#C9962C] px-5 py-2 flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-[#9A4B13]">
+                  {topic.label}
+                </span>
+                <span className="text-[11px] font-semibold text-[#8F6317] bg-white/80 px-2 py-0.5 rounded-full">
+                  {topic.items.length} {topic.items.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </div>
+              {topic.items.map((item, idx) => renderItem(item, topic.items.length > 1 ? idx : undefined))}
+            </div>
+          ))}
         </section>
       )}
     </div>

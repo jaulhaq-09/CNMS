@@ -39,6 +39,12 @@ const authSlice = createSlice({
       localStorage.setItem('cnms_token', token)
       if (refreshToken) localStorage.setItem('cnms_refresh_token', refreshToken)
       localStorage.setItem('cnms_user', JSON.stringify(user))
+      try {
+        const uid = user?._id || user?.id
+        if (uid) sessionStorage.removeItem(`cnms_login_popup_dismissed_${uid}`)
+      } catch {
+        /* ignore */
+      }
     },
     updateUser: (state, action) => {
       state.user = { ...state.user, ...action.payload }
@@ -54,6 +60,12 @@ const authSlice = createSlice({
     },
     logout: (state) => {
       disconnectSocket()
+      try {
+        const uid = state.user?._id || state.user?.id
+        if (uid) sessionStorage.removeItem(`cnms_login_popup_dismissed_${uid}`)
+      } catch {
+        /* ignore */
+      }
       state.user = null
       state.token = null
       state.refreshToken = null

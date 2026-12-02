@@ -13,6 +13,7 @@ import UserActivityChart from '../components/Analytics/UserActivityChart'
 import ActivityRevisionModal from '../components/events/ActivityRevisionModal'
 import usePermissions from '../hooks/usePermissions'
 import { PERMISSIONS } from '../config/permissions'
+import { compareSubmissionOrder } from '../config/reportWizardSteps'
 import { formatDate, formatDateLong, formatRelativeTimeCompact } from '../utils/date'
 
 const ROLE_LABELS = {
@@ -100,9 +101,47 @@ export default function DashboardHome() {
         const achievements = (achievementsRes.data || []).map((a) => ({ ...a, itemType: 'achievement' }))
 
         const isReviewer = can(PERMISSIONS.EVENTS_APPROVE)
+        const currentUserId = String(user?._id || user?.id || '')
 
-        // For Faculty: only show their own items, and once accepted (APPROVED/PUBLISHED),
-        // remove from faculty active view (resides on coordinator/admin side).
+        // For Faculty: explicitly fetch REJECTED and SUBMITTED items (up to 100 each)
+        // so older or numerous items aren't hidden behind newer approved department events.
+        let activeForFaculty = []
+        if (isFaculty) {
+          const [rejEv, rejPub, rejPat, rejAch, subEv, subPub, subPat, subAch] = await Promise.all([
+            safeList(eventService, { status: 'REJECTED' }, 100),
+            safeList(publicationService, { status: 'REJECTED' }, 100),
+            safeList(patentService, { status: 'REJECTED' }, 100),
+            safeList(facultyAchievementService, { status: 'REJECTED' }, 100),
+            safeList(eventService, { status: 'SUBMITTED' }, 100),
+            safeList(publicationService, { status: 'SUBMITTED' }, 100),
+            safeList(patentService, { status: 'SUBMITTED' }, 100),
+            safeList(facultyAchievementService, { status: 'SUBMITTED' }, 100),
+          ])
+
+          const allPendingOrReturned = [
+            ...(rejEv.data || []).map((e) => ({ ...e, itemType: 'event' })),
+            ...(rejPub.data || []).map((p) => ({ ...p, itemType: 'publication' })),
+            ...(rejPat.data || []).map((p) => ({ ...p, itemType: 'patent' })),
+            ...(rejAch.data || []).map((a) => ({ ...a, itemType: 'achievement' })),
+            ...(subEv.data || []).map((e) => ({ ...e, itemType: 'event' })),
+            ...(subPub.data || []).map((p) => ({ ...p, itemType: 'publication' })),
+            ...(subPat.data || []).map((p) => ({ ...p, itemType: 'patent' })),
+            ...(subAch.data || []).map((a) => ({ ...a, itemType: 'achievement' })),
+          ]
+
+          activeForFaculty = allPendingOrReturned
+            .filter((item) => {
+              const ownerId = item.createdBy?._id || item.createdBy || item.submittedBy?._id || item.submittedBy
+              return String(ownerId || '') === currentUserId
+            })
+            .sort((a, b) => {
+              const aRej = a.status === 'REJECTED' ? 0 : 1
+              const bRej = b.status === 'REJECTED' ? 0 : 1
+              if (aRej !== bRej) return aRej - bRej
+              return compareSubmissionOrder(a, b)
+            })
+        }
+
         const scoped = [...events, ...pubs, ...patents, ...achievements].filter((item) => {
           if (isReviewer) {
             return canAccessScope({
@@ -112,7 +151,7 @@ export default function DashboardHome() {
             })
           }
           const ownerId = item.createdBy?._id || item.createdBy || item.submittedBy?._id || item.submittedBy
-          return ownerId === user?._id && !['APPROVED', 'PUBLISHED'].includes(item.status)
+          return String(ownerId || '') === currentUserId && !['APPROVED', 'PUBLISHED'].includes(item.status)
         })
 
         const sorted = scoped.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -120,7 +159,7 @@ export default function DashboardHome() {
         if (!cancelled) {
           setActivity(sorted.slice(0, 5))
           if (isFaculty) {
-            setFacultyActiveItems(sorted)
+            setFacultyActiveItems(activeForFaculty)
           }
         }
       } catch (err) {
@@ -205,6 +244,12 @@ export default function DashboardHome() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [days, reloadTrigger])
+
+  useEffect(() => {
+    const onUpdated = () => setReloadTrigger((t) => t + 1)
+    window.addEventListener('cnms:submissions-updated', onUpdated)
+    return () => window.removeEventListener('cnms:submissions-updated', onUpdated)
+  }, [])
 
   const getActivityPerson = (item) => {
     if (item.itemType === 'event' && item.organizerName) return item.organizerName

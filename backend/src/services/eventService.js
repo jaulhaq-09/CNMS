@@ -91,14 +91,19 @@ class EventService {
     }
   }
 
-  static async updateEvent(id, updateData, userId) {
+  static async updateEvent(id, updateData, userId, { isAdmin = false, allowSubmitted = false } = {}) {
     try {
       const event = await Event.findById(id);
       if (!event) {
         throw new Error('Event not found');
       }
 
-      if (!['DRAFT', 'REJECTED'].includes(event.status) && !updateData.isAdmin) {
+      const canEditStatus =
+        ['DRAFT', 'REJECTED'].includes(event.status) ||
+        isAdmin ||
+        (allowSubmitted && ['SUBMITTED', 'APPROVED'].includes(event.status));
+
+      if (!canEditStatus) {
         throw new Error('Can only edit draft or rejected events');
       }
 
@@ -188,8 +193,8 @@ class EventService {
         throw new Error('Feedback is required for rejection');
       }
 
-      if (event.status !== 'SUBMITTED') {
-        throw new Error('Can only reject submitted events');
+      if (!['SUBMITTED', 'APPROVED'].includes(event.status)) {
+        throw new Error('Can only reject submitted or approved events');
       }
 
       event.status = 'REJECTED';

@@ -79,6 +79,10 @@ export default function UserManagementPage() {
       toast.error('Choose at least one cluster for a Coordinator')
       return
     }
+    if (quickForm.role === 'FACULTY' && quickForm.clusters.length > 1) {
+      toast.error('A Faculty member can be assigned to only one cluster')
+      return
+    }
     setSaving(true)
     try {
       const rawUsername = quickForm.username.trim() || quickForm.email.split('@')[0]
@@ -358,7 +362,17 @@ export default function UserManagementPage() {
               name="role"
               required
               value={quickForm.role}
-              onChange={(e) => setQuickForm((prev) => ({ ...prev, role: e.target.value }))}
+              onChange={(e) => {
+                const role = e.target.value
+                if (role === 'FACULTY' && quickForm.clusters.length > 1) {
+                  toast('Faculty can be assigned to one cluster. The first selection was kept.')
+                }
+                setQuickForm((prev) => ({
+                  ...prev,
+                  role,
+                  clusters: role === 'FACULTY' ? prev.clusters.slice(0, 1) : prev.clusters,
+                }))
+              }}
               className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm bg-white text-[#1B2340] font-medium focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
             >
               <option value="" disabled>Select role</option>
@@ -395,7 +409,10 @@ export default function UserManagementPage() {
                 values={quickForm.clusters}
                 options={clustersByDepartment[quickForm.department] || []}
                 disabled={!quickForm.department || !(clustersByDepartment[quickForm.department] || []).length}
-                title="Choose one or more clusters"
+                title={quickForm.role === 'FACULTY' ? 'Choose one cluster' : 'Choose one or more clusters'}
+                singleSelect={quickForm.role === 'FACULTY'}
+                includeNone={quickForm.role === 'FACULTY'}
+                noneLabel="No cluster"
                 className="w-full inline-flex items-center text-left py-1 cursor-pointer text-[#475467]"
                 onSave={(clusters) => setQuickForm((prev) => ({ ...prev, clusters }))}
               >
@@ -551,7 +568,8 @@ export default function UserManagementPage() {
                       values={getNumberedClusters(user.clusters || [])}
                       options={clustersByDepartment[user.department?._id || user.department] || []}
                       disabled={!user.department || !(clustersByDepartment[user.department?._id || user.department] || []).length}
-                      title="Choose one or more clusters"
+                      title={user.role === 'FACULTY' ? 'Choose one cluster' : 'Choose one or more clusters'}
+                      singleSelect={user.role === 'FACULTY'}
                       includeNone
                       noneLabel="No cluster"
                       onSave={(clusters) => saveAccess(user, { clusters })}

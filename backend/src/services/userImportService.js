@@ -171,7 +171,7 @@ async function validateRows(rawRows) {
 
     const rawCluster = clean(raw.cluster, 100);
     const clusters = rawCluster
-      ? rawCluster.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean)
+      ? [...new Set(rawCluster.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean))]
       : [];
 
     let role = 'FACULTY';
@@ -180,6 +180,10 @@ async function validateRows(rawRows) {
       if (['SUPER_ADMIN', 'ADMIN'].includes(rUpper)) role = 'SUPER_ADMIN';
       else if (['COORDINATOR'].includes(rUpper)) role = 'COORDINATOR';
       else if (['FACULTY'].includes(rUpper)) role = 'FACULTY';
+    }
+
+    if (role === 'FACULTY' && clusters.length > 1) {
+      errors.push('A Faculty member can be assigned to only one cluster.');
     }
 
     if (email && !seenEmail.has(email)) seenEmail.set(email, raw.rowNumber);

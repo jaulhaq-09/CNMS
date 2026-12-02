@@ -2,6 +2,9 @@ const sendgridService = require('./sendgridService'); // reuses the sender from 
 const emailTemplates = require('../utils/emailTemplates');
 const logger = require('../utils/logger');
 const User = require('../models/User');
+const SettingsService = require('./settingsService');
+const { NewsletterPdfService, formatMonthYear } = require('./newsletterPdfService');
+const { buildNewsletterRecipientQuery } = require('../utils/newsletterRecipients');
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -240,40 +243,91 @@ class EmailService {
     logger.info(`Credentials email sent to ${user.email}`);
   }
 
-  static async sendNewsletterEmail(user, newsletter) {
+  static buildNewsletterEmailMessage(user, { monthYear, settings }) {
+    const greetingName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() || 'Faculty & Members';
+    const instituteName = settings?.instituteName || 'BMS Institute of Technology and Management';
+    const address =
+      settings?.address || 'Doddaballapur Main Road, Avalahalli, Yelahanka, Bengaluru - 560119';
+    const phone = settings?.phone || '080 - 2952 1171 / 6873 0444';
+    const signatoryName = settings?.principalName || 'Dr. Sanjay H A';
+    const signatoryTitle = settings?.principalTitle || 'Principal, BMSIT&M';
+
+    const subject = `Newsletter for the month of ${oneLine(monthYear)}.`;
+    const html = `
+      <div style="font-family: Georgia, 'Times New Roman', serif; color: #1F2937; font-size: 14px; line-height: 1.7; max-width: 640px;">
+        <p style="margin: 0 0 14px 0;">Dear ${escapeHtml(greetingName)},</p>
+        <p style="margin: 0 0 22px 0;">PFA Newsletter for the month of ${escapeHtml(monthYear)}.</p>
+        <div style="color: #B91C1C; font-weight: 700; line-height: 1.55;">
+          <p style="margin: 0 0 12px 0;">Regards,</p>
+          <p style="margin: 0;">${escapeHtml(signatoryName)}</p>
+          ${signatoryTitle ? `<p style="margin: 0;">${escapeHtml(signatoryTitle)}</p>` : ''}
+          <p style="margin: 0;">${escapeHtml(instituteName)}</p>
+          ${address ? `<p style="margin: 0;">${escapeHtml(address)}</p>` : ''}
+          ${phone ? `<p style="margin: 12px 0 0 0;">Phone: ${escapeHtml(phone)}</p>` : ''}
+        </div>
+      </div>
+    `;
+    return { subject, html };
+  }
+
+  static async sendNewsletterEmail(user, newsletter, context = null) {
+    const resolvedContext = context || (await (async () => {
+      const settings = await SettingsService.getSettings().catch(() => null);
+      const pdf = await NewsletterPdfService.generatePdfBuffer(newsletter, settings);
+      return {
+        settings,
+        monthYear: pdf.monthYear,
+        attachments: [
+          {
+            content: pdf.buffer.toString('base64'),
+            filename: pdf.filename,
+            type: 'application/pdf',
+            disposition: 'attachment',
+          },
+        ],
+      };
+    })());
+
+    const { subject, html } = this.buildNewsletterEmailMessage(user, {
+      monthYear: resolvedContext.monthYear || formatMonthYear(newsletter, resolvedContext.settings),
+      settings: resolvedContext.settings,
+    });
+
     await sendgridService.send({
       to: user.email,
-      subject: newsletter.name,
-      html: newsletter.compiledHtml,
+      subject,
+      html,
+      attachments: resolvedContext.attachments,
     });
   }
 
   // Resolves the newsletter's recipients.roles/departments config into
-  // actual User documents, then emails each one individually (rather
-  // than one email with everyone in "to") so addresses stay private.
-  // Returns counts so publishNewsletter can store real numbers instead
-  // of a guessed total.
+  // actual User documents, generates the formatted PDF once, then emails
+  // each recipient individually so addresses stay private.
   static async sendNewsletterToRecipients(newsletter) {
-    const query = { isActive: true };
-
-    if (newsletter.recipients?.roles?.length) {
-      query.$or = [
-        { role: { $in: newsletter.recipients.roles } },
-        { roles: { $in: newsletter.recipients.roles } },
-      ];
-    }
-    if (newsletter.recipients?.departments?.length) {
-      query.department = { $in: newsletter.recipients.departments };
-    }
-
-    const recipientUsers = await User.find(query).select('email firstName');
+    const query = buildNewsletterRecipientQuery(newsletter);
+    const recipientUsers = await User.find(query).select('email firstName lastName');
+    const settings = await SettingsService.getSettings().catch(() => null);
+    const pdf = await NewsletterPdfService.generatePdfBuffer(newsletter, settings);
+    const dispatchContext = {
+      settings,
+      monthYear: pdf.monthYear,
+      attachments: [
+        {
+          content: pdf.buffer.toString('base64'),
+          filename: pdf.filename,
+          type: 'application/pdf',
+          disposition: 'attachment',
+        },
+      ],
+    };
 
     let delivered = 0;
     let bounced = 0;
 
     for (const user of recipientUsers) {
       try {
-        await this.sendNewsletterEmail(user, newsletter);
+        await this.sendNewsletterEmail(user, newsletter, dispatchContext);
         delivered += 1;
       } catch (error) {
         bounced += 1;

@@ -26,3 +26,16 @@ exports.updateSettings = catchAsync(async (req, res) => {
     data: settings,
   });
 });
+
+exports.uploadPageImage = catchAsync(async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'No image file provided.' });
+  }
+  const url = `/uploads/settings/${req.file.filename}`;
+  logger.info(`Newsletter cover/back-cover asset uploaded by ${req.user.email}: ${url}`);
+  res.status(201).json({
+    success: true,
+    message: 'Page image uploaded successfully',
+    data: { url },
+  });
+});

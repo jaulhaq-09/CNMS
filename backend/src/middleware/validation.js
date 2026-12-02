@@ -39,6 +39,11 @@ const validateMongoId = [
 const validateCreateEvent = [
   body('eventName').trim().notEmpty().withMessage('Event name is required').isLength({ max: 200 }),
   body('description').trim().notEmpty().withMessage('Description is required').isLength({ max: 5000 }),
+  body('descriptionAfter')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 5000 })
+    .withMessage('Description after photos must be at most 5000 characters'),
   body('eventType')
     .isIn(['Conference', 'Workshop', 'Seminar', 'Sports', 'Cultural', 'Academic', 'Social', 'Other'])
     .withMessage('Invalid event type'),
@@ -68,6 +73,16 @@ const validateCreatePublication = [
     .withMessage('Journal / conference / book title is required'),
   body('doi').optional({ checkFalsy: true }).trim().isLength({ max: 500 }),
   body('indexing').optional().isArray(),
+  body('indexingQuartile')
+    .optional({ checkFalsy: true })
+    .isIn(['Q1', 'Q2', 'Q3', 'Q4'])
+    .withMessage('Indexing quartile must be Q1, Q2, Q3 or Q4'),
+  body('issn')
+    .optional({ checkFalsy: true })
+    .trim()
+    .matches(/^\d{4}-?\d{3}[\dXx]$/)
+    .withMessage('Enter a valid ISSN such as 2169-3536'),
+  body('publicationDate').optional({ checkFalsy: true }).isISO8601().withMessage('Invalid publication date'),
   body('publicationYear')
     .optional({ checkFalsy: true })
     .isInt({ min: 1900, max: 2100 })

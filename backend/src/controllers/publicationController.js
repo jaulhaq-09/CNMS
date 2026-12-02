@@ -149,10 +149,14 @@ exports.updatePublication = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Publication not found' });
     }
 
-    if (
-      publication.submittedBy.toString() !== req.user._id.toString() &&
-      req.user.role !== 'SUPER_ADMIN'
-    ) {
+    const isOwner = publication.submittedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorReviewer =
+      req.user.role === 'COORDINATOR' &&
+      ['SUBMITTED', 'APPROVED'].includes(publication.status) &&
+      canDecide(req.user, publication);
+
+    if (!isOwner && !isAdmin && !isCoordinatorReviewer) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to update this publication',
@@ -161,7 +165,7 @@ exports.updatePublication = async (req, res) => {
 
     // Whether the editor may bypass the draft-only rule is decided from the
     // logged-in user's role, never from anything in the request body.
-    if (!['DRAFT', 'REJECTED'].includes(publication.status) && req.user.role !== 'SUPER_ADMIN') {
+    if (!['DRAFT', 'REJECTED'].includes(publication.status) && !isAdmin && !isCoordinatorReviewer) {
       return res.status(400).json({
         success: false,
         message: 'Only draft or rejected publications can be edited',
@@ -170,7 +174,8 @@ exports.updatePublication = async (req, res) => {
 
     const changes = withoutProtected(req.body);
     if (
-      req.user.role !== 'SUPER_ADMIN' &&
+      !isAdmin &&
+      !isCoordinatorReviewer &&
       (changes.cluster !== undefined || changes.section !== undefined)
     ) {
       const scope = resolveScope(req.user, {
@@ -208,10 +213,11 @@ exports.deletePublication = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Publication not found' });
     }
 
-    if (
-      publication.submittedBy.toString() !== req.user._id.toString() &&
-      req.user.role !== 'SUPER_ADMIN'
-    ) {
+    const isOwner = publication.submittedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorInScope = req.user.role === 'COORDINATOR' && canDecide(req.user, publication);
+
+    if (!isOwner && !isAdmin && !isCoordinatorInScope) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to delete this publication',
@@ -219,6 +225,7 @@ exports.deletePublication = async (req, res) => {
     }
 
     await Publication.findByIdAndDelete(req.params.id);
+    await AuditService.log('PUBLICATION_DELETED', req.user._id, 'Publication', publication._id, {}, publication.title);
 
     res.json({ success: true, message: 'Publication deleted successfully' });
   } catch (error) {
@@ -402,10 +409,10 @@ exports.rejectPublication = async (req, res) => {
       });
     }
 
-    if (publication.status !== 'SUBMITTED') {
+    if (!['SUBMITTED', 'APPROVED'].includes(publication.status)) {
       return res.status(400).json({
         success: false,
-        message: 'Can only reject submitted publications',
+        message: 'Can only reject submitted or approved publications',
       });
     }
 

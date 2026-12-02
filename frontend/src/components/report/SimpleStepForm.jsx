@@ -12,7 +12,7 @@ export const todayISO = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-export const EMPTY_SIMPLE = { nil: false, date: '', description: '', files: [], lostPhotos: 0 }
+export const EMPTY_SIMPLE = { nil: false, date: '', description: '', files: [], descriptionAfter: '', lostPhotos: 0 }
 
 export function simpleProblem(item) {
   if (!item) return 'Not filled in yet.'
@@ -43,12 +43,12 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
     const merged = [...item.files, ...ok]
     if (merged.length > MAX_PHOTOS) msg = `You can attach up to ${MAX_PHOTOS} photos per section.`
     setPhotoError(msg)
-    onChange({ files: merged.slice(0, MAX_PHOTOS) })
+    onChange({ files: merged.slice(0, MAX_PHOTOS), lostPhotos: 0 })
   }
 
   const removeFile = (index) => {
     setPhotoError('')
-    onChange({ files: item.files.filter((_, i) => i !== index) })
+    onChange({ files: item.files.filter((_, i) => i !== index), lostPhotos: 0 })
   }
 
   return (
@@ -124,6 +124,22 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
           </div>
           {photoError && <p className="text-xs text-[#B42318] mt-2">{photoError}</p>}
         </div>
+
+        <Field
+          label="Description after photos (optional)"
+          htmlFor={`${idPrefix}-desc-after`}
+          hint={`Shown below the photos in the report. (${item.descriptionAfter.length}/${MAX_DESCRIPTION})`}
+        >
+          <textarea
+            id={`${idPrefix}-desc-after`}
+            maxLength={MAX_DESCRIPTION}
+            placeholder="Add any follow-up details or summary to display below the photos…"
+            rows={4}
+            value={item.descriptionAfter}
+            onChange={(e) => onChange({ descriptionAfter: e.target.value })}
+            className={inputClass()}
+          />
+        </Field>
       </>
     </div>
   )

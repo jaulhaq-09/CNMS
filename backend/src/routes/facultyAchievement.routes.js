@@ -155,17 +155,21 @@ router.put('/:id', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Achievement not found' });
     }
 
-    if (
-      achievement.submittedBy.toString() !== req.user._id.toString() &&
-      req.user.role !== 'SUPER_ADMIN'
-    ) {
+    const isOwner = achievement.submittedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorReviewer =
+      req.user.role === 'COORDINATOR' &&
+      ['SUBMITTED', 'APPROVED'].includes(achievement.status) &&
+      canDecide(req.user, achievement);
+
+    if (!isOwner && !isAdmin && !isCoordinatorReviewer) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to update this achievement',
       });
     }
 
-    if (!['DRAFT', 'REJECTED'].includes(achievement.status) && req.user.role !== 'SUPER_ADMIN') {
+    if (!['DRAFT', 'REJECTED'].includes(achievement.status) && !isAdmin && !isCoordinatorReviewer) {
       return res.status(400).json({
         success: false,
         message: 'Only draft or rejected achievements can be edited',
@@ -174,7 +178,8 @@ router.put('/:id', authenticate, async (req, res) => {
 
     const changes = withoutProtected(req.body);
     if (
-      req.user.role !== 'SUPER_ADMIN' &&
+      !isAdmin &&
+      !isCoordinatorReviewer &&
       (changes.cluster !== undefined || changes.section !== undefined)
     ) {
       const scope = resolveScope(req.user, {
@@ -212,10 +217,11 @@ router.delete('/:id', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Achievement not found' });
     }
 
-    if (
-      achievement.submittedBy.toString() !== req.user._id.toString() &&
-      req.user.role !== 'SUPER_ADMIN'
-    ) {
+    const isOwner = achievement.submittedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'SUPER_ADMIN';
+    const isCoordinatorInScope = req.user.role === 'COORDINATOR' && canDecide(req.user, achievement);
+
+    if (!isOwner && !isAdmin && !isCoordinatorInScope) {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to delete this achievement',
@@ -223,6 +229,7 @@ router.delete('/:id', authenticate, async (req, res) => {
     }
 
     await FacultyAchievement.findByIdAndDelete(req.params.id);
+    await AuditService.log('ACHIEVEMENT_DELETED', req.user._id, 'Achievement', achievement._id, {}, achievement.title);
 
     res.json({ success: true, message: 'Achievement deleted successfully' });
   } catch (error) {
@@ -425,10 +432,10 @@ router.post(
         });
       }
 
-      if (achievement.status !== 'SUBMITTED') {
+      if (!['SUBMITTED', 'APPROVED'].includes(achievement.status)) {
         return res.status(400).json({
           success: false,
-          message: 'Can only reject submitted achievements',
+          message: 'Can only reject submitted or approved achievements',
         });
       }
 

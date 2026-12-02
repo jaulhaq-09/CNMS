@@ -1,9 +1,35 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 const TRIGGER =
   'inline-flex items-center max-w-[180px] rounded-md px-1.5 py-0.5 -mx-1.5 cursor-pointer border border-transparent hover:border-[#C9962C]/50 hover:bg-[#C9962C]/5 transition-colors text-left'
 const LOCKED = 'inline-flex items-center max-w-[180px] px-1.5 py-0.5 -mx-1.5 cursor-default'
+const CHECKLIST_WIDTH = 256
+const CHECKLIST_GUTTER = 8
+const CHECKLIST_CHROME_HEIGHT = 26
+const CHECKLIST_MAX_LIST_HEIGHT = 208
+
+function getChecklistPosition(button) {
+  const rect = button.getBoundingClientRect()
+  const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - CHECKLIST_GUTTER)
+  const spaceAbove = Math.max(0, rect.top - CHECKLIST_GUTTER)
+  const fullHeight = CHECKLIST_MAX_LIST_HEIGHT + CHECKLIST_CHROME_HEIGHT
+  const opensAbove = spaceBelow < fullHeight && spaceAbove > spaceBelow
+  const availableSpace = opensAbove ? spaceAbove : spaceBelow
+  const listMaxHeight = Math.min(
+    CHECKLIST_MAX_LIST_HEIGHT,
+    Math.max(0, availableSpace - CHECKLIST_CHROME_HEIGHT)
+  )
+  const popupHeight = listMaxHeight + CHECKLIST_CHROME_HEIGHT
+  const maxLeft = Math.max(CHECKLIST_GUTTER, window.innerWidth - CHECKLIST_WIDTH - CHECKLIST_GUTTER)
+
+  return {
+    top: opensAbove ? rect.top - popupHeight - 4 : rect.bottom + 4,
+    left: Math.max(CHECKLIST_GUTTER, Math.min(rect.left, maxLeft)),
+    maxHeight: popupHeight,
+    listMaxHeight,
+  }
+}
 
 /**
  * Click the cell, choose a value, then click away to save.
@@ -102,14 +128,16 @@ export function ChecklistCell({
   labelFor = (value) => value,
   includeNone = false,
   noneLabel = 'None',
+  singleSelect = false,
   className,
 }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState([])
   const [busy, setBusy] = useState(false)
-  const [pos, setPos] = useState({ top: 0, left: 0 })
+  const [pos, setPos] = useState({ top: 0, left: 0, maxHeight: 234, listMaxHeight: 208 })
   const buttonRef = useRef(null)
   const popupRef = useRef(null)
+  const selectionGroup = useId()
   const draftRef = useRef([])
   const committing = useRef(false)
 
@@ -134,6 +162,20 @@ export function ChecklistCell({
   useEffect(() => {
     if (!open) return undefined
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const updatePosition = (event) => {
+      if (event?.target instanceof Node && popupRef.current?.contains(event.target)) return
+      if (!buttonRef.current) return
+
+      const next = getChecklistPosition(buttonRef.current)
+      setPos((current) =>
+        current.top === next.top &&
+        current.left === next.left &&
+        current.maxHeight === next.maxHeight &&
+        current.listMaxHeight === next.listMaxHeight
+          ? current
+          : next
+      )
+    }
     const onOutsideClick = (e) => {
       if (
         e.target instanceof Node &&
@@ -144,9 +186,13 @@ export function ChecklistCell({
       }
     }
     window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
     document.addEventListener('mousedown', onOutsideClick)
     return () => {
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
       document.removeEventListener('mousedown', onOutsideClick)
     }
   }, [open])
@@ -159,19 +205,24 @@ export function ChecklistCell({
     )
   }
 
-  const openPopup = async () => {
-    const rect = buttonRef.current.getBoundingClientRect()
-    setPos({ top: rect.bottom + 4, left: Math.max(8, Math.min(rect.left, window.innerWidth - 270)) })
+  const openPopup = () => {
+    if (buttonRef.current) setPos(getChecklistPosition(buttonRef.current))
     const selected = values || []
-    draftRef.current = selected
-    setDraft(selected)
+    const initialSelection = singleSelect ? selected.slice(0, 1) : selected
+    draftRef.current = initialSelection
+    setDraft(initialSelection)
     setOpen(true)
   }
 
   const toggle = (name) => {
-    const next = draftRef.current.includes(name)
-      ? draftRef.current.filter((n) => n !== name)
-      : [...draftRef.current, name]
+    let next
+    if (singleSelect) {
+      next = [name]
+    } else if (draftRef.current.includes(name)) {
+      next = draftRef.current.filter((n) => n !== name)
+    } else {
+      next = [...draftRef.current, name]
+    }
     draftRef.current = next
     setDraft(next)
   }
@@ -198,16 +249,20 @@ export function ChecklistCell({
           <div className="fixed inset-0 z-50 pointer-events-none">
             <div
               ref={popupRef}
-              style={{ top: pos.top, left: pos.left }}
+              style={{ top: pos.top, left: pos.left, maxHeight: pos.maxHeight }}
               className="absolute pointer-events-auto w-64 bg-white border border-[#E4E7EC] rounded-lg shadow-xl p-3"
             >
-              <div className="max-h-52 overflow-y-auto space-y-1">
+              <div
+                style={{ maxHeight: pos.listMaxHeight }}
+                className="overflow-y-auto overscroll-contain space-y-1"
+              >
                 {includeNone && (
                   <label className="flex items-center gap-2 text-sm text-[#1B2340] px-1.5 py-1 rounded hover:bg-[#F5F6F8] cursor-pointer">
                     <input
-                      type="checkbox"
+                      name={singleSelect ? selectionGroup : undefined}
                       checked={draft.length === 0}
                       disabled={busy}
+                      type={singleSelect ? 'radio' : 'checkbox'}
                       onChange={clearSelection}
                     />
                     {noneLabel}
@@ -221,7 +276,8 @@ export function ChecklistCell({
                     }`}
                   >
                     <input
-                      type="checkbox"
+                      type={singleSelect ? 'radio' : 'checkbox'}
+                      name={singleSelect ? selectionGroup : undefined}
                       checked={draft.includes(name)}
                       disabled={disabledValues.includes(name) || busy}
                       onChange={() => toggle(name)}
@@ -229,8 +285,8 @@ export function ChecklistCell({
                     {labelFor(name)}
                   </label>
                 ))}
+                {busy && <p className="text-xs text-gray-400 mt-2">Saving…</p>}
               </div>
-              {busy && <p className="text-xs text-gray-400 mt-2">Saving…</p>}
             </div>
           </div>,
           document.body

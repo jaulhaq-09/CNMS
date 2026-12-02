@@ -24,9 +24,12 @@ const EMPTY_FORM = {
   venueName: '',
   doi: '',
   publicationYear: String(THIS_YEAR),
+  publicationDate: '',
   volume: '',
   issue: '',
   pages: '',
+  issn: '',
+  indexingQuartile: '',
   publisher: '',
   editors: '',
   edition: '',
@@ -87,6 +90,9 @@ function validate(form, authors, clusterRequired) {
     if (!/^\d{4}$/.test(year)) e.publicationYear = 'Enter a 4-digit year.'
     else if (Number(year) < 1900 || Number(year) > THIS_YEAR + 1)
       e.publicationYear = `Between 1900 and ${THIS_YEAR + 1}.`
+    if (form.publicationDate && form.publicationDate.slice(0, 4) !== year) {
+      e.publicationYear = 'The year must match the publication date.'
+    }
   }
 
   if (form.doi.trim() && !doiLooksValid(form.doi)) {
@@ -96,6 +102,10 @@ function validate(form, authors, clusterRequired) {
   if (form.isbn.trim()) {
     const digits = form.isbn.replace(/[\s-]/g, '')
     if (!/^(\d{9}[\dXx]|\d{13})$/.test(digits)) e.isbn = 'ISBN must be 10 or 13 digits.'
+  }
+
+  if (form.issn.trim() && !/^\d{4}-?\d{3}[\dXx]$/.test(form.issn.trim())) {
+    e.issn = 'Enter an ISSN such as 2169-3536.'
   }
 
   if (clusterRequired && !form.cluster) e.cluster = 'Select a cluster.'
@@ -207,6 +217,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
 
   const type = form.publicationType
   const text = TYPE_TEXT[type]
+  const isIndexed = indexing.length > 0 && !indexing.includes(NOT_INDEXED)
   const cleanAuthors = useMemo(() => authors.map((a) => a.trim()).filter(Boolean), [authors])
   const clusterCount = scope.clusters?.length || 0
   const errors = useMemo(() => validate(form, authors, clusterCount > 1), [form, authors, clusterCount])
@@ -217,9 +228,10 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
       buildCitation({
         ...form,
         authors: cleanAuthors,
+        indexing,
         doi: normalizeDoi(form.doi),
       }),
-    [form, cleanAuthors]
+    [form, cleanAuthors, indexing]
   )
 
   if (!can(PERMISSIONS.EVENTS_CREATE)) {
@@ -266,13 +278,28 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
 
   // ---- Indexing ("Not Indexed" excludes everything else) ----
   const toggleIndexing = (option) => {
-    setIndexing((prev) => {
-      if (option === NOT_INDEXED) return prev.includes(NOT_INDEXED) ? [] : [NOT_INDEXED]
-      const withoutNone = prev.filter((i) => i !== NOT_INDEXED)
-      return withoutNone.includes(option)
+    let next
+    if (option === NOT_INDEXED) {
+      next = indexing.includes(NOT_INDEXED) ? [] : [NOT_INDEXED]
+    } else {
+      const withoutNone = indexing.filter((i) => i !== NOT_INDEXED)
+      next = withoutNone.includes(option)
         ? withoutNone.filter((i) => i !== option)
         : [...withoutNone, option]
-    })
+    }
+    setIndexing(next)
+    if (next.length === 0 || next.includes(NOT_INDEXED)) {
+      setForm((prev) => ({ ...prev, indexingQuartile: '' }))
+    }
+  }
+
+  const updatePublicationDate = (e) => {
+    const publicationDate = e.target.value
+    setForm((prev) => ({
+      ...prev,
+      publicationDate,
+      publicationYear: publicationDate ? publicationDate.slice(0, 4) : prev.publicationYear,
+    }))
   }
 
   const resetForm = () => {
@@ -310,13 +337,16 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
       venueName: isBook ? undefined : form.venueName.trim(),
       doi: normalizeDoi(form.doi) || undefined,
       indexing: isBook ? [] : indexing,
+      indexingQuartile: isIndexed ? form.indexingQuartile || undefined : undefined,
       publicationYear: isConference
         ? Number(form.conferenceStartDate.slice(0, 4))
         : Number(form.publicationYear),
+      publicationDate: isJournal ? form.publicationDate || undefined : undefined,
       volume: isJournal ? optional(form.volume) : undefined,
       issue: isJournal ? optional(form.issue) : undefined,
       pages: !isBook ? optional(form.pages) : undefined,
-      publisher: isBook || isChapter ? optional(form.publisher) : undefined,
+      issn: isJournal ? optional(form.issn) : undefined,
+      publisher: isBook || isChapter || isJournal || isConference ? optional(form.publisher) : undefined,
       editors: isChapter ? optional(form.editors) : undefined,
       edition: isBook ? optional(form.edition) : undefined,
       isbn: isBook || isChapter ? optional(form.isbn) : undefined,
@@ -502,6 +532,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                   inputMode="numeric"
                   maxLength={4}
                   value={form.publicationYear}
+                  disabled={Boolean(form.publicationDate)}
                   onChange={update('publicationYear')}
                   onBlur={blur('publicationYear')}
                   className={inputClass(showError('publicationYear'))}
@@ -515,6 +546,43 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
               </Field>
               <Field label="Pages" htmlFor="pub-pages">
                 <input id="pub-pages" value={form.pages} onChange={update('pages')} placeholder="105–118" className={inputClass(false)} />
+              </Field>
+            </div>
+          )}
+
+          {type === 'JOURNAL' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field
+                label="Publication date (optional)"
+                htmlFor="pub-date"
+                hint={form.publicationDate ? 'Year is filled from this date.' : ''}
+              >
+                <input
+                  id="pub-date"
+                  type="date"
+                  value={form.publicationDate}
+                  onChange={updatePublicationDate}
+                  className={inputClass(false)}
+                />
+              </Field>
+              <Field label="Electronic ISSN (optional)" htmlFor="pub-issn" error={showError('issn')}>
+                <input
+                  id="pub-issn"
+                  value={form.issn}
+                  onChange={update('issn')}
+                  onBlur={blur('issn')}
+                  placeholder="e.g. 2169-3536"
+                  className={inputClass(showError('issn'))}
+                />
+              </Field>
+              <Field label="Publisher (optional)" htmlFor="pub-publisher">
+                <input
+                  id="pub-publisher"
+                  value={form.publisher}
+                  onChange={update('publisher')}
+                  placeholder="e.g. IEEE"
+                  className={inputClass(false)}
+                />
               </Field>
             </div>
           )}
@@ -557,6 +625,15 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                   <input id="pub-pages" value={form.pages} onChange={update('pages')} placeholder="105–118" className={inputClass(false)} />
                 </Field>
               </div>
+              <Field label="Publisher (optional)" htmlFor="pub-publisher">
+                <input
+                  id="pub-publisher"
+                  value={form.publisher}
+                  onChange={update('publisher')}
+                  placeholder="e.g. IEEE"
+                  className={inputClass(false)}
+                />
+              </Field>
             </>
           )}
 
@@ -677,6 +754,27 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
               )
             })}
           </div>
+          {isIndexed && (
+            <div className="mt-4 max-w-xs">
+              <Field
+                label="Quartile (optional)"
+                htmlFor="pub-indexing-quartile"
+                hint="Choose the journal or publication quartile when available."
+              >
+                <select
+                  id="pub-indexing-quartile"
+                  value={form.indexingQuartile}
+                  onChange={update('indexingQuartile')}
+                  className={`${inputClass(false)} bg-white`}
+                >
+                  <option value="">Select quartile</option>
+                  {['Q1', 'Q2', 'Q3', 'Q4'].map((quartile) => (
+                    <option key={quartile} value={quartile}>{quartile}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
         </Section>
       )}
 

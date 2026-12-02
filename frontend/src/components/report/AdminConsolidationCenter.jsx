@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
   FileText,
@@ -7,28 +7,27 @@ import {
   Clock,
   Layers,
   Eye,
-  CheckSquare,
-  Square,
-  Download,
   Printer,
   Calendar,
   User,
   Building,
-  Award,
-  X,
-  Sparkles,
   LayoutTemplate,
-  BookOpen,
+  Trash2,
+  Search,
+  RefreshCw,
+  Award,
 } from 'lucide-react'
 import reportService from '../../services/reportService'
-import newsletterService from '../../services/newsletterService'
-import collegeLogo from '../../assets/college-logo.jpg'
 import { DraftRestoredBanner } from '../../hooks/useFormDraft'
-import FormattedBmsitReportDocument from './FormattedBmsitReportDocument'
+import FormattedBmsitReportDocument, {
+  groupActivitiesByMomentum,
+} from './FormattedBmsitReportDocument'
 
 export default function AdminConsolidationCenter() {
+  const location = useLocation()
   const navigate = useNavigate()
   const [reports, setReports] = useState([])
+  const [masterReports, setMasterReports] = useState([])
   const [loading, setLoading] = useState(false)
   const [selectedIds, setSelectedIds] = useState([])
   const [consolidating, setConsolidating] = useState(false)
@@ -37,9 +36,17 @@ export default function AdminConsolidationCenter() {
   const [masterPreviewOpen, setMasterPreviewOpen] = useState(false)
   const [masterName, setMasterName] = useState('')
   const [adminNotes, setAdminNotes] = useState('')
-  const [lastMasterReport, setLastMasterReport] = useState(null)
+  const [excludeNil, setExcludeNil] = useState(true)
   const [draftRestored, setDraftRestored] = useState(false)
-  const [creatingNewsletterFor, setCreatingNewsletterFor] = useState(null)
+
+  const [statusFilter, setStatusFilter] = useState('ALL')
+  const [sortBy, setSortBy] = useState('CLUSTER') // 'CLUSTER' | 'NEWEST' | 'PENDING_FIRST' | 'DEPARTMENT'
+  const [groupByCluster, setGroupByCluster] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+  const [confirmDeleteMasterId, setConfirmDeleteMasterId] = useState(null)
+  const [deletingMasterId, setDeletingMasterId] = useState(null)
 
   const draftKey = 'cnms_draft_admin_consolidation'
 
@@ -47,12 +54,31 @@ export default function AdminConsolidationCenter() {
     loadReports()
   }, [])
 
+  useEffect(() => {
+    const requestedPreviewId = location.state?.previewReportId
+    if (requestedPreviewId && reports.length > 0) {
+      const match = reports.find((r) => r._id === requestedPreviewId)
+      if (match) setPreviewReport(match)
+    }
+  }, [location.state?.previewReportId, reports])
+
   const loadReports = async () => {
     setLoading(true)
     try {
-      const res = await reportService.getCoordinatorReports()
-      const data = res.data || []
+      const [coordRes, masterRes] = await Promise.all([
+        reportService.getCoordinatorReports(),
+        reportService.getMasterReports(),
+      ])
+      const data = coordRes.data || []
+      const masters = masterRes.data || []
       setReports(data)
+      setMasterReports(masters)
+
+      const requestedPreviewId = location.state?.previewReportId
+      if (requestedPreviewId) {
+        const match = data.find((r) => r._id === requestedPreviewId)
+        if (match) setPreviewReport(match)
+      }
 
       try {
         const raw = localStorage.getItem(draftKey)
@@ -68,11 +94,11 @@ export default function AdminConsolidationCenter() {
           const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
           setMasterName(`Final Institutional Newsletter Report - ${currentMonth}`)
         }
-      } catch (e) {
-        // ignore
+      } catch {
+        // ignore storage errors
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to load coordinator reports')
+      toast.error(err.response?.data?.message || 'Failed to load reports')
     } finally {
       setLoading(false)
     }
@@ -84,8 +110,8 @@ export default function AdminConsolidationCenter() {
     const timer = setTimeout(() => {
       try {
         localStorage.setItem(draftKey, JSON.stringify({ selectedIds, masterName, adminNotes }))
-      } catch (err) {
-        // ignore
+      } catch {
+        // ignore storage errors
       }
     }, 400)
     return () => clearTimeout(timer)
@@ -98,10 +124,122 @@ export default function AdminConsolidationCenter() {
       setAdminNotes('')
       setDraftRestored(false)
       toast.success('Consolidation selections reset.')
-    } catch (e) {
+    } catch {
       // ignore
     }
   }
+
+  const pendingReports = useMemo(
+    () => reports.filter((r) => r.status === 'SUBMITTED_TO_ADMIN'),
+    [reports]
+  )
+  const consolidatedReports = useMemo(
+    () => reports.filter((r) => r.status === 'CONSOLIDATED'),
+    [reports]
+  )
+
+  const selectedPendingIds = useMemo(
+    () => selectedIds.filter((id) => pendingReports.some((report) => report._id === id)),
+    [selectedIds, pendingReports]
+  )
+
+  const selectedReportsList = useMemo(
+    () =>
+      reports
+        .filter((r) => selectedPendingIds.includes(r._id))
+        .sort((a, b) =>
+          String(a.cluster || '').localeCompare(String(b.cluster || ''), undefined, {
+            numeric: true,
+            sensitivity: 'base',
+          })
+        ),
+    [reports, selectedPendingIds]
+  )
+
+  const totalItemsSelected = useMemo(
+    () => selectedReportsList.reduce((sum, r) => sum + (r.curatedItems?.length || 0), 0),
+    [selectedReportsList]
+  )
+
+  const filteredReports = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    const list = reports.filter((report) => {
+      if (statusFilter === 'PENDING' && report.status !== 'SUBMITTED_TO_ADMIN') return false
+      if (statusFilter === 'CONSOLIDATED' && report.status !== 'CONSOLIDATED') return false
+      if (!q) return true
+
+      const coordinatorName = report.forwardedBy
+        ? `${report.forwardedBy.firstName || ''} ${report.forwardedBy.lastName || ''} ${report.forwardedBy.email || ''}`
+        : ''
+      const haystack = [
+        report.name,
+        report.cluster,
+        report.department?.name,
+        coordinatorName,
+        report.consolidatedReportId?.name,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+
+      return haystack.includes(q)
+    })
+
+    const dateDiff = (a, b) =>
+      new Date(b.forwardedAt || b.createdAt) - new Date(a.forwardedAt || a.createdAt)
+    const clusterCmp = (a, b) =>
+      String(a.cluster || '').localeCompare(String(b.cluster || ''), undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      })
+
+    return [...list].sort((a, b) => {
+      if (sortBy === 'NEWEST') return dateDiff(a, b)
+      if (sortBy === 'PENDING_FIRST') {
+        const aPend = a.status === 'SUBMITTED_TO_ADMIN' ? 0 : 1
+        const bPend = b.status === 'SUBMITTED_TO_ADMIN' ? 0 : 1
+        if (aPend !== bPend) return aPend - bPend
+        return clusterCmp(a, b) || dateDiff(a, b)
+      }
+      if (sortBy === 'DEPARTMENT') {
+        const deptCmp = String(a.department?.name || '').localeCompare(String(b.department?.name || ''))
+        if (deptCmp !== 0) return deptCmp
+        return clusterCmp(a, b) || dateDiff(a, b)
+      }
+      return clusterCmp(a, b) || dateDiff(a, b)
+    })
+  }, [reports, statusFilter, searchQuery, sortBy])
+
+  const filteredPendingReports = useMemo(
+    () => filteredReports.filter((r) => r.status === 'SUBMITTED_TO_ADMIN'),
+    [filteredReports]
+  )
+
+  const groupedPendingByCluster = useMemo(() => {
+    const map = new Map()
+    filteredPendingReports.forEach((report) => {
+      const key = report.cluster || 'General'
+      if (!map.has(key)) map.set(key, [])
+      map.get(key).push(report)
+    })
+    return [...map.entries()].map(([cluster, clusterReports]) => ({
+      cluster,
+      reports: clusterReports,
+    }))
+  }, [filteredPendingReports])
+
+  const filteredMasterReports = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return masterReports
+    return masterReports.filter((m) => {
+      const sourceClusters = (m.sourceReportIds || []).map((sr) => sr?.cluster).filter(Boolean).join(' ')
+      return [m.name, m.description, m.newsletter?.name, sourceClusters]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    })
+  }, [masterReports, searchQuery])
 
   const toggleSelect = (id) => {
     setSelectedIds((prev) =>
@@ -117,22 +255,33 @@ export default function AdminConsolidationCenter() {
     }
   }
 
-  const openNewsletterDraft = async (report) => {
-    const consolidatedReportId = report.consolidatedReportId?._id || report.consolidatedReportId
-    if (!consolidatedReportId) {
-      toast.error('The consolidated institutional report is unavailable.')
-      return
-    }
-
-    setCreatingNewsletterFor(report._id)
+  const handleDeleteReport = async (report) => {
+    setDeletingId(report._id)
     try {
-      const response = await newsletterService.generateFromConsolidatedReport(consolidatedReportId)
-      toast.success(response.message || 'Newsletter draft is ready for review.')
-      navigate('/newsletters', { state: { newsletterId: response.data._id } })
+      await reportService.deleteCoordinatorReport(report._id)
+      setReports((prev) => prev.filter((r) => r._id !== report._id))
+      setSelectedIds((prev) => prev.filter((id) => id !== report._id))
+      if (previewReport?._id === report._id) setPreviewReport(null)
+      setConfirmDeleteId(null)
+      toast.success(`Deleted "${report.name || 'coordinator report'}".`)
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not create a newsletter draft.')
+      toast.error(err.response?.data?.message || 'Could not delete coordinator report.')
     } finally {
-      setCreatingNewsletterFor(null)
+      setDeletingId(null)
+    }
+  }
+
+  const handleDeleteMasterReport = async (master) => {
+    setDeletingMasterId(master._id)
+    try {
+      await reportService.deleteMasterReport(master._id)
+      setConfirmDeleteMasterId(null)
+      toast.success(`Deleted master report "${master.name}".`)
+      loadReports()
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not delete master report.')
+    } finally {
+      setDeletingMasterId(null)
     }
   }
 
@@ -150,18 +299,19 @@ export default function AdminConsolidationCenter() {
         reportIds,
         name: masterName,
         adminNotes,
+        excludeNil,
       })
-      toast.success('Master Institutional Report created successfully!')
-      setLastMasterReport(res.data)
+      const createdMasterId = res?.data?._id
+      toast.success('Master report consolidated! Redirecting to Newsletters…')
       setShowModal(false)
       setSelectedIds([])
       try {
         localStorage.removeItem(draftKey)
         setDraftRestored(false)
-      } catch (e) {
+      } catch {
         // ignore
       }
-      loadReports()
+      navigate('/newsletters', { state: { masterReportId: createdMasterId } })
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to consolidate reports')
     } finally {
@@ -169,18 +319,7 @@ export default function AdminConsolidationCenter() {
     }
   }
 
-  const pendingReports = reports.filter((r) => r.status === 'SUBMITTED_TO_ADMIN')
-  const consolidatedReports = reports.filter((r) => r.status === 'CONSOLIDATED')
-  const selectedPendingIds = selectedIds.filter((id) => pendingReports.some((report) => report._id === id))
-
-  const selectedReportsList = reports.filter((r) => selectedPendingIds.includes(r._id))
-
-  const totalItemsSelected = selectedReportsList.reduce(
-    (sum, r) => sum + (r.curatedItems?.length || 0),
-    0
-  )
-
-  // Merged items from all selected reports for live master preview
+  // Merged items from all selected reports for live master preview (grouped by BMSIT section)
   const mergedSelectedItems = useMemo(() => {
     const all = []
     selectedReportsList.forEach((sr) => {
@@ -194,7 +333,7 @@ export default function AdminConsolidationCenter() {
         })
       })
     })
-    return all
+    return groupActivitiesByMomentum(all).flatMap((sec) => sec.items)
   }, [selectedReportsList])
 
   const selectedClusters = useMemo(
@@ -202,322 +341,571 @@ export default function AdminConsolidationCenter() {
     [selectedReportsList]
   )
 
+  const totalPendingActivities = useMemo(
+    () => pendingReports.reduce((sum, r) => sum + (r.curatedItems?.length || 0), 0),
+    [pendingReports]
+  )
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 font-sans">
       {draftRestored && (
         <DraftRestoredBanner
           onClear={clearAdminDraft}
           message="Your selected coordinator reports and draft notes have been restored from your previous session."
         />
       )}
+
       <p className="text-sm text-[#667085] max-w-3xl">
-        Collect cluster reports from all coordinators, review curated faculty activities, and merge
-        them into the final institutional newsletter report formatted according to BMSIT standards.
+        Collect forwarded formatted reports from all coordinators, consolidate them so every activity
+        and photo sits under its corresponding BMSIT newsletter section, and generate the final newsletter.
       </p>
 
+      {/* Summary / Filter Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 shadow-sm">
-          <div className="text-2xl font-semibold text-[#1B2340]">{reports.length}</div>
-          <div className="text-xs text-[#667085] mt-1">Total coordinator reports</div>
-        </div>
-        <div className="bg-[#FFFBF2] border border-[#F4DBA3] rounded-xl p-5 shadow-sm">
-          <div className="text-2xl font-semibold text-[#92400E]">{pendingReports.length}</div>
-          <div className="text-xs text-[#B54708] mt-1">Pending consolidation</div>
-        </div>
-        <div className="bg-[#F0F9F4] border border-[#B7E4CE] rounded-xl p-5 shadow-sm">
-          <div className="text-2xl font-semibold text-[#067647]">{consolidatedReports.length}</div>
-          <div className="text-xs text-[#2E7D5B] mt-1">Already consolidated</div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setStatusFilter('PENDING')}
+          className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+            statusFilter === 'PENDING'
+              ? 'bg-[#FFFBF2] border-[#C9962C] ring-2 ring-[#C9962C]/20 shadow-sm'
+              : 'bg-[#FFFBF2] border-[#F4DBA3] hover:border-[#C9962C] shadow-sm'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-semibold text-[#92400E] tabular-nums">{pendingReports.length}</span>
+            <span className="p-2 rounded-lg bg-amber-100 text-amber-800">
+              <Clock size={16} />
+            </span>
+          </div>
+          <div className="text-xs font-medium text-[#B54708] mt-1">
+            Pending coordinator reports · {totalPendingActivities} activities
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('ALL')}
+          className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+            statusFilter === 'ALL'
+              ? 'bg-white border-[#1B2340] ring-2 ring-[#1B2340]/15 shadow-sm'
+              : 'bg-white border-[#E4E7EC] hover:border-slate-300 shadow-sm'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-semibold text-[#1B2340] tabular-nums">
+              {pendingReports.length + masterReports.length}
+            </span>
+            <span className="p-2 rounded-lg bg-slate-100 text-[#1B2340]">
+              <FileText size={16} />
+            </span>
+          </div>
+          <div className="text-xs font-medium text-[#667085] mt-1">
+            All reports ({pendingReports.length} pending · {masterReports.length} consolidated)
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('CONSOLIDATED')}
+          className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+            statusFilter === 'CONSOLIDATED'
+              ? 'bg-[#F0F9F4] border-[#067647] ring-2 ring-[#067647]/15 shadow-sm'
+              : 'bg-[#F0F9F4] border-[#B7E4CE] hover:border-[#067647] shadow-sm'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-semibold text-[#067647] tabular-nums">{masterReports.length}</span>
+            <span className="p-2 rounded-lg bg-emerald-100 text-emerald-700">
+              <Award size={16} />
+            </span>
+          </div>
+          <div className="text-xs font-medium text-[#2E7D5B] mt-1">
+            Consolidated reports (Final Newsletter)
+          </div>
+        </button>
       </div>
 
-      {/* Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-[#E4E7EC] rounded-xl p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold text-gray-700">
-            {selectedPendingIds.length} of {pendingReports.length} Reports Selected ({totalItemsSelected} Activities)
-          </span>
-          <span className="text-gray-300">·</span>
-          <button
-            type="button"
-            onClick={() => selectAll(true)}
-            className="text-xs text-[#1B2340] hover:text-[#C9962C] hover:underline font-medium"
-          >
-            Select All
-          </button>
-          <span className="text-gray-300">·</span>
-          <button
-            type="button"
-            onClick={() => selectAll(false)}
-            className="text-xs text-gray-500 hover:underline font-medium"
-          >
-            Clear
-          </button>
-        </div>
+      {/* Main Unified Toolbar */}
+      <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Status Filter Pills */}
+          <div className="flex items-center gap-1 bg-[#F2F4F7] p-1 rounded-lg text-xs">
+            {[
+              { id: 'ALL', label: `All (${pendingReports.length + masterReports.length})` },
+              { id: 'PENDING', label: `Pending (${pendingReports.length})` },
+              { id: 'CONSOLIDATED', label: `Consolidated (${masterReports.length})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                  statusFilter === tab.id
+                    ? 'bg-[#1B2340] text-white shadow-xs'
+                    : 'text-[#475467] hover:text-[#1B2340]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Master Live Preview Button */}
-          {selectedPendingIds.length > 0 && (
+          {/* Search + Refresh */}
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial sm:min-w-[300px]">
+            <div className="relative flex-1">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search report, cluster, coordinator…"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E4E7EC] rounded-lg bg-[#FCFCFD] focus:outline-none focus:border-[#C9962C]"
+              />
+            </div>
             <button
               type="button"
-              onClick={() => setMasterPreviewOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#D0D5DD] text-[#1B2340] hover:bg-gray-50 text-xs font-semibold transition-colors"
+              onClick={loadReports}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E7EC] text-xs font-medium text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-50 cursor-pointer"
             >
-              <LayoutTemplate size={14} className="text-[#8F6317]" /> Preview Master Consolidated Report ({totalItemsSelected})
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
             </button>
-          )}
-
-          <button
-            type="button"
-            disabled={selectedPendingIds.length === 0}
-            onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 disabled:opacity-50 text-[#1B2340] text-xs font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all cursor-pointer"
-          >
-            <Layers size={14} /> Consolidate into Master Report ({selectedPendingIds.length})
-          </button>
-        </div>
-      </div>
-
-      {/* Coordinator Reports Table */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-sm">
-            <thead className="bg-[#F8F9FB] text-left text-[11px] uppercase tracking-wide text-[#667085]">
-              <tr>
-                <th className="px-4 py-3 w-10">
-                  <input
-                    type="checkbox"
-                    checked={
-                      pendingReports.length > 0 &&
-                      pendingReports.every((report) => selectedPendingIds.includes(report._id))
-                    }
-                    onChange={(e) => selectAll(e.target.checked)}
-                    className="rounded border-gray-300 text-[#1B2340] focus:ring-[#C9962C] h-4 w-4 cursor-pointer"
-                  />
-                </th>
-                <th className="px-4 py-3">Report & Cluster</th>
-                <th className="px-4 py-3">Coordinator</th>
-                <th className="px-4 py-3">Department</th>
-                <th className="px-4 py-3">Curated Activities</th>
-                <th className="px-4 py-3">Date Submitted</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="sticky right-0 z-20 min-w-[210px] bg-[#F8F9FB] px-4 py-3 text-right shadow-[-4px_0_8px_-6px_rgba(16,24,40,0.25)]">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-6 text-center text-gray-400">
-                    Loading coordinator submissions…
-                  </td>
-                </tr>
-              ) : reports.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
-                    No coordinator reports submitted yet. When coordinators curate and forward their
-                    cluster activities, they will appear here.
-                  </td>
-                </tr>
-              ) : (
-                reports.map((report) => {
-                  const isSelected = selectedPendingIds.includes(report._id)
-                  return (
-                    <tr
-                      key={report._id}
-                      className={`group border-t border-[#EAECF0] hover:bg-[#FAFBFC] transition-colors ${
-                        isSelected ? 'bg-[#FFFBF2]/50' : ''
-                      }`}
-                    >
-                      <td className="px-4 py-3 align-middle">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          disabled={report.status === 'CONSOLIDATED'}
-                          onChange={() => toggleSelect(report._id)}
-                          className="rounded border-gray-300 text-[#1B2340] focus:ring-[#C9962C] h-4 w-4 cursor-pointer disabled:opacity-40"
-                        />
-                      </td>
-                      <td className="px-4 py-3 align-middle font-medium text-gray-900">
-                        <div className="font-semibold text-[#1B2340]">{report.name}</div>
-                        <div className="text-xs text-[#8F6317] font-medium">
-                          Cluster: {report.cluster || 'General'}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 align-middle text-xs text-gray-600">
-                        {report.forwardedBy
-                          ? `${report.forwardedBy.firstName} ${report.forwardedBy.lastName}`
-                          : 'Coordinator'}
-                        <div className="text-[11px] text-gray-400">
-                          {report.forwardedBy?.email || ''}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 align-middle text-xs text-gray-600">
-                        {report.department?.name || 'Department'}
-                      </td>
-                      <td className="px-4 py-3 align-middle text-xs font-semibold text-gray-800">
-                        {report.curatedItems?.length || 0} activities
-                      </td>
-                      <td className="px-4 py-3 align-middle text-xs text-gray-500">
-                        {new Date(report.forwardedAt || report.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="px-4 py-3 align-middle">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            report.status === 'CONSOLIDATED'
-                              ? 'bg-[#ECFDF3] text-[#067647]'
-                              : 'bg-amber-100 text-amber-700'
-                          }`}
-                        >
-                          {report.status === 'CONSOLIDATED' ? 'Consolidated' : 'Submitted'}
-                        </span>
-                      </td>
-                      <td className="sticky right-0 z-10 min-w-[210px] bg-white px-4 py-3 align-middle text-right shadow-[-4px_0_8px_-6px_rgba(16,24,40,0.25)] group-hover:bg-[#FAFBFC]">
-                        <div className="flex flex-col items-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewReport(report)}
-                            className="text-xs font-semibold text-[#1B2340] hover:text-[#C9962C] hover:underline cursor-pointer"
-                          >
-                            Preview Formatted Report
-                          </button>
-                          {report.status === 'CONSOLIDATED' && report.consolidatedReportId && (
-                            <button
-                              type="button"
-                              onClick={() => openNewsletterDraft(report)}
-                              disabled={
-                                creatingNewsletterFor === report._id ||
-                                report.consolidatedReportId.summary?.totalItems === 0
-                              }
-                              title={
-                                report.consolidatedReportId.summary?.totalItems === 0
-                                  ? 'This report has no curated activities'
-                                  : undefined
-                              }
-                              className="text-xs font-semibold text-[#9A6B17] hover:text-[#1B2340] hover:underline disabled:opacity-50"
-                            >
-                              {creatingNewsletterFor === report._id
-                                ? 'Preparing draft…'
-                                : report.consolidatedReportId.summary?.totalItems === 0
-                                ? 'No curated content'
-                                : 'Create newsletter draft'}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* MODAL 1: Preview Single Coordinator Formatted Report */}
-      {previewReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-[#FAFAFA]">
-              <div>
-                <h3 className="font-bold text-base sm:text-lg text-[#1B2340]">{previewReport.name}</h3>
-                <p className="text-xs text-gray-500">
-                  Cluster: <strong>{previewReport.cluster}</strong> · Coordinator:{' '}
-                  {previewReport.forwardedBy
-                    ? `${previewReport.forwardedBy.firstName} ${previewReport.forwardedBy.lastName}`
-                    : 'Coordinator'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-3 py-1.5 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1.5"
-                >
-                  <Printer size={13} /> Print / PDF
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewReport(null)}
-                  className="p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-6 overflow-y-auto flex-1">
-              {previewReport.coordinatorComments && (
-                <div className="mb-6 bg-[#FBF3E7] border border-[#F4DBA3] rounded-xl p-4 text-xs text-gray-700">
-                  <strong className="text-[#8F6317]">Coordinator Summary:</strong>{' '}
-                  {previewReport.coordinatorComments}
-                </div>
-              )}
-
-              <FormattedBmsitReportDocument
-                title={`Monthly Cluster Report · ${previewReport.cluster || 'Cluster'}`}
-                subtitle={`Department of ${previewReport.department?.name || 'Department'} · Forwarded by ${
-                  previewReport.forwardedBy?.firstName || ''
-                } ${previewReport.forwardedBy?.lastName || ''}`}
-                items={previewReport.curatedItems || []}
-                clusters={[previewReport.cluster].filter(Boolean)}
-              />
-            </div>
           </div>
         </div>
+
+        {/* Selection + Consolidation Bar */}
+        <div className="pt-3 border-t border-[#F2F4F7] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-[#1B2340]">
+              {selectedPendingIds.length} of {pendingReports.length} Selected ({totalItemsSelected} Activities)
+            </span>
+            {pendingReports.length > 0 && (
+              <>
+                <span className="text-gray-300">·</span>
+                <button
+                  type="button"
+                  onClick={() => selectAll(true)}
+                  className="text-xs text-[#1B2340] hover:text-[#C9962C] hover:underline font-medium cursor-pointer"
+                >
+                  Select All Pending
+                </button>
+                <span className="text-gray-300">·</span>
+                <button
+                  type="button"
+                  onClick={() => selectAll(false)}
+                  className="text-xs text-gray-500 hover:underline font-medium cursor-pointer"
+                >
+                  Clear
+                </button>
+              </>
+            )}
+
+            <select
+              aria-label="Sort coordinator reports"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="ml-1 border border-[#E4E7EC] bg-[#FCFCFD] rounded-lg px-2.5 py-1 text-xs font-medium text-[#344054] focus:outline-none focus:border-[#C9962C] cursor-pointer"
+            >
+              <option value="CLUSTER">Sort: Cluster (1 → N)</option>
+              <option value="NEWEST">Sort: Newest First</option>
+              <option value="PENDING_FIRST">Sort: Pending First</option>
+              <option value="DEPARTMENT">Sort: Department</option>
+            </select>
+
+            {sortBy === 'CLUSTER' && groupedPendingByCluster.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setGroupByCluster((v) => !v)}
+                className={`px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                  groupByCluster
+                    ? 'border-[#C9962C]/50 bg-[#FFFBF2] text-[#8F6317]'
+                    : 'border-[#E4E7EC] bg-white text-[#475467]'
+                }`}
+              >
+                {groupByCluster ? 'Grouped by Cluster' : 'Flat List'}
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedPendingIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMasterPreviewOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D0D5DD] text-[#1B2340] hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <LayoutTemplate size={14} className="text-[#8F6317]" /> Preview Merged ({totalItemsSelected})
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={selectedPendingIds.length === 0}
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 disabled:opacity-50 text-[#1B2340] text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer"
+            >
+              <Layers size={14} /> Consolidate into Master Report ({selectedPendingIds.length})
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Unified Reports List: Pending per cluster (before) + Combined Consolidated (after) */}
+      {loading ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white border border-[#E4E7EC] rounded-xl p-5 shadow-sm">
+                <div className="h-4 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
+                <div className="h-3 w-1/2 bg-[#F2F4F7] rounded animate-pulse mt-2.5" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          (() => {
+            const showPending = statusFilter === 'ALL' || statusFilter === 'PENDING'
+            const showConsolidated = statusFilter === 'ALL' || statusFilter === 'CONSOLIDATED'
+            const hasPending = showPending && filteredPendingReports.length > 0
+            const hasConsolidated = showConsolidated && filteredMasterReports.length > 0
+
+            if (!hasPending && !hasConsolidated) {
+              return (
+                <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-10 text-center text-sm text-[#667085]">
+                  {reports.length === 0 && masterReports.length === 0
+                    ? 'No coordinator reports forwarded yet. Once coordinators consolidate and forward their cluster reports, they will appear here.'
+                    : 'No reports match the current filter.'}
+                </div>
+              )
+            }
+
+            const renderPendingCard = (report) => {
+              const isSelected = selectedPendingIds.includes(report._id)
+              const items = Array.isArray(report.curatedItems) ? report.curatedItems : []
+              const coordinatorName = report.forwardedBy
+                ? `${report.forwardedBy.firstName || ''} ${report.forwardedBy.lastName || ''}`.trim() ||
+                  report.forwardedBy.email ||
+                  'Coordinator'
+                : 'Coordinator'
+              const isConfirmingDelete = confirmDeleteId === report._id
+              const isDeleting = deletingId === report._id
+
+              return (
+                <div
+                  key={report._id}
+                  className={`bg-white rounded-xl border shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all ${
+                    isSelected
+                      ? 'border-[#C9962C] ring-2 ring-[#C9962C]/15'
+                      : 'border-[#F4DBA3]'
+                  }`}
+                >
+                  <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                    <div className="pt-0.5 shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelect(report._id)}
+                        aria-label={`Select ${report.name}`}
+                        className="rounded border-gray-300 text-[#1B2340] focus:ring-[#C9962C] h-4 w-4 cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                          {report.name}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                          Pending Consolidation
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E4E7EC] text-[11px] font-semibold text-[#8F6317]">
+                          {report.cluster || 'General'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#1B2340]">
+                          {items.length} {items.length === 1 ? 'activity' : 'activities'}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#667085]">
+                        <span className="inline-flex items-center gap-1">
+                          <User size={12} className="text-[#98A2B3]" />
+                          <strong className="font-medium text-[#344054]">{coordinatorName}</strong>
+                          {report.forwardedBy?.email && (
+                            <span className="text-[#98A2B3]">({report.forwardedBy.email})</span>
+                          )}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Building size={12} className="text-[#98A2B3]" />
+                          {report.department?.name || 'Department'}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar size={12} className="text-[#98A2B3]" />
+                          {new Date(report.forwardedAt || report.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      {report.coordinatorComments && (
+                        <p className="text-xs text-[#475467] bg-[#F8F9FB] border-l-2 border-[#C9962C] px-3 py-1.5 rounded-r">
+                          <span className="font-semibold text-[#1B2340]">Coordinator note:</span>{' '}
+                          {report.coordinatorComments}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 lg:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewReport(report)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Eye size={13} /> Preview Report
+                    </button>
+
+                    {isConfirmingDelete ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={() => handleDeleteReport(report)}
+                          className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                        >
+                          {isDeleting ? 'Deleting…' : 'Confirm Delete'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(report._id)}
+                        title="Delete this forwarded report"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            }
+
+            const renderCombinedConsolidatedCard = (master) => {
+              const items = Array.isArray(master.curatedItems) ? master.curatedItems : []
+              const sourceClusters = [
+                ...new Set(
+                  (master.sourceReportIds || []).map((sr) => sr?.cluster).filter(Boolean)
+                ),
+              ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+              const isConfirmingDelete = confirmDeleteMasterId === master._id
+              const isDeleting = deletingMasterId === master._id
+
+              return (
+                <div
+                  key={master._id}
+                  className="bg-white rounded-xl border border-[#B7E4CE] shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                >
+                  <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                    <span
+                      title="Combined consolidated report"
+                      className="mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 shrink-0"
+                    >
+                      <CheckCircle size={13} />
+                    </span>
+
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                          {master.name}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF3] text-[#067647]">
+                          Consolidated
+                        </span>
+                        {sourceClusters.map((cl) => (
+                          <span
+                            key={cl}
+                            className="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E4E7EC] text-[11px] font-semibold text-[#8F6317]"
+                          >
+                            {cl}
+                          </span>
+                        ))}
+                        <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#1B2340]">
+                          {items.length} {items.length === 1 ? 'activity' : 'activities'}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#667085]">
+                        <span>
+                          Combined{' '}
+                          <strong className="text-[#1B2340]">
+                            {master.summary?.totalCoordinators || master.sourceReportIds?.length || 0}
+                          </strong>{' '}
+                          cluster report(s)
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar size={12} className="text-[#98A2B3]" />
+                          {new Date(master.summary?.consolidatedAt || master.createdAt).toLocaleDateString()}
+                        </span>
+                        {master.newsletter && (
+                          <span className="text-[11px] text-[#8F6317] font-semibold">
+                            Newsletter: {master.newsletter.status}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 lg:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/newsletters', { state: { masterReportId: master._id } })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Eye size={13} /> Preview Report
+                    </button>
+
+                    {isConfirmingDelete ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={() => handleDeleteMasterReport(master)}
+                          className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                        >
+                          {isDeleting ? 'Deleting…' : 'Confirm Delete'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={() => setConfirmDeleteMasterId(null)}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteMasterId(master._id)}
+                        title="Delete consolidated report and restore source reports to Pending"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            }
+
+            return (
+              <div className="space-y-6">
+                {/* Pending Coordinator Reports (shown individually per cluster before consolidation) */}
+                {hasPending && (
+                  sortBy === 'CLUSTER' && groupByCluster ? (
+                    <div className="space-y-5">
+                      {groupedPendingByCluster.map((group) => (
+                        <div key={group.cluster} className="space-y-2.5">
+                          <div className="flex items-center gap-2 px-1">
+                            <span className="px-2.5 py-0.5 rounded-md bg-[#1B2340] text-white text-xs font-bold uppercase tracking-wide">
+                              {group.cluster}
+                            </span>
+                            <span className="text-xs font-medium text-[#667085]">
+                              {group.reports.length} {group.reports.length === 1 ? 'report' : 'reports'}
+                            </span>
+                          </div>
+                          <div className="space-y-2.5">
+                            {group.reports.map(renderPendingCard)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-3">{filteredPendingReports.map(renderPendingCard)}</div>
+                  )
+                )}
+
+                {/* Consolidated Reports (combined — 1 card & 1 Preview Report per consolidation) */}
+                {hasConsolidated && (
+                  <div className="space-y-2.5">
+                    {hasPending && (
+                      <div className="flex items-center gap-2 px-1 pt-1">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#067647] text-white text-xs font-bold uppercase tracking-wide">
+                          Combined Consolidated Reports
+                        </span>
+                        <span className="text-xs font-medium text-[#667085]">
+                          {filteredMasterReports.length}
+                        </span>
+                      </div>
+                    )}
+                    <div className="space-y-3">
+                      {filteredMasterReports.map(renderCombinedConsolidatedCard)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })()
       )}
 
-      {/* MODAL 2: Live Master Institutional Preview of ALL Selected Reports */}
-      {masterPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-[#FAFAFA]">
-              <div>
-                <h3 className="font-bold text-base sm:text-lg text-[#1B2340]">
-                  Master Consolidated Institutional Report Preview
-                </h3>
-                <p className="text-xs text-gray-500">
-                  Aggregated from <strong>{selectedPendingIds.length} Coordinator Reports</strong> ({totalItemsSelected} total verified activities across all clusters)
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-3 py-1.5 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-1.5"
-                >
-                  <Printer size={13} /> Print / Export PDF
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMasterPreviewOpen(false)
-                    setShowModal(true)
-                  }}
-                  className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#283259] flex items-center gap-1.5"
-                >
-                  <Layers size={13} /> Consolidate This Report
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMasterPreviewOpen(false)}
-                  className="p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
+      {/* MODAL 1: Fullscreen Preview of Single Coordinator Formatted Report */}
+      {previewReport && (
+        <FormattedBmsitReportDocument
+          enableReader
+          defaultFullscreen
+          onClose={() => setPreviewReport(null)}
+          title={`Monthly Cluster Report · ${previewReport.cluster || 'Cluster'}`}
+          subtitle={`Department of ${previewReport.department?.name || 'Department'} · Forwarded by ${
+            previewReport.forwardedBy?.firstName || ''
+          } ${previewReport.forwardedBy?.lastName || ''}`}
+          items={previewReport.curatedItems || []}
+          readerActions={
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+            >
+              <Printer size={13} /> Print / PDF
+            </button>
+          }
+        />
+      )}
 
-            <div className="p-6 overflow-y-auto flex-1">
-              <FormattedBmsitReportDocument
-                title="BMSIT&M Institutional Monthly Newsletter Report"
-                subtitle={`Consolidated from ${selectedPendingIds.length} cluster reports (${selectedClusters.join(', ')})`}
-                items={mergedSelectedItems}
-                clusters={selectedClusters}
-              />
-            </div>
-          </div>
-        </div>
+      {/* MODAL 2: Fullscreen Live Merged Preview of Selected Pending Coordinator Reports */}
+      {masterPreviewOpen && (
+        <FormattedBmsitReportDocument
+          enableReader
+          defaultFullscreen
+          onClose={() => setMasterPreviewOpen(false)}
+          title="BMSIT&M Institutional Monthly Newsletter Report"
+          subtitle={`Merged preview from ${selectedPendingIds.length} cluster reports (${selectedClusters.join(', ')})`}
+          items={mergedSelectedItems}
+          readerActions={
+            <>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                <Printer size={13} /> Print / Export PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMasterPreviewOpen(false)
+                  setShowModal(true)
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                <Layers size={12} /> Consolidate This Report
+              </button>
+            </>
+          }
+        />
       )}
 
       {/* Consolidation Modal */}
@@ -525,13 +913,13 @@ export default function AdminConsolidationCenter() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-semibold text-[#1B2340]">
                 Consolidate into Final Institutional Report
               </h2>
               <p className="text-xs text-gray-500 mt-1">
-                You are consolidating <strong className="text-gray-900">{selectedPendingIds.length} coordinator reports</strong> containing{' '}
-                <strong className="text-[#1B2340]">{totalItemsSelected} activities</strong> into the
-                single master institutional newsletter report following the BMSIT sequence.
+                Merging <strong className="text-gray-900">{selectedPendingIds.length} coordinator report(s)</strong> containing{' '}
+                <strong className="text-[#1B2340]">{totalItemsSelected} activities</strong> so every
+                description and photo sits under its corresponding BMSIT newsletter section.
               </p>
             </div>
 
@@ -557,10 +945,20 @@ export default function AdminConsolidationCenter() {
                   rows={3}
                   value={adminNotes}
                   onChange={(e) => setAdminNotes(e.target.value)}
-                  placeholder="e.g. Master consolidation approved by Principal and Editorial Board for January 2026 newsletter publication."
+                  placeholder="e.g. Master consolidation approved by Principal and Editorial Board for monthly newsletter publication."
                   className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-[#C9962C]"
                 />
               </div>
+
+              <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={excludeNil}
+                  onChange={(e) => setExcludeNil(e.target.checked)}
+                  className="rounded border-gray-300 text-[#1B2340] focus:ring-[#C9962C] h-4 w-4"
+                />
+                <span>Automatically omit &ldquo;NIL&rdquo; / empty entries with no photos</span>
+              </label>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button

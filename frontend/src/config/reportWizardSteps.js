@@ -26,3 +26,62 @@ export const REPORT_WIZARD_STEPS = [
   { category: 'PLACEMENT_ACTIVITY', label: 'Placement Activities', type: 'simple' },
   { category: 'HEC_EVENT', label: 'HEC Events', type: 'simple' },
 ]
+
+const STEP_ORDER = new Map(REPORT_WIZARD_STEPS.map((s, idx) => [s.category, idx]))
+
+export function wizardOrderOf(item = {}) {
+  if (item.itemType === 'publication') return STEP_ORDER.get('PUBLICATION') ?? 99
+  if (item.itemType === 'patent') return STEP_ORDER.get('PATENT') ?? 99
+  if (item.itemType === 'achievement') return STEP_ORDER.get('FACULTY_AWARD') ?? 99
+  const cat = item.activityCategory
+  if (cat && STEP_ORDER.has(cat)) return STEP_ORDER.get(cat)
+  if (cat === 'SPORTS_NCC') return STEP_ORDER.get('SPORTS') ?? 99
+  if (cat === 'EVENTS_CONDUCTED') return STEP_ORDER.get('WORKSHOP_ORGANIZED') ?? 99
+  return 99
+}
+
+export function compareSubmissionOrder(a, b) {
+  const stepDiff = wizardOrderOf(a) - wizardOrderOf(b)
+  if (stepDiff !== 0) return stepDiff
+  return new Date(a.createdAt || 0) - new Date(b.createdAt || 0)
+}
+
+const EXTRA_TOPIC_LABELS = {
+  SPORTS_NCC: 'Sports and NCC Events',
+  EVENTS_CONDUCTED: 'Events Conducted',
+  OTHER: 'Other Activities',
+}
+
+export function topicOfSubmission(item = {}) {
+  if (item.itemType === 'publication') {
+    const step = REPORT_WIZARD_STEPS.find((s) => s.category === 'PUBLICATION')
+    return { key: 'PUBLICATION', label: step?.label || 'Publications', order: wizardOrderOf(item) }
+  }
+  if (item.itemType === 'patent') {
+    const step = REPORT_WIZARD_STEPS.find((s) => s.category === 'PATENT')
+    return { key: 'PATENT', label: step?.label || 'Patent Published / Granted', order: wizardOrderOf(item) }
+  }
+  if (item.itemType === 'achievement') {
+    return { key: 'FACULTY_AWARD', label: 'Faculty Awards & Achievements', order: wizardOrderOf(item) }
+  }
+  const cat = item.activityCategory || 'OTHER'
+  const step = REPORT_WIZARD_STEPS.find((s) => s.category === cat)
+  return {
+    key: cat,
+    label: step?.label || EXTRA_TOPIC_LABELS[cat] || item.eventType || 'Other Activities',
+    order: wizardOrderOf(item),
+  }
+}
+
+export function groupSubmissionsByTopic(items = []) {
+  const sorted = [...items].sort(compareSubmissionOrder)
+  const map = new Map()
+  sorted.forEach((item) => {
+    const topic = topicOfSubmission(item)
+    if (!map.has(topic.key)) {
+      map.set(topic.key, { key: topic.key, label: topic.label, order: topic.order, items: [] })
+    }
+    map.get(topic.key).items.push(item)
+  })
+  return [...map.values()].sort((a, b) => a.order - b.order)
+}

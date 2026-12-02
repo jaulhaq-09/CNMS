@@ -18,6 +18,10 @@ const patentService = {
     const response = await api.put(`/api/patents/${id}`, data);
     return response.data;
   },
+  delete: async (id) => {
+    const response = await api.delete(`/api/patents/${id}`);
+    return response.data;
+  },
   submit: async (id) => {
     const response = await api.post(`/api/patents/${id}/submit`);
     return response.data;

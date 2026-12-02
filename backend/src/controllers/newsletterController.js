@@ -234,6 +234,25 @@ exports.scheduleNewsletter = async (req, res) => {
   }
 };
 
+exports.getNewsletterRecipients = async (req, res) => {
+  try {
+    const existing = await loadForUser(req, res, canManage);
+    if (!existing) return;
+
+    const preview = await NewsletterService.getNewsletterRecipientsPreview(existing);
+    res.json({
+      success: true,
+      data: preview,
+    });
+  } catch (error) {
+    logger.error('Get newsletter recipients error:', error.message);
+    res.status(errorStatus(error)).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 exports.publishNewsletter = async (req, res) => {
   try {
     const existing = await loadForUser(req, res, canManage);

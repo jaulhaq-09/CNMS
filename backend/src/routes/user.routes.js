@@ -16,12 +16,15 @@ const { validateCreateUser } = require('../middleware/validation');
 const asList = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
 const idStr = (v) => String((v && v._id) || v || '');
 
-// Checks that the department / cluster / section choices are real and that a
-// cluster never ends up with two Coordinators.
+// Checks that the department / cluster / section choices are real, Faculty
+// have at most one cluster, and a cluster never ends up with two Coordinators.
 // Returns an error message, or null when everything is fine.
 async function checkScope({ role, department, clusters = [], sections = [], excludeIds = [] }) {
   if (role !== 'COORDINATOR' && role !== 'FACULTY') return null;
   if (!department || !mongoose.isValidObjectId(idStr(department))) return 'Please choose a department.';
+  if (role === 'FACULTY' && new Set(clusters).size > 1) {
+    return 'A Faculty member can be assigned to only one cluster.';
+  }
   if (role === 'COORDINATOR' && !clusters.length) return 'Please choose at least one cluster.';
 
   if (clusters.length) {
@@ -278,17 +281,7 @@ router.post('/', authenticate, authorize('SUPER_ADMIN'), ...validateCreateUser, 
     const assignedClusters = asList(clusters);
     const assignedSections = asList(sections);
 
-    if (department && assignedClusters.length) {
-      for (const cName of new Set(assignedClusters)) {
-        await Cluster.findOneAndUpdate(
-          { department: idStr(department), name: cName },
-          { $setOnInsert: { department: idStr(department), name: cName, isActive: true } },
-          { upsert: true, new: true }
-        );
-      }
-    }
-
-    if (role === 'COORDINATOR') {
+    if (role === 'COORDINATOR' || role === 'FACULTY') {
       const scopeError = await checkScope({
         role,
         department,
@@ -297,6 +290,14 @@ router.post('/', authenticate, authorize('SUPER_ADMIN'), ...validateCreateUser, 
       });
       if (scopeError) {
         return res.status(400).json({ success: false, message: scopeError });
+      }
+    } else if (department && assignedClusters.length) {
+      for (const cName of new Set(assignedClusters)) {
+        await Cluster.findOneAndUpdate(
+          { department: idStr(department), name: cName },
+          { $setOnInsert: { department: idStr(department), name: cName, isActive: true } },
+          { upsert: true, new: true }
+        );
       }
     }
 
@@ -469,6 +470,19 @@ router.put('/:id/roles', authenticate, authorize('SUPER_ADMIN'), async (req, res
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
+    if (target.isActive && roles[0] === 'FACULTY') {
+      const scopeError = await checkScope({
+        role: 'FACULTY',
+        department: target.department,
+        clusters: target.clusters || [],
+        sections: target.sections || [],
+        excludeIds: [target._id],
+      });
+      if (scopeError) {
+        return res.status(400).json({ success: false, message: scopeError });
+      }
+    }
+
     if (target.isActive && roles.includes('COORDINATOR')) {
       const scopeError = await checkScope({
         role: 'COORDINATOR',
@@ -537,6 +551,12 @@ router.put('/:id/access', authenticate, authorize('SUPER_ADMIN'), async (req, re
     const nextActive = isActive !== undefined ? isActive : target.isActive;
     const nextDept = clearingDepartment ? null : department !== undefined ? department : target.department;
     const nextClusters = clearingDepartment ? [] : clusters !== undefined ? asList(clusters) : target.clusters;
+    if (nextRole === 'FACULTY' && new Set(nextClusters).size > 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'A Faculty member can be assigned to only one cluster.',
+      });
+    }
     const clearingClusters = clusters !== undefined && nextClusters.length === 0;
     const nextSections =
       clearingDepartment || clearingClusters

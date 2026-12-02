@@ -30,6 +30,8 @@ const reportSchema = new mongoose.Schema({
     default: 'DRAFT',
   },
   cluster: String,
+  periodKey: String,
+  contentHash: String,
   department: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Department',
@@ -129,5 +131,6 @@ const reportSchema = new mongoose.Schema({
 });
 
 reportSchema.index({ owner: 1, createdAt: -1 });
+reportSchema.index({ type: 1, cluster: 1, periodKey: 1, status: 1 });
 
 module.exports = mongoose.model('Report', reportSchema);

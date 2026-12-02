@@ -30,6 +30,10 @@ const nptelCourseSchema = new mongoose.Schema({
     ref: 'Department',
     required: true,
   },
+  publishedIn: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Newsletter',
+  },
   createdAt: {
     type: Date,
     default: Date.now,
