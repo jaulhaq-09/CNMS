@@ -13,6 +13,10 @@
     height: 100%;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -22,6 +26,122 @@
 
   a {
     color: inherit;
+  }
+}
+
+/* ============================================================================
+   Editorial UI Motion & 3D Page-Turning Book Utilities
+   ============================================================================ */
+.book-stage {
+  perspective: 2800px;
+}
+
+.book-center-slide {
+  transform-style: preserve-3d;
+  transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.book-desk-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(5deg);
+}
+
+.book-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.book-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-leaf {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 1.75s cubic-bezier(0.25, 0.78, 0.22, 1);
+  will-change: transform;
+}
+
+.book-leaf.is-top-right:not(.is-flipped):not(.is-flipping):hover {
+  transform: rotateY(-12deg);
+}
+
+.book-leaf.is-flipped {
+  transform: rotateY(-180deg);
+}
+
+.book-leaf.is-top-left.is-flipped:not(.is-flipping):hover {
+  transform: rotateY(-168deg);
+}
+
+.book-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Dynamic moving specular light sweep across turning leaves */
+.book-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    108deg,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(15, 27, 51, 0.12) 68%,
+    rgba(15, 27, 51, 0) 85%
+  );
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+.book-leaf.is-flipping::after {
+  opacity: 1;
+}
+
+@keyframes heroFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes pageEdgePulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+.animate-hero-float {
+  animation: heroFloatSlow 6s ease-in-out infinite;
+}
+
+.animate-edge-hint {
+  animation: pageEdgePulse 2.6s ease-in-out infinite;
+}
+
+.reveal-block {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-leaf {
+    transition: transform 0.01s linear;
+  }
+  .animate-hero-float,
+  .animate-edge-hint {
+    animation: none;
+  }
+  .reveal-block {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
