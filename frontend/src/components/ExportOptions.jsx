@@ -101,10 +101,10 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
         </div>
       )}
 
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="col-span-2 sm:col-span-4">
-            <label className="block text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold mb-2">
+            <label className="block text-[11px] uppercase tracking-wide text-[#94A3B8] font-semibold mb-2">
               Format
             </label>
             <div className="flex gap-2">
@@ -113,8 +113,8 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
                   key={fmt}
                   onClick={() => setFormat(fmt)}
                   className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${format === fmt
-                    ? 'bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340]'
-                    : 'bg-[#F5F6F8] text-[#667085] hover:bg-[#E4E7EC]'
+                    ? 'bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B]'
+                    : 'bg-[#F2F6FC] text-[#475569] hover:bg-[#DCE5F2]'
                     }`}
                 >
                   {fmt}
@@ -127,7 +127,7 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
             <div>
               <label
                 htmlFor="export-status"
-                className="block text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold mb-1"
+                className="block text-[11px] uppercase tracking-wide text-[#94A3B8] font-semibold mb-1"
               >
                 Status
               </label>
@@ -135,7 +135,7 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
                 id="export-status"
                 value={filters.status || ''}
                 onChange={(e) => setFilters({ ...filters, status: e.target.value || undefined })}
-                className="w-full px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
               >
                 <option value="">All Status</option>
                 <option value="DRAFT">Draft</option>
@@ -150,7 +150,7 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
           <div>
             <label
               htmlFor="export-date-from"
-              className="block text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold mb-1"
+              className="block text-[11px] uppercase tracking-wide text-[#94A3B8] font-semibold mb-1"
             >
               Date From
             </label>
@@ -159,14 +159,14 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
               type="date"
               value={filters.dateFrom || ''}
               onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value || undefined })}
-              className="w-full px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
             />
           </div>
 
           <div>
             <label
               htmlFor="export-date-to"
-              className="block text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold mb-1"
+              className="block text-[11px] uppercase tracking-wide text-[#94A3B8] font-semibold mb-1"
             >
               Date To
             </label>
@@ -175,7 +175,7 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
               type="date"
               value={filters.dateTo || ''}
               onChange={(e) => setFilters({ ...filters, dateTo: e.target.value || undefined })}
-              className="w-full px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
             />
           </div>
         </div>
@@ -192,7 +192,7 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
         <button
           onClick={handleExport}
           disabled={loading}
-          className="mt-5 px-5 py-2.5 rounded-md bg-[#1B2340] text-white text-sm font-medium hover:bg-[#242b52] hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60 disabled:translate-y-0 disabled:shadow-none"
+          className="mt-5 px-5 py-2.5 rounded-md bg-[#0B152B] text-white text-sm font-medium hover:bg-[#1E3A8A] hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60 disabled:translate-y-0 disabled:shadow-none"
         >
           {loading ? 'Exporting...' : `Export ${typeLabel} as ${format}`}
         </button>
@@ -200,9 +200,9 @@ export default function ExportOptions({ exportType, onLoading, loading }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {FORMAT_INFO.map((f) => (
-          <div key={f.label} className="bg-white border border-[#E4E7EC] rounded-lg p-4">
-            <p className="text-xs font-semibold text-[#1B2340] mb-1">{f.label}</p>
-            <p className="text-xs text-[#667085] leading-relaxed">{f.desc}</p>
+          <div key={f.label} className="bg-white border border-[#DCE5F2] rounded-lg p-4">
+            <p className="text-xs font-semibold text-[#0B152B] mb-1">{f.label}</p>
+            <p className="text-xs text-[#475569] leading-relaxed">{f.desc}</p>
           </div>
         ))}
       </div>

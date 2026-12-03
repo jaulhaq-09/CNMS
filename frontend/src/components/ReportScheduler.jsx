@@ -144,9 +144,9 @@ export default function ReportScheduler({ reports, onChanged }) {
   }
   if (!reports || reports.length === 0) {
     return (
-      <div className="bg-white border border-dashed border-[#E4E7EC] rounded-xl py-16 px-6 text-center max-w-2xl">
-        <p className="font-serif font-semibold text-lg text-[#1B2340] mb-1">No reports to schedule</p>
-        <p className="text-sm text-[#667085]">
+      <div className="bg-white border border-dashed border-[#DCE5F2] rounded-xl py-16 px-6 text-center max-w-2xl">
+        <p className="font-serif font-semibold text-lg text-[#0B152B] mb-1">No reports to schedule</p>
+        <p className="text-sm text-[#475569]">
           Build a report first in the "Build Report" tab, then come back here to have it emailed on a schedule.
         </p>
       </div>
@@ -154,10 +154,10 @@ export default function ReportScheduler({ reports, onChanged }) {
   }
 
   return (
-    <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 max-w-2xl space-y-5">
+    <div className="bg-white border border-[#DCE5F2] rounded-xl p-6 max-w-2xl space-y-5">
       <div>
-        <h2 className="font-serif font-semibold text-lg text-[#1B2340]">Schedule Reports</h2>
-        <p className="text-sm text-[#667085] mt-1">
+        <h2 className="font-serif font-semibold text-lg text-[#0B152B]">Schedule Reports</h2>
+        <p className="text-sm text-[#475569] mt-1">
           Have a saved report generated and emailed automatically.
         </p>
       </div>
@@ -169,14 +169,14 @@ export default function ReportScheduler({ reports, onChanged }) {
       )}
 
       <div>
-        <label htmlFor="select-report" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+        <label htmlFor="select-report" className="block text-sm font-medium text-[#0B152B] mb-1.5">
           Select Report
         </label>
         <select
           id="select-report"
           value={selectedId}
           onChange={(e) => setSelectedId(e.target.value)}
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
         >
           <option value="">— Choose a report —</option>
           {reports.map((report) => (
@@ -189,9 +189,9 @@ export default function ReportScheduler({ reports, onChanged }) {
       </div>
 
       {selectedReport && current && (
-        <div className="rounded-lg border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-lg border border-[#ABEFC6] bg-[#ECFDF5] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#067647]">Currently scheduled</p>
+            <p className="text-sm font-semibold text-[#0F766E]">Currently scheduled</p>
             <p className="text-sm text-[#344054] mt-0.5">
               {FREQUENCY_LABELS[current.frequency] || current.frequency} at {current.time} &middot;{' '}
               {(current.recipients || []).length} recipient{(current.recipients || []).length !== 1 ? 's' : ''}
@@ -202,7 +202,7 @@ export default function ReportScheduler({ reports, onChanged }) {
             <button
               onClick={() => setConfirmCancel(true)}
               disabled={loading}
-              className="px-3.5 py-2 rounded-md border border-[#E4E7EC] bg-white text-sm text-[#667085] hover:border-red-300 hover:text-red-600 transition-colors disabled:opacity-60"
+              className="px-3.5 py-2 rounded-md border border-[#DCE5F2] bg-white text-sm text-[#475569] hover:border-red-300 hover:text-red-600 transition-colors disabled:opacity-60"
             >
               Cancel schedule
             </button>
@@ -219,7 +219,7 @@ export default function ReportScheduler({ reports, onChanged }) {
               <button
                 onClick={() => setConfirmCancel(false)}
                 disabled={loading}
-                className="px-3 py-1.5 rounded-md border border-[#E4E7EC] bg-white text-sm text-[#667085] hover:bg-[#F5F6F8] transition-colors"
+                className="px-3 py-1.5 rounded-md border border-[#DCE5F2] bg-white text-sm text-[#475569] hover:bg-[#F2F6FC] transition-colors"
               >
                 Keep
               </button>
@@ -232,14 +232,14 @@ export default function ReportScheduler({ reports, onChanged }) {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="frequency" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="frequency" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Frequency
               </label>
               <select
                 id="frequency"
                 value={schedule.frequency}
                 onChange={(e) => setSchedule({ ...schedule, frequency: e.target.value })}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
               >
                 {Object.entries(FREQUENCY_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -250,7 +250,7 @@ export default function ReportScheduler({ reports, onChanged }) {
             </div>
 
             <div>
-              <label htmlFor="schedule-time" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="schedule-time" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Time
               </label>
               <input
@@ -258,20 +258,20 @@ export default function ReportScheduler({ reports, onChanged }) {
                 type="time"
                 value={schedule.time}
                 onChange={(e) => setSchedule({ ...schedule, time: e.target.value })}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
           </div>
                     {schedule.frequency === 'WEEKLY' && (
             <div>
-              <label htmlFor="schedule-day" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="schedule-day" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Day of the week
               </label>
               <select
                 id="schedule-day"
                 value={schedule.dayOfWeek}
                 onChange={(e) => setSchedule({ ...schedule, dayOfWeek: Number(e.target.value) })}
-                className="w-full sm:w-1/2 px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+                className="w-full sm:w-1/2 px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
               >
                 {DAY_NAMES.map((day, i) => (
                   <option key={day} value={i}>
@@ -284,14 +284,14 @@ export default function ReportScheduler({ reports, onChanged }) {
 
           {['MONTHLY', 'QUARTERLY', 'YEARLY'].includes(schedule.frequency) && (
             <div>
-              <label htmlFor="schedule-date" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="schedule-date" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Day of the month
               </label>
               <select
                 id="schedule-date"
                 value={schedule.dayOfMonth}
                 onChange={(e) => setSchedule({ ...schedule, dayOfMonth: Number(e.target.value) })}
-                className="w-full sm:w-1/2 px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+                className="w-full sm:w-1/2 px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
               >
                 {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>
@@ -299,7 +299,7 @@ export default function ReportScheduler({ reports, onChanged }) {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-[#98A2B3] mt-1.5">
+              <p className="text-xs text-[#94A3B8] mt-1.5">
                 {schedule.frequency === 'MONTHLY' && 'Days 1–28 only, so every month has the date.'}
                 {schedule.frequency === 'QUARTERLY' && 'Runs in January, April, July and October.'}
                 {schedule.frequency === 'YEARLY' && 'Runs once a year, in January.'}
@@ -307,7 +307,7 @@ export default function ReportScheduler({ reports, onChanged }) {
             </div>
           )}
           <div>
-            <label htmlFor="recipient-email" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+            <label htmlFor="recipient-email" className="block text-sm font-medium text-[#0B152B] mb-1.5">
               Recipients
             </label>
             <div className="flex gap-2">
@@ -323,12 +323,12 @@ export default function ReportScheduler({ reports, onChanged }) {
                   }
                 }}
                 placeholder="email@example.com"
-                className="flex-1 px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="flex-1 px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
               <button
                 type="button"
                 onClick={addRecipient}
-                className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8] transition-colors"
+                className="px-4 py-2 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC] transition-colors"
               >
                 Add
               </button>
@@ -339,13 +339,13 @@ export default function ReportScheduler({ reports, onChanged }) {
                 {schedule.recipients.map((email) => (
                   <span
                     key={email}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F6F8] text-xs text-[#334155]"
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F6FC] text-xs text-[#334155]"
                   >
                     {email}
                     <button
                       type="button"
                       onClick={() => removeRecipient(email)}
-                      className="text-[#98A2B3] hover:text-red-600"
+                      className="text-[#94A3B8] hover:text-red-600"
                       aria-label={`Remove ${email}`}
                     >
                       ✕
@@ -355,7 +355,7 @@ export default function ReportScheduler({ reports, onChanged }) {
               </div>
             )}
 
-            <p className="text-xs text-[#98A2B3] mt-2">
+            <p className="text-xs text-[#94A3B8] mt-2">
               Everyone listed here receives the generated report as an email attachment each time it runs. Only add
               people who should see this data.
             </p>
@@ -366,7 +366,7 @@ export default function ReportScheduler({ reports, onChanged }) {
             <button
               onClick={handleSchedule}
               disabled={loading || sendingTest}
-              className="px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 transition-all disabled:opacity-60"
+              className="px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold hover:brightness-105 transition-all disabled:opacity-60"
             >
               {loading ? 'Saving…' : current ? 'Update Schedule' : 'Schedule Report'}
             </button>
@@ -375,7 +375,7 @@ export default function ReportScheduler({ reports, onChanged }) {
               onClick={handleSendTest}
               disabled={loading || sendingTest}
               title={user?.email ? `Sends a copy to ${user.email}` : undefined}
-              className="px-4 py-2.5 rounded-md border border-[#E4E7EC] text-sm text-[#1B2340] hover:border-[#C9962C] hover:text-[#C9962C] transition-colors disabled:opacity-60"
+              className="px-4 py-2.5 rounded-md border border-[#DCE5F2] text-sm text-[#0B152B] hover:border-[#C9962C] hover:text-[#C9962C] transition-colors disabled:opacity-60"
             >
               {sendingTest ? 'Sending…' : 'Email me a test copy'}
             </button>

@@ -217,17 +217,17 @@ export default function DepartmentManagementPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-[#667085]">Manage college departments and their structure.</p>
+        <p className="text-sm text-[#475569]">Manage college departments and their cluster/section structure.</p>
         <button
           onClick={openCreateForm}
-          className="inline-flex items-center justify-center bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 hover:shadow-sm transition-all"
+          className="inline-flex items-center justify-center bg-gradient-to-r from-[#0B152B] to-[#1E3A8A] hover:from-[#132651] hover:to-[#2563EB] text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
         >
           + New Department
         </button>
       </div>
 
       {error && (
-        <div className="px-4 py-3 rounded-md bg-red-50 text-red-700 text-sm border border-red-200">
+        <div className="px-4 py-3 rounded-xl bg-red-50 text-red-700 text-sm border border-red-200">
           {error}
         </div>
       )}
@@ -235,9 +235,9 @@ export default function DepartmentManagementPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="p-5 sm:p-6 border border-[#E4E7EC] rounded-xl bg-white shadow-sm space-y-4 animate-[fadeInUp_0.2s_ease-out]"
+          className="p-5 sm:p-6 border border-[#DCE5F2] rounded-2xl bg-white shadow-sm space-y-4 animate-[fadeInUp_0.2s_ease-out]"
         >
-          <h2 className="text-lg font-semibold text-[#1B2340]">
+          <h2 className="font-serif text-lg font-semibold text-[#0B152B]">
             {editingId ? 'Edit Department' : 'New Department'}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -250,7 +250,7 @@ export default function DepartmentManagementPage() {
                 onChange={handleChange}
                 placeholder="e.g. Computer Science and Engineering"
                 required
-                className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
               />
             </div>
             <div>
@@ -265,7 +265,7 @@ export default function DepartmentManagementPage() {
                 placeholder="e.g. CSE"
                 maxLength={20}
                 required
-                className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
               />
             </div>
             {editingId && (
@@ -278,7 +278,7 @@ export default function DepartmentManagementPage() {
                     type="email"
                     value={form.email}
                     onChange={handleChange}
-                    className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                    className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
                   />
                 </div>
                 <div>
@@ -288,7 +288,7 @@ export default function DepartmentManagementPage() {
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
-                    className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                    className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -299,7 +299,7 @@ export default function DepartmentManagementPage() {
                     value={form.description}
                     onChange={handleChange}
                     rows={2}
-                    className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                    className="w-full border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
                   />
                 </div>
               </>
@@ -319,7 +319,7 @@ export default function DepartmentManagementPage() {
                   </button>
                 </div>
                 {form.clusters.map((cluster, ci) => (
-                  <div key={ci} className="border border-[#E4E7EC] rounded-xl p-3 bg-[#F8F9FB] space-y-2">
+                  <div key={ci} className="border border-[#DCE5F2] rounded-xl p-3 bg-[#F8F9FB] space-y-2">
                     <div className="flex gap-2">
                       <input
                         type="text"
@@ -327,7 +327,7 @@ export default function DepartmentManagementPage() {
                         onChange={updateClusterName(ci)}
                         placeholder="Cluster name, e.g. AI & ML"
                         aria-label={`Cluster ${ci + 1} name`}
-                        className="flex-1 border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm font-medium text-[#1B2340] bg-white focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                        className="flex-1 border border-[#D0D5DD] rounded-lg px-3 py-2.5 text-sm font-medium text-[#0B152B] bg-white focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
                       />
                       {form.clusters.length > 1 && (
                         <button
@@ -349,7 +349,7 @@ export default function DepartmentManagementPage() {
                             onChange={updateSectionName(ci, si)}
                             placeholder="Section name, e.g. Section A (or several, separated by commas)"
                             aria-label={`Cluster ${ci + 1}, section ${si + 1} name`}
-                            className="flex-1 border border-[#D0D5DD] rounded-lg px-3 py-2 text-sm text-[#1B2340] bg-white focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+                            className="flex-1 border border-[#D0D5DD] rounded-lg px-3 py-2 text-sm text-[#0B152B] bg-white focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
                           />
                           {cluster.sections.length > 1 && (
                             <button
@@ -383,7 +383,7 @@ export default function DepartmentManagementPage() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold px-4 py-2 rounded-md hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
+              className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold px-4 py-2 rounded-md hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
             >
               {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Department'}
             </button>
@@ -405,7 +405,7 @@ export default function DepartmentManagementPage() {
           ))}
         </div>
       ) : departments.length === 0 ? (
-        <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl py-16 text-center text-[#667085] text-sm">
+        <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl py-16 text-center text-[#475569] text-sm">
           No departments yet.
         </div>
       ) : (
@@ -413,16 +413,16 @@ export default function DepartmentManagementPage() {
           {departments.map((dept) => (
             <div
               key={dept._id}
-              className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden hover:border-[#C9962C]/40 hover:shadow-md transition-all"
+              className="bg-white border border-[#DCE5F2] rounded-xl overflow-hidden hover:border-[#C9962C]/40 hover:shadow-md transition-all"
             >
               <div className="p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#1B2340]/5 flex items-center justify-center shrink-0">
-                      <Building2 size={18} className="text-[#1B2340]" />
+                    <div className="w-10 h-10 rounded-lg bg-[#0B152B]/5 flex items-center justify-center shrink-0">
+                      <Building2 size={18} className="text-[#0B152B]" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-[#1B2340] text-sm">{dept.name}</h3>
+                      <h3 className="font-semibold text-[#0B152B] text-sm">{dept.name}</h3>
                       <p className="text-xs text-gray-400 mt-0.5">{dept.code}</p>
                     </div>
                   </div>
@@ -454,7 +454,7 @@ export default function DepartmentManagementPage() {
                 </div>
               </div>
 
-              <div className="border-t border-[#EAECF0] px-5 py-3 flex items-center justify-between bg-[#F8F9FB]">
+              <div className="border-t border-[#DCE5F2] px-5 py-3 flex items-center justify-between bg-[#F8F9FB]">
                 {confirmingId === dept._id ? (
                   <div className="flex items-center gap-2 w-full justify-end">
                     <span className="text-xs text-gray-500">Deactivate this department?</span>
@@ -479,7 +479,7 @@ export default function DepartmentManagementPage() {
                         setManagementTab('details')
                       }}
                       aria-expanded={structureOpenId === dept._id}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#1B2340] hover:text-[#9A6B17] transition-colors"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[#0B152B] hover:text-[#8F6317] transition-colors"
                     >
                       <Layers size={14} />
                       {structureOpenId === dept._id ? 'Close management' : 'Manage'}
@@ -509,7 +509,7 @@ export default function DepartmentManagementPage() {
 
               {structureOpenId === dept._id && (
                 <div className="border-t border-gray-100 p-4 bg-gray-50/40">
-                  <div role="tablist" aria-label={`${dept.name} management sections`} className="flex gap-2 border-b border-[#E4E7EC] pb-3">
+                  <div role="tablist" aria-label={`${dept.name} management sections`} className="flex gap-2 border-b border-[#DCE5F2] pb-3">
                     {[
                       { id: 'details', label: 'Details' },
                       { id: 'structure', label: 'Clusters & sections' },
@@ -522,8 +522,8 @@ export default function DepartmentManagementPage() {
                         onClick={() => setManagementTab(tab.id)}
                         className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                           managementTab === tab.id
-                            ? 'bg-[#1B2340] text-white'
-                            : 'text-[#667085] hover:bg-white hover:text-[#1B2340]'
+                            ? 'bg-[#0B152B] text-white'
+                            : 'text-[#475569] hover:bg-white hover:text-[#0B152B]'
                         }`}
                       >
                         {tab.label}
@@ -534,22 +534,22 @@ export default function DepartmentManagementPage() {
                     <div className="grid gap-4 pt-4 sm:grid-cols-[1fr_auto] sm:items-start">
                       <dl className="grid gap-3 text-xs sm:grid-cols-2">
                         <div>
-                          <dt className="font-semibold uppercase tracking-wide text-[#98A2B3]">Email</dt>
+                          <dt className="font-semibold uppercase tracking-wide text-[#94A3B8]">Email</dt>
                           <dd className="mt-1 text-[#475467]">{dept.email || 'Not provided'}</dd>
                         </div>
                         <div>
-                          <dt className="font-semibold uppercase tracking-wide text-[#98A2B3]">Phone</dt>
+                          <dt className="font-semibold uppercase tracking-wide text-[#94A3B8]">Phone</dt>
                           <dd className="mt-1 text-[#475467]">{dept.phone || 'Not provided'}</dd>
                         </div>
                         <div className="sm:col-span-2">
-                          <dt className="font-semibold uppercase tracking-wide text-[#98A2B3]">Description</dt>
+                          <dt className="font-semibold uppercase tracking-wide text-[#94A3B8]">Description</dt>
                           <dd className="mt-1 text-[#475467]">{dept.description || 'No description provided.'}</dd>
                         </div>
                       </dl>
                       <button
                         type="button"
                         onClick={() => openEditForm(dept)}
-                        className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-semibold text-[#1B2340] hover:border-[#C9962C]"
+                        className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-semibold text-[#0B152B] hover:border-[#C9962C]"
                       >
                         <Pencil size={13} /> Edit details
                       </button>
@@ -580,11 +580,11 @@ export default function DepartmentManagementPage() {
                 <div className="h-10 w-10 rounded-full bg-red-50 flex items-center justify-center">
                   <Trash2 size={18} className="text-red-600" />
                 </div>
-                <h2 className="text-lg font-semibold text-[#1B2340]">Delete department?</h2>
+                <h2 className="text-lg font-semibold text-[#0B152B]">Delete department?</h2>
               </div>
 
               <p className="text-sm text-gray-600">
-                <span className="font-semibold text-[#1B2340]">{deleteTarget.name}</span> and all its clusters and
+                <span className="font-semibold text-[#0B152B]">{deleteTarget.name}</span> and all its clusters and
                 sections will be permanently removed. This cannot be undone.
               </p>
 

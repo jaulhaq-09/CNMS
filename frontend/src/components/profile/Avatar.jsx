@@ -31,7 +31,7 @@ export default function Avatar({ user, src, size = 32, ringClassName = '' }) {
   return (
     <span
       style={style}
-      className={`rounded-full bg-gradient-to-br from-[#1B2340] to-[#3B2A3F] text-white font-semibold flex items-center justify-center shrink-0 ${ringClassName}`}
+      className={`rounded-full bg-gradient-to-br from-[#0B152B] to-[#132651] text-white font-semibold flex items-center justify-center shrink-0 ${ringClassName}`}
     >
       {initialsOf(user)}
     </span>

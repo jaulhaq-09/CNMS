@@ -58,14 +58,14 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const PHONE_RE = /^\+?[\d\s-]{7,15}$/
 
 const inputBase =
-  'w-full py-2.5 rounded-lg border bg-white text-sm text-[#1B2340] placeholder:text-[#98A2B3] focus:outline-none focus:ring-2 transition disabled:bg-[#F5F6F8] disabled:text-[#98A2B3] disabled:cursor-not-allowed'
-const inputOk = 'border-[#E4E7EC] focus:border-[#C9962C] focus:ring-[#C9962C]/15'
+  'w-full py-2.5 rounded-lg border bg-white text-sm text-[#0B152B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 transition disabled:bg-[#F2F6FC] disabled:text-[#94A3B8] disabled:cursor-not-allowed'
+const inputOk = 'border-[#DCE5F2] focus:border-[#C9962C] focus:ring-[#C9962C]/15'
 const inputBad = 'border-[#F04438] focus:border-[#F04438] focus:ring-[#F04438]/15'
 
 const primaryBtn =
-  'px-4 py-2.5 rounded-lg bg-[#1B2340] text-white text-sm font-medium hover:bg-[#242b52] transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
+  'px-4 py-2.5 rounded-lg bg-[#0B152B] text-white text-sm font-medium hover:bg-[#1E3A8A] transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
 const ghostBtn =
-  'px-4 py-2.5 rounded-lg border border-[#E4E7EC] text-sm font-medium text-[#667085] hover:bg-[#F5F6F8] transition-colors'
+  'px-4 py-2.5 rounded-lg border border-[#DCE5F2] text-sm font-medium text-[#475569] hover:bg-[#F2F6FC] transition-colors'
 
 function getStrength(pw) {
   if (!pw || pw.length < 6) return { score: 0, label: pw ? 'Too short' : '' }
@@ -76,19 +76,19 @@ function getStrength(pw) {
   return { score, label: ['', 'Weak', 'Fair', 'Good', 'Strong'][score] }
 }
 
-const STRENGTH_COLORS = ['#E4E7EC', '#F04438', '#F79009', '#2E90FA', '#12B76A']
+const STRENGTH_COLORS = ['#DCE5F2', '#F04438', '#F79009', '#2E90FA', '#0D9488']
 
 function Field({ label, htmlFor, error, hint, children }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-xs font-medium text-[#667085] mb-1.5">
+      <label htmlFor={htmlFor} className="block text-xs font-medium text-[#475569] mb-1.5">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-[11px] text-[#B42318] mt-1">{error}</p>
+        <p className="text-[11px] text-[#B91C1C] mt-1">{error}</p>
       ) : (
-        hint && <p className="text-[11px] text-[#98A2B3] mt-1">{hint}</p>
+        hint && <p className="text-[11px] text-[#94A3B8] mt-1">{hint}</p>
       )}
     </div>
   )
@@ -97,7 +97,7 @@ function Field({ label, htmlFor, error, hint, children }) {
 function IconInput({ icon: Icon, error, className = '', ...props }) {
   return (
     <div className="relative">
-      <Icon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+      <Icon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
       <input
         {...props}
         className={`${inputBase} pl-9 pr-3 ${error ? inputBad : inputOk} ${className}`}
@@ -110,7 +110,7 @@ function PasswordInput({ id, value, onChange, autoComplete, placeholder }) {
   const [show, setShow] = useState(false)
   return (
     <div className="relative">
-      <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+      <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
       <input
         id={id}
         type={show ? 'text' : 'password'}
@@ -124,7 +124,7 @@ function PasswordInput({ id, value, onChange, autoComplete, placeholder }) {
         type="button"
         onClick={() => setShow((v) => !v)}
         aria-label={show ? 'Hide password' : 'Show password'}
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#98A2B3] hover:text-[#1B2340] transition-colors"
+        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#94A3B8] hover:text-[#0B152B] transition-colors"
       >
         {show ? <EyeOff size={15} /> : <Eye size={15} />}
       </button>
@@ -136,8 +136,8 @@ function Toggle({ checked, onChange, label, description }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3.5">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-[#1B2340]">{label}</p>
-        {description && <p className="text-xs text-[#667085] mt-0.5">{description}</p>}
+        <p className="text-sm font-medium text-[#0B152B]">{label}</p>
+        {description && <p className="text-xs text-[#475569] mt-0.5">{description}</p>}
       </div>
       <button
         type="button"
@@ -146,7 +146,7 @@ function Toggle({ checked, onChange, label, description }) {
         aria-label={label}
         onClick={onChange}
         className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9962C]/50 ${
-          checked ? 'bg-[#1B2340]' : 'bg-[#D0D5DD]'
+          checked ? 'bg-[#0B152B]' : 'bg-[#D0D5DD]'
         }`}
       >
         <span
@@ -161,11 +161,11 @@ function Toggle({ checked, onChange, label, description }) {
 
 function Card({ title, subtitle, children }) {
   return (
-    <section className="rounded-xl border border-[#E4E7EC] p-5">
+    <section className="rounded-xl border border-[#DCE5F2] p-5">
       {(title || subtitle) && (
         <div className="mb-4">
-          {title && <h3 className="text-sm font-semibold text-[#1B2340]">{title}</h3>}
-          {subtitle && <p className="text-xs text-[#667085] mt-0.5">{subtitle}</p>}
+          {title && <h3 className="text-sm font-semibold text-[#0B152B]">{title}</h3>}
+          {subtitle && <p className="text-xs text-[#475569] mt-0.5">{subtitle}</p>}
         </div>
       )}
       {children}
@@ -175,7 +175,7 @@ function Card({ title, subtitle, children }) {
 
 function Pill({ children }) {
   return (
-    <span className="px-2 py-0.5 rounded-full bg-[#F5F6F8] text-[#1B2340] text-[11px] font-medium">
+    <span className="px-2 py-0.5 rounded-full bg-[#F2F6FC] text-[#0B152B] text-[11px] font-medium">
       {children}
     </span>
   )
@@ -542,7 +542,7 @@ export default function ProfilePanel({ open, onClose }) {
       `}</style>
 
       <div
-        className="fixed inset-0 z-40 bg-[#1B2340]/40 backdrop-blur-[2px] animate-[panelFade_0.2s_ease-out]"
+        className="fixed inset-0 z-40 bg-[#0B152B]/40 backdrop-blur-[2px] animate-[panelFade_0.2s_ease-out]"
         onClick={tryClose}
         aria-hidden="true"
       />
@@ -554,13 +554,13 @@ export default function ProfilePanel({ open, onClose }) {
         className="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-white shadow-2xl flex flex-col animate-[panelSlide_0.25s_ease-out]"
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between px-6 h-14 border-b border-[#E4E7EC] shrink-0">
-          <h2 className="font-serif font-semibold text-lg text-[#1B2340]">Edit profile</h2>
+        <div className="flex items-center justify-between px-6 h-14 border-b border-[#DCE5F2] shrink-0">
+          <h2 className="font-serif font-semibold text-lg text-[#0B152B]">Edit profile</h2>
           <button
             type="button"
             onClick={tryClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#667085] hover:bg-[#F5F6F8] transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#475569] hover:bg-[#F2F6FC] transition-colors"
           >
             <X size={18} />
           </button>
@@ -570,7 +570,7 @@ export default function ProfilePanel({ open, onClose }) {
         <div className="flex-1 overflow-y-auto">
           {/* Hero */}
           <div>
-            <div className="h-24 bg-gradient-to-br from-[#1B2340] via-[#2A2150] to-[#3B2A3F]" />
+            <div className="h-24 bg-gradient-to-br from-[#0B152B] via-[#2A2150] to-[#132651]" />
             <div className="px-6 pb-5">
               <div className="flex items-end gap-4 -mt-10">
                 <label className="relative group cursor-pointer shrink-0" title="Change photo">
@@ -591,13 +591,13 @@ export default function ProfilePanel({ open, onClose }) {
                   />
                 </label>
                 <div className="pb-1 min-w-0">
-                  <h3 className="font-serif font-semibold text-xl text-[#1B2340] leading-tight truncate">
+                  <h3 className="font-serif font-semibold text-xl text-[#0B152B] leading-tight truncate">
                     {user?.firstName} {user?.lastName}
                   </h3>
-                  <p className="text-sm text-[#667085] truncate">{user?.email}</p>
+                  <p className="text-sm text-[#475569] truncate">{user?.email}</p>
                 </div>
               </div>
-              <p className="text-[11px] text-[#98A2B3] mt-3">
+              <p className="text-[11px] text-[#94A3B8] mt-3">
                 Click your photo to change it. JPG, PNG or WebP, up to {MAX_PHOTO_MB} MB.
               </p>
             </div>
@@ -606,7 +606,7 @@ export default function ProfilePanel({ open, onClose }) {
           {/* Tabs */}
           <div
             role="tablist"
-            className="sticky top-0 z-10 bg-white border-b border-[#E4E7EC] px-4 flex gap-1 overflow-x-auto"
+            className="sticky top-0 z-10 bg-white border-b border-[#DCE5F2] px-4 flex gap-1 overflow-x-auto"
           >
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
@@ -617,8 +617,8 @@ export default function ProfilePanel({ open, onClose }) {
                 onClick={() => setTab(id)}
                 className={`inline-flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                   tab === id
-                    ? 'border-[#C9962C] text-[#1B2340]'
-                    : 'border-transparent text-[#667085] hover:text-[#1B2340]'
+                    ? 'border-[#C9962C] text-[#0B152B]'
+                    : 'border-transparent text-[#475569] hover:text-[#0B152B]'
                 }`}
               >
                 <Icon size={15} />
@@ -687,26 +687,26 @@ export default function ProfilePanel({ open, onClose }) {
                 <Card title="Account details" subtitle="Assigned by an administrator.">
                   <dl className="space-y-4">
                     <div>
-                      <dt className="text-[10px] uppercase tracking-[0.15em] text-[#98A2B3] font-semibold mb-1">
+                      <dt className="text-[10px] uppercase tracking-[0.15em] text-[#94A3B8] font-semibold mb-1">
                         Role
                       </dt>
                       <dd>
-                        <span className="px-2 py-0.5 rounded-full bg-[#C9962C]/15 text-[#B07C1F] text-[11px] font-semibold uppercase tracking-wide">
+                        <span className="px-2 py-0.5 rounded-full bg-[#C9962C]/15 text-[#8F6317] text-[11px] font-semibold uppercase tracking-wide">
                           {ROLE_LABELS[user?.role] || user?.role || '—'}
                         </span>
                       </dd>
                     </div>
                     {departmentName && (
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.15em] text-[#98A2B3] font-semibold mb-1">
+                        <dt className="text-[10px] uppercase tracking-[0.15em] text-[#94A3B8] font-semibold mb-1">
                           Department
                         </dt>
-                        <dd className="text-sm text-[#1B2340]">{departmentName}</dd>
+                        <dd className="text-sm text-[#0B152B]">{departmentName}</dd>
                       </div>
                     )}
                     {clusters.length > 0 && (
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.15em] text-[#98A2B3] font-semibold mb-1.5">
+                        <dt className="text-[10px] uppercase tracking-[0.15em] text-[#94A3B8] font-semibold mb-1.5">
                           Clusters
                         </dt>
                         <dd className="flex flex-wrap gap-1.5">
@@ -718,7 +718,7 @@ export default function ProfilePanel({ open, onClose }) {
                     )}
                     {sections.length > 0 && (
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.15em] text-[#98A2B3] font-semibold mb-1.5">
+                        <dt className="text-[10px] uppercase tracking-[0.15em] text-[#94A3B8] font-semibold mb-1.5">
                           Sections
                         </dt>
                         <dd className="flex flex-wrap gap-1.5">
@@ -763,7 +763,7 @@ export default function ProfilePanel({ open, onClose }) {
                               key={i}
                               className="h-1.5 flex-1 rounded-full transition-colors"
                               style={{
-                                backgroundColor: i <= strength.score ? STRENGTH_COLORS[strength.score] : '#E4E7EC',
+                                backgroundColor: i <= strength.score ? STRENGTH_COLORS[strength.score] : '#DCE5F2',
                               }}
                             />
                           ))}
@@ -776,7 +776,7 @@ export default function ProfilePanel({ open, onClose }) {
                             <li
                               key={c.label}
                               className={`flex items-center gap-1.5 text-[11px] ${
-                                c.ok ? 'text-[#067647]' : 'text-[#98A2B3]'
+                                c.ok ? 'text-[#0F766E]' : 'text-[#94A3B8]'
                               }`}
                             >
                               <Check size={12} className={c.ok ? 'opacity-100' : 'opacity-30'} />
@@ -798,7 +798,7 @@ export default function ProfilePanel({ open, onClose }) {
                     {pw.confirm && (
                       <p
                         className={`text-[11px] -mt-2 ${
-                          pw.confirm === pw.newPassword ? 'text-[#067647]' : 'text-[#B42318]'
+                          pw.confirm === pw.newPassword ? 'text-[#0F766E]' : 'text-[#B91C1C]'
                         }`}
                       >
                         {pw.confirm === pw.newPassword ? 'Passwords match' : 'Passwords do not match'}
@@ -806,7 +806,7 @@ export default function ProfilePanel({ open, onClose }) {
                     )}
 
                     {pwError && (
-                      <p className="text-sm text-[#B42318] bg-[#FEF3F2] border border-[#FECDCA] rounded-lg px-3 py-2">
+                      <p className="text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
                         {pwError}
                       </p>
                     )}
@@ -821,14 +821,14 @@ export default function ProfilePanel({ open, onClose }) {
                   <div className="flex items-start gap-3">
                     <span
                       className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                        user?.twoFactorEnabled ? 'bg-[#ECFDF3] text-[#067647]' : 'bg-[#FFFAEB] text-[#B54708]'
+                        user?.twoFactorEnabled ? 'bg-[#ECFDF5] text-[#0F766E]' : 'bg-[#FFFAEB] text-[#B54708]'
                       }`}
                     >
                       {user?.twoFactorEnabled ? <ShieldCheck size={20} /> : <ShieldAlert size={20} />}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-[#1B2340]">Two-factor authentication</h3>
-                      <p className="text-xs text-[#667085] mt-0.5">
+                      <h3 className="text-sm font-semibold text-[#0B152B]">Two-factor authentication</h3>
+                      <p className="text-xs text-[#475569] mt-0.5">
                         {user?.twoFactorEnabled
                           ? 'On. A code from your authenticator app is required at login.'
                           : 'Off. Add a second step to protect your account.'}
@@ -837,7 +837,7 @@ export default function ProfilePanel({ open, onClose }) {
                   </div>
 
                   {twoFAError && (
-                    <p className="mt-4 text-sm text-[#B42318] bg-[#FEF3F2] border border-[#FECDCA] rounded-lg px-3 py-2">
+                    <p className="mt-4 text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
                       {twoFAError}
                     </p>
                   )}
@@ -856,15 +856,15 @@ export default function ProfilePanel({ open, onClose }) {
                   {twoFAStep === 'confirm' && (
                     <form onSubmit={confirmEnable2FA} className="mt-5 space-y-4">
                       <ol className="flex items-center gap-2 text-[11px] font-medium">
-                        <li className="flex items-center gap-1.5 text-[#1B2340]">
-                          <span className="w-5 h-5 rounded-full bg-[#1B2340] text-white flex items-center justify-center">
+                        <li className="flex items-center gap-1.5 text-[#0B152B]">
+                          <span className="w-5 h-5 rounded-full bg-[#0B152B] text-white flex items-center justify-center">
                             1
                           </span>
                           Scan &amp; verify
                         </li>
-                        <span className="flex-1 h-px bg-[#E4E7EC]" />
-                        <li className="flex items-center gap-1.5 text-[#98A2B3]">
-                          <span className="w-5 h-5 rounded-full bg-[#F2F4F7] flex items-center justify-center">
+                        <span className="flex-1 h-px bg-[#DCE5F2]" />
+                        <li className="flex items-center gap-1.5 text-[#94A3B8]">
+                          <span className="w-5 h-5 rounded-full bg-[#F2F6FC] flex items-center justify-center">
                             2
                           </span>
                           Save backup codes
@@ -875,10 +875,10 @@ export default function ProfilePanel({ open, onClose }) {
                         <img
                           src={qrCode}
                           alt="2FA QR code"
-                          className="w-40 h-40 rounded-lg border border-[#E4E7EC] p-2"
+                          className="w-40 h-40 rounded-lg border border-[#DCE5F2] p-2"
                         />
                       )}
-                      <p className="text-sm text-[#667085]">
+                      <p className="text-sm text-[#475569]">
                         Scan this with your authenticator app, then enter the 6-digit code it shows.
                       </p>
                       <input
@@ -912,25 +912,25 @@ export default function ProfilePanel({ open, onClose }) {
                   {twoFAStep === 'backupCodes' && (
                     <div className="mt-5 space-y-4">
                       <ol className="flex items-center gap-2 text-[11px] font-medium">
-                        <li className="flex items-center gap-1.5 text-[#067647]">
-                          <span className="w-5 h-5 rounded-full bg-[#067647] text-white flex items-center justify-center">
+                        <li className="flex items-center gap-1.5 text-[#0F766E]">
+                          <span className="w-5 h-5 rounded-full bg-[#0F766E] text-white flex items-center justify-center">
                             <Check size={12} />
                           </span>
                           Scan &amp; verify
                         </li>
-                        <span className="flex-1 h-px bg-[#E4E7EC]" />
-                        <li className="flex items-center gap-1.5 text-[#1B2340]">
-                          <span className="w-5 h-5 rounded-full bg-[#1B2340] text-white flex items-center justify-center">
+                        <span className="flex-1 h-px bg-[#DCE5F2]" />
+                        <li className="flex items-center gap-1.5 text-[#0B152B]">
+                          <span className="w-5 h-5 rounded-full bg-[#0B152B] text-white flex items-center justify-center">
                             2
                           </span>
                           Save backup codes
                         </li>
                       </ol>
-                      <p className="text-sm text-[#667085]">
+                      <p className="text-sm text-[#475569]">
                         Save these codes somewhere safe. Each one works once if you lose access to your
                         authenticator app.
                       </p>
-                      <div className="grid grid-cols-2 gap-2 font-mono text-sm bg-[#F5F6F8] rounded-lg p-4">
+                      <div className="grid grid-cols-2 gap-2 font-mono text-sm bg-[#F2F6FC] rounded-lg p-4">
                         {backupCodes.map((code) => (
                           <span key={code}>{code}</span>
                         ))}
@@ -969,7 +969,7 @@ export default function ProfilePanel({ open, onClose }) {
                       <button
                         type="submit"
                         disabled={twoFABusy || !disablePassword}
-                        className="px-4 py-2.5 rounded-lg border border-[#FECDCA] text-[#B42318] text-sm font-medium hover:bg-[#FEF3F2] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="px-4 py-2.5 rounded-lg border border-[#FECACA] text-[#B91C1C] text-sm font-medium hover:bg-[#FEF2F2] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {twoFABusy ? 'Turning off…' : 'Turn off 2FA'}
                       </button>
@@ -984,8 +984,8 @@ export default function ProfilePanel({ open, onClose }) {
                     disabled={signingOut}
                     className={`px-4 py-2.5 rounded-lg border text-sm font-medium transition-colors disabled:opacity-40 ${
                       confirmSignOutAll
-                        ? 'border-[#B42318] bg-[#B42318] text-white hover:bg-[#912018]'
-                        : 'border-[#E4E7EC] text-[#1B2340] hover:bg-[#F5F6F8]'
+                        ? 'border-[#B91C1C] bg-[#B91C1C] text-white hover:bg-[#912018]'
+                        : 'border-[#DCE5F2] text-[#0B152B] hover:bg-[#F2F6FC]'
                     }`}
                   >
                     {signingOut
@@ -998,7 +998,7 @@ export default function ProfilePanel({ open, onClose }) {
                     <button
                       type="button"
                       onClick={() => setConfirmSignOutAll(false)}
-                      className="ml-3 text-sm text-[#667085] hover:underline"
+                      className="ml-3 text-sm text-[#475569] hover:underline"
                     >
                       Cancel
                     </button>
@@ -1010,7 +1010,7 @@ export default function ProfilePanel({ open, onClose }) {
             {tab === 'preferences' && (
               <form id="pp-prefs-form" onSubmit={handlePrefsSubmit}>
                 <Card title="Notifications" subtitle="Choose how you want to hear from CNMS.">
-                  <div className="divide-y divide-[#F2F4F7] -my-1">
+                  <div className="divide-y divide-[#F2F6FC] -my-1">
                     {PREF_ITEMS.map(({ key, label, description }) => (
                       <Toggle
                         key={key}
@@ -1029,10 +1029,10 @@ export default function ProfilePanel({ open, onClose }) {
 
         {/* Sticky footer */}
         {footer && (
-          <div className="shrink-0 border-t border-[#E4E7EC] bg-white px-6 py-4">
+          <div className="shrink-0 border-t border-[#DCE5F2] bg-white px-6 py-4">
             {askDiscard ? (
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm text-[#1B2340] font-medium">Discard unsaved changes?</p>
+                <p className="text-sm text-[#0B152B] font-medium">Discard unsaved changes?</p>
                 <div className="flex gap-2">
                   <button type="button" className={ghostBtn} onClick={() => setAskDiscard(false)}>
                     Keep editing
@@ -1040,7 +1040,7 @@ export default function ProfilePanel({ open, onClose }) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2.5 rounded-lg bg-[#B42318] text-white text-sm font-medium hover:bg-[#912018] transition-colors"
+                    className="px-4 py-2.5 rounded-lg bg-[#B91C1C] text-white text-sm font-medium hover:bg-[#912018] transition-colors"
                   >
                     Discard
                   </button>
@@ -1048,7 +1048,7 @@ export default function ProfilePanel({ open, onClose }) {
               </div>
             ) : (
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-[#667085] flex items-center gap-2 min-w-0">
+                <p className="text-xs text-[#475569] flex items-center gap-2 min-w-0">
                   {footer.dirty ? (
                     <>
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C9962C] shrink-0" />
@@ -1075,8 +1075,8 @@ export default function ProfilePanel({ open, onClose }) {
 
         {/* Discard prompt for tabs without a footer (e.g. Security) */}
         {!footer && askDiscard && (
-          <div className="shrink-0 border-t border-[#E4E7EC] bg-white px-6 py-4 flex items-center justify-between gap-3">
-            <p className="text-sm text-[#1B2340] font-medium">Discard unsaved changes?</p>
+          <div className="shrink-0 border-t border-[#DCE5F2] bg-white px-6 py-4 flex items-center justify-between gap-3">
+            <p className="text-sm text-[#0B152B] font-medium">Discard unsaved changes?</p>
             <div className="flex gap-2">
               <button type="button" className={ghostBtn} onClick={() => setAskDiscard(false)}>
                 Keep editing
@@ -1084,7 +1084,7 @@ export default function ProfilePanel({ open, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-lg bg-[#B42318] text-white text-sm font-medium hover:bg-[#912018] transition-colors"
+                className="px-4 py-2.5 rounded-lg bg-[#B91C1C] text-white text-sm font-medium hover:bg-[#912018] transition-colors"
               >
                 Discard
               </button>

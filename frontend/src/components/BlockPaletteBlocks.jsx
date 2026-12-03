@@ -9,12 +9,12 @@ import { useEventsData } from '../hooks/useEventsData'
 function BlockShell({ onRemove, locked, children }) {
   return (
     <div
-      className={`group relative overflow-hidden transition-colors ${locked ? '' : 'border border-[#E4E7EC] rounded-lg hover:border-[#C9962C]/40'
+      className={`group relative overflow-hidden transition-colors ${locked ? '' : 'border border-[#DCE5F2] rounded-lg hover:border-[#C9962C]/40'
         }`}
     >
       <button
         onClick={onRemove}
-        className="absolute top-2 right-2 z-10 w-7 h-7 rounded-md bg-white/90 backdrop-blur-sm border border-[#E4E7EC] text-red-600 opacity-0 group-hover:opacity-100 hover:bg-red-50 transition-all flex items-center justify-center text-sm"
+        className="absolute top-2 right-2 z-10 w-7 h-7 rounded-md bg-white/90 backdrop-blur-sm border border-[#DCE5F2] text-red-600 opacity-0 group-hover:opacity-100 hover:bg-red-50 transition-all flex items-center justify-center text-sm"
         title="Remove block"
       >
         ✕
@@ -115,31 +115,31 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="px-4 py-2.5 border-t border-[#E4E7EC] bg-[#F5F6F8] space-y-3">
+        <div className="px-4 py-2.5 border-t border-[#DCE5F2] bg-[#F2F6FC] space-y-3">
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Background
               <input
                 type="color"
                 value={block.config.backgroundColor}
                 onChange={(e) => updateConfig(block, onUpdate, { backgroundColor: e.target.value })}
-                className="w-6 h-6 rounded border border-[#E4E7EC] cursor-pointer"
+                className="w-6 h-6 rounded border border-[#DCE5F2] cursor-pointer"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Text
               <input
                 type="color"
                 value={block.config.textColor}
                 onChange={(e) => updateConfig(block, onUpdate, { textColor: e.target.value })}
-                className="w-6 h-6 rounded border border-[#E4E7EC] cursor-pointer"
+                className="w-6 h-6 rounded border border-[#DCE5F2] cursor-pointer"
               />
             </label>
           </div>
 
           <div className="flex flex-wrap gap-6">
             <div>
-              <label className="block text-xs text-[#667085] mb-1.5">Width</label>
+              <label className="block text-xs text-[#475569] mb-1.5">Width</label>
               <div className="flex gap-1">
                 {SIZE_OPTIONS.map((opt) => (
                   <button
@@ -147,8 +147,8 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
                     type="button"
                     onClick={() => updateConfig(block, onUpdate, { headerWidth: opt.value })}
                     className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${headerWidth === opt.value
-                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-                      : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/50'
+                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+                      : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/50'
                       }`}
                   >
                     {opt.label}
@@ -158,7 +158,7 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
             </div>
 
             <div>
-              <label className="block text-xs text-[#667085] mb-1.5">Position</label>
+              <label className="block text-xs text-[#475569] mb-1.5">Position</label>
               <div className="flex gap-1">
                 {ALIGN_OPTIONS.map((opt) => (
                   <button
@@ -166,8 +166,8 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
                     type="button"
                     onClick={() => updateConfig(block, onUpdate, { headerAlign: opt.value })}
                     className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${headerAlign === opt.value
-                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-                      : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/50'
+                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+                      : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/50'
                       }`}
                   >
                     {opt.label}
@@ -177,7 +177,7 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
             </div>
 
             <div>
-              <label className="block text-xs text-[#667085] mb-1.5">Height</label>
+              <label className="block text-xs text-[#475569] mb-1.5">Height</label>
               <div className="flex gap-1">
                 {PADDING_OPTIONS.map((opt) => (
                   <button
@@ -185,8 +185,8 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
                     type="button"
                     onClick={() => updateConfig(block, onUpdate, { padding: opt.value })}
                     className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${padding === opt.value
-                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-                      : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/50'
+                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+                      : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/50'
                       }`}
                   >
                     {opt.label}
@@ -199,7 +199,7 @@ export function HeaderBlock({ block, onUpdate, onRemove }) {
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -228,7 +228,7 @@ export function TextBlock({ block, onUpdate, onRemove }) {
             spellCheck={false}
             autoCorrect="off"
             readOnly={isLocked}
-            className={`rounded px-1 transition-shadow ${isLocked ? 'resize-none' : 'resize-y hover:ring-1 hover:ring-[#E4E7EC] focus:ring-1 focus:ring-[#C9962C]/50'
+            className={`rounded px-1 transition-shadow ${isLocked ? 'resize-none' : 'resize-y hover:ring-1 hover:ring-[#DCE5F2] focus:ring-1 focus:ring-[#C9962C]/50'
               }`}
             style={inlineFieldStyle({
               fontSize: block.config.fontSize,
@@ -241,20 +241,20 @@ export function TextBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="px-4 py-2.5 border-t border-[#E4E7EC] bg-[#F5F6F8] space-y-2.5">
+        <div className="px-4 py-2.5 border-t border-[#DCE5F2] bg-[#F2F6FC] space-y-2.5">
           <div className="flex items-center gap-4 flex-wrap">
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Text color
               <input
                 type="color"
                 value={block.config.textColor}
                 onChange={(e) => updateConfig(block, onUpdate, { textColor: e.target.value })}
-                className="w-6 h-6 rounded border border-[#E4E7EC] cursor-pointer"
+                className="w-6 h-6 rounded border border-[#DCE5F2] cursor-pointer"
               />
             </label>
-            <div className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <div className="flex items-center gap-1.5 text-xs text-[#475569]">
               Align
-              <div className="flex rounded-md border border-[#E4E7EC] overflow-hidden">
+              <div className="flex rounded-md border border-[#DCE5F2] overflow-hidden">
                 {['left', 'center', 'right'].map((opt) => (
                   <button
                     key={opt}
@@ -262,8 +262,8 @@ export function TextBlock({ block, onUpdate, onRemove }) {
                     title={opt}
                     onClick={() => updateConfig(block, onUpdate, { textAlign: opt })}
                     className={`px-2.5 py-1 text-xs capitalize transition-colors ${align === opt
-                      ? 'bg-[#1B2340] text-white'
-                      : 'bg-white text-[#667085] hover:bg-[#F5F6F8]'
+                      ? 'bg-[#0B152B] text-white'
+                      : 'bg-white text-[#475569] hover:bg-[#F2F6FC]'
                       }`}
                   >
                     {opt}
@@ -275,7 +275,7 @@ export function TextBlock({ block, onUpdate, onRemove }) {
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -370,7 +370,7 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
       readOnly={isLocked}
       spellCheck={false}
       autoCorrect="off"
-      className={`w-full h-full rounded px-1 resize-none transition-shadow ${isLocked ? '' : 'hover:ring-1 hover:ring-[#E4E7EC] focus:ring-1 focus:ring-[#C9962C]/50'
+      className={`w-full h-full rounded px-1 resize-none transition-shadow ${isLocked ? '' : 'hover:ring-1 hover:ring-[#DCE5F2] focus:ring-1 focus:ring-[#C9962C]/50'
         }`}
       style={inlineFieldStyle({
         color: block.config.sideTextColor || '#333333',
@@ -409,22 +409,22 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="space-y-3 px-4 py-3 border-t border-[#E4E7EC] bg-[#F5F6F8]">
+        <div className="space-y-3 px-4 py-3 border-t border-[#DCE5F2] bg-[#F2F6FC]">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-md border border-[#E4E7EC] bg-white text-xs font-medium text-[#1B2340] hover:border-[#C9962C] hover:text-[#C9962C] transition-colors"
+              className="px-3 py-1.5 rounded-md border border-[#DCE5F2] bg-white text-xs font-medium text-[#0B152B] hover:border-[#C9962C] hover:text-[#C9962C] transition-colors"
             >
               Upload photo
             </button>
             {isDataUrl && !showUrlField ? (
-              <span className="text-xs text-[#12B76A]">Photo uploaded ✓</span>
+              <span className="text-xs text-[#0D9488]">Photo uploaded ✓</span>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowUrlField((v) => !v)}
-                className="text-xs text-[#667085] hover:text-[#C9962C] transition-colors underline-offset-2 hover:underline"
+                className="text-xs text-[#475569] hover:text-[#C9962C] transition-colors underline-offset-2 hover:underline"
               >
                 {showUrlField ? 'Hide URL field' : 'or paste a URL instead'}
               </button>
@@ -442,7 +442,7 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
 
           {(showUrlField || !isDataUrl) && (
             <div>
-              <label className="block text-xs text-[#667085] mb-1">Image URL</label>
+              <label className="block text-xs text-[#475569] mb-1">Image URL</label>
               <input
                 type="text"
                 spellCheck={false}
@@ -450,26 +450,26 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
                 value={isDataUrl ? '' : block.config.imageUrl}
                 placeholder={isDataUrl ? 'Paste a URL to replace the uploaded photo' : ''}
                 onChange={(e) => updateConfig(block, onUpdate, { imageUrl: e.target.value })}
-                className="w-full px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C] truncate"
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C] truncate"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs text-[#667085] mb-1">Alt text</label>
+            <label className="block text-xs text-[#475569] mb-1">Alt text</label>
             <input
               type="text"
               spellCheck={false}
               autoCorrect="off"
               value={block.config.altText}
               onChange={(e) => updateConfig(block, onUpdate, { altText: e.target.value })}
-              className="w-full px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
             />
           </div>
 
           <div className="flex flex-wrap gap-6">
             <div>
-              <label className="block text-xs text-[#667085] mb-1.5">Photo size</label>
+              <label className="block text-xs text-[#475569] mb-1.5">Photo size</label>
               <div className="flex gap-1">
                 {SIZE_OPTIONS.map((opt) => (
                   <button
@@ -477,8 +477,8 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
                     type="button"
                     onClick={() => updateConfig(block, onUpdate, { imageWidth: opt.value })}
                     className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${imageWidth === opt.value
-                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-                      : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/50'
+                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+                      : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/50'
                       }`}
                   >
                     {opt.label}
@@ -486,14 +486,14 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
                 ))}
               </div>
               {hasSideSpace && (
-                <p className="text-[11px] text-[#98A2B3] mt-1">
+                <p className="text-[11px] text-[#94A3B8] mt-1">
                   Remaining space becomes a text box you can write in.
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs text-[#667085] mb-1.5">Photo position</label>
+              <label className="block text-xs text-[#475569] mb-1.5">Photo position</label>
               <div className="flex gap-1">
                 {ALIGN_OPTIONS.map((opt) => (
                   <button
@@ -501,8 +501,8 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
                     type="button"
                     onClick={() => updateConfig(block, onUpdate, { imageAlign: opt.value })}
                     className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${imageAlign === opt.value
-                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-                      : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/50'
+                      ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+                      : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/50'
                       }`}
                   >
                     {opt.label}
@@ -513,7 +513,7 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
           </div>
 
           <div>
-            <label className="block text-xs text-[#667085] mb-1.5">Crop position (within photo)</label>
+            <label className="block text-xs text-[#475569] mb-1.5">Crop position (within photo)</label>
             <div className="grid grid-cols-3 gap-1 w-fit">
               {POSITION_OPTIONS.map((opt) => (
                 <button
@@ -523,7 +523,7 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
                   onClick={() => updateConfig(block, onUpdate, { objectPosition: opt.value })}
                   className={`w-8 h-8 rounded border flex items-center justify-center transition-colors ${(block.config.objectPosition || 'center center') === opt.value
                     ? 'border-[#C9962C] bg-[#FFFBF2]'
-                    : 'border-[#E4E7EC] bg-white hover:border-[#C9962C]/50'
+                    : 'border-[#DCE5F2] bg-white hover:border-[#C9962C]/50'
                     }`}
                 >
                   <span
@@ -541,7 +541,7 @@ export function HeroBlock({ block, onUpdate, onRemove }) {
             <button
               type="button"
               onClick={() => updateConfig(block, onUpdate, { locked: true })}
-              className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+              className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
             >
               Done — show photo only
             </button>
@@ -621,7 +621,7 @@ export function GalleryBlock({ block, onUpdate, onRemove }) {
                 borderRadius: '8px',
                 padding: '40px 20px',
                 textAlign: 'center',
-                color: '#98A2B3',
+                color: '#94A3B8',
                 fontSize: '13px',
               }}
             >
@@ -652,7 +652,7 @@ export function GalleryBlock({ block, onUpdate, onRemove }) {
                     <button
                       type="button"
                       onClick={() => handleRemoveImage(img.id)}
-                      className="absolute top-1 right-1 w-5 h-5 rounded bg-white/90 border border-[#E4E7EC] text-red-600 opacity-0 group-hover/photo:opacity-100 hover:bg-red-50 transition-all flex items-center justify-center text-[10px]"
+                      className="absolute top-1 right-1 w-5 h-5 rounded bg-white/90 border border-[#DCE5F2] text-red-600 opacity-0 group-hover/photo:opacity-100 hover:bg-red-50 transition-all flex items-center justify-center text-[10px]"
                       title="Remove photo"
                     >
                       ✕
@@ -666,16 +666,16 @@ export function GalleryBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="space-y-3 px-4 py-3 border-t border-[#E4E7EC] bg-[#F5F6F8]">
+        <div className="space-y-3 px-4 py-3 border-t border-[#DCE5F2] bg-[#F2F6FC]">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-md border border-[#E4E7EC] bg-white text-xs font-medium text-[#1B2340] hover:border-[#C9962C] hover:text-[#C9962C] transition-colors"
+              className="px-3 py-1.5 rounded-md border border-[#DCE5F2] bg-white text-xs font-medium text-[#0B152B] hover:border-[#C9962C] hover:text-[#C9962C] transition-colors"
             >
               Upload photos
             </button>
-            <span className="text-xs text-[#98A2B3]">
+            <span className="text-xs text-[#94A3B8]">
               {images.length > 0 ? `${images.length} photo${images.length > 1 ? 's' : ''}` : 'Select multiple at once'}
             </span>
             <input
@@ -691,7 +691,7 @@ export function GalleryBlock({ block, onUpdate, onRemove }) {
           {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
 
           <div>
-            <label className="block text-xs text-[#667085] mb-1.5">Columns</label>
+            <label className="block text-xs text-[#475569] mb-1.5">Columns</label>
             <div className="flex gap-1">
               {[2, 3, 4].map((n) => (
                 <button
@@ -699,8 +699,8 @@ export function GalleryBlock({ block, onUpdate, onRemove }) {
                   type="button"
                   onClick={() => updateConfig(block, onUpdate, { columns: n })}
                   className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${columns === n
-                    ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-                    : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/50'
+                    ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+                    : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/50'
                     }`}
                 >
                   {n}
@@ -712,7 +712,7 @@ export function GalleryBlock({ block, onUpdate, onRemove }) {
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -795,7 +795,7 @@ export function CoverPageBlock({ block, onUpdate }) {
           onChange={(e) => patch({ orgFull: e.target.value })}
           className={lineClass}
           style={lineStyle({
-            color: '#1B2340',
+            color: '#0B152B',
             fontSize: '17px',
             fontWeight: 700,
             letterSpacing: '0.02em',
@@ -889,11 +889,11 @@ export function CoverPageBlock({ block, onUpdate }) {
       </div>
 
       {!isLocked && (
-        <div style={{ padding: '10px 20px', backgroundColor: '#F5F6F8', display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ padding: '10px 20px', backgroundColor: '#F2F6FC', display: 'flex', justifyContent: 'flex-end' }}>
           <button
             type="button"
             onClick={() => patch({ locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -970,7 +970,7 @@ export function MastheadPageBlock({ block, onUpdate }) {
               readOnly={isLocked}
               onChange={(e) => patch({ orgFull: e.target.value })}
               className={lineClass}
-              style={lineStyle({ color: '#1B2340', fontSize: '12px', fontWeight: 700 })}
+              style={lineStyle({ color: '#0B152B', fontSize: '12px', fontWeight: 700 })}
             />
           </div>
         </div>
@@ -1043,7 +1043,7 @@ export function MastheadPageBlock({ block, onUpdate }) {
             />
           </div>
 
-          <div style={{ backgroundColor: '#F2F4F7', borderRadius: '10px', padding: '14px', fontSize: '11px', lineHeight: 1.8 }}>
+          <div style={{ backgroundColor: '#F2F6FC', borderRadius: '10px', padding: '14px', fontSize: '11px', lineHeight: 1.8 }}>
             {[
               ['phone', 'PHONE:'],
               ['website', 'WEBSITE:'],
@@ -1101,10 +1101,10 @@ export function MastheadPageBlock({ block, onUpdate }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '14px' }}>
             <thead>
               <tr>
-                <th style={{ border: '1px solid #ccc', backgroundColor: '#F2F4F7', padding: '6px', textAlign: 'left' }}>
+                <th style={{ border: '1px solid #ccc', backgroundColor: '#F2F6FC', padding: '6px', textAlign: 'left' }}>
                   Contents
                 </th>
-                <th style={{ border: '1px solid #ccc', backgroundColor: '#F2F4F7', padding: '6px' }}>Page no.</th>
+                <th style={{ border: '1px solid #ccc', backgroundColor: '#F2F6FC', padding: '6px' }}>Page no.</th>
               </tr>
             </thead>
             <tbody>
@@ -1136,7 +1136,7 @@ export function MastheadPageBlock({ block, onUpdate }) {
           <div
             style={{
               backgroundColor: '#D6E4F0',
-              border: '2px solid #1B2340',
+              border: '2px solid #0B152B',
               borderRadius: '6px',
               padding: '14px',
               textAlign: 'center',
@@ -1154,7 +1154,7 @@ export function MastheadPageBlock({ block, onUpdate }) {
                   margin: '2px 0',
                   fontSize: '10px',
                   fontWeight: 600,
-                  color: i % 2 === 0 ? '#C0392B' : '#1B2340',
+                  color: i % 2 === 0 ? '#C0392B' : '#0B152B',
                   textAlign: 'center',
                 })}
               />
@@ -1168,7 +1168,7 @@ export function MastheadPageBlock({ block, onUpdate }) {
           <button
             type="button"
             onClick={() => patch({ locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -1218,7 +1218,7 @@ export function BackCoverPageBlock({ block }) {
             >
               {cfg.orgShort}
             </div>
-            <div style={{ color: '#1B2340', fontSize: '9px', fontWeight: 700 }}>{cfg.orgFull}</div>
+            <div style={{ color: '#0B152B', fontSize: '9px', fontWeight: 700 }}>{cfg.orgFull}</div>
           </div>
           <img src={cfg.logoUrl} alt="Institute logo" style={{ width: '44px', height: '44px', objectFit: 'contain' }} />
         </div>
@@ -1253,12 +1253,12 @@ export function BackCoverPageBlock({ block }) {
             >
               {cfg.orgShort}
             </div>
-            <div style={{ color: '#1B2340', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>
+            <div style={{ color: '#0B152B', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>
               {cfg.orgFull}
             </div>
-            <p style={{ margin: 0, fontSize: '10px', color: '#1B2340' }}>{cfg.address}</p>
-            <p style={{ margin: 0, fontSize: '10px', color: '#1B2340', fontWeight: 700 }}>{cfg.emailLine}</p>
-            <p style={{ margin: '2px 0 0 0', fontSize: '10px', color: '#1B2340' }}>{cfg.socialLine}</p>
+            <p style={{ margin: 0, fontSize: '10px', color: '#0B152B' }}>{cfg.address}</p>
+            <p style={{ margin: 0, fontSize: '10px', color: '#0B152B', fontWeight: 700 }}>{cfg.emailLine}</p>
+            <p style={{ margin: '2px 0 0 0', fontSize: '10px', color: '#0B152B' }}>{cfg.socialLine}</p>
           </div>
         </div>
 
@@ -1298,7 +1298,7 @@ export function EventsGridBlock({ block, onUpdate, onRemove }) {
           >
             {hasRealEvents
               ? realEvents.map((ev) => (
-                <div key={ev._id} style={{ border: '1px solid #E4E7EC', padding: '14px', borderRadius: '8px' }}>
+                <div key={ev._id} style={{ border: '1px solid #DCE5F2', padding: '14px', borderRadius: '8px' }}>
                   <p style={{ fontWeight: 'bold', margin: 0 }}>{ev.eventName}</p>
                   {block.config.showDate && (
                     <p style={{ fontSize: '12px', margin: '5px 0' }}>
@@ -1311,7 +1311,7 @@ export function EventsGridBlock({ block, onUpdate, onRemove }) {
                 </div>
               ))
               : [1, 2, 3, 4].map((i) => (
-                <div key={i} style={{ border: '1px solid #E4E7EC', padding: '14px', borderRadius: '8px' }}>
+                <div key={i} style={{ border: '1px solid #DCE5F2', padding: '14px', borderRadius: '8px' }}>
                   <p style={{ fontWeight: 'bold', margin: 0 }}>Event {i}</p>
                   {block.config.showDate && <p style={{ fontSize: '12px', margin: '5px 0' }}>Date</p>}
                   {block.config.showLocation && <p style={{ fontSize: '12px', margin: '5px 0' }}>Location</p>}
@@ -1322,21 +1322,21 @@ export function EventsGridBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="px-4 py-2.5 border-t border-[#E4E7EC] bg-[#F5F6F8] space-y-2.5">
+        <div className="px-4 py-2.5 border-t border-[#DCE5F2] bg-[#F2F6FC] space-y-2.5">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Columns
               <select
                 value={block.config.columns}
                 onChange={(e) => updateConfig(block, onUpdate, { columns: Number(e.target.value) })}
-                className="px-1.5 py-1 rounded border border-[#E4E7EC] bg-white text-xs"
+                className="px-1.5 py-1 rounded border border-[#DCE5F2] bg-white text-xs"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>{n}</option>
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Per page
               <input
                 type="number"
@@ -1344,10 +1344,10 @@ export function EventsGridBlock({ block, onUpdate, onRemove }) {
                 max={12}
                 value={block.config.eventsPerPage}
                 onChange={(e) => updateConfig(block, onUpdate, { eventsPerPage: Number(e.target.value) })}
-                className="w-14 px-1.5 py-1 rounded border border-[#E4E7EC] bg-white text-xs"
+                className="w-14 px-1.5 py-1 rounded border border-[#DCE5F2] bg-white text-xs"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               <input
                 type="checkbox"
                 checked={block.config.showDate}
@@ -1355,7 +1355,7 @@ export function EventsGridBlock({ block, onUpdate, onRemove }) {
               />
               Show date
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               <input
                 type="checkbox"
                 checked={block.config.showLocation}
@@ -1367,7 +1367,7 @@ export function EventsGridBlock({ block, onUpdate, onRemove }) {
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -1395,18 +1395,18 @@ export function DividerBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="px-4 py-2.5 border-t border-[#E4E7EC] bg-[#F5F6F8] space-y-2.5">
+        <div className="px-4 py-2.5 border-t border-[#DCE5F2] bg-[#F2F6FC] space-y-2.5">
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Color
               <input
                 type="color"
                 value={block.config.color}
                 onChange={(e) => updateConfig(block, onUpdate, { color: e.target.value })}
-                className="w-6 h-6 rounded border border-[#E4E7EC] cursor-pointer"
+                className="w-6 h-6 rounded border border-[#DCE5F2] cursor-pointer"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Thickness
               <input
                 type="text"
@@ -1414,14 +1414,14 @@ export function DividerBlock({ block, onUpdate, onRemove }) {
                 autoCorrect="off"
                 value={block.config.height}
                 onChange={(e) => updateConfig(block, onUpdate, { height: e.target.value })}
-                className="w-14 px-1.5 py-1 rounded border border-[#E4E7EC] bg-white text-xs"
+                className="w-14 px-1.5 py-1 rounded border border-[#DCE5F2] bg-white text-xs"
               />
             </label>
           </div>
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -1468,9 +1468,9 @@ export function ButtonBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="px-4 py-2.5 border-t border-[#E4E7EC] bg-[#F5F6F8] space-y-2.5">
+        <div className="px-4 py-2.5 border-t border-[#DCE5F2] bg-[#F2F6FC] space-y-2.5">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Link URL
               <input
                 type="text"
@@ -1478,21 +1478,21 @@ export function ButtonBlock({ block, onUpdate, onRemove }) {
                 autoCorrect="off"
                 value={block.config.url}
                 onChange={(e) => updateConfig(block, onUpdate, { url: e.target.value })}
-                className="w-32 px-1.5 py-1 rounded border border-[#E4E7EC] bg-white text-xs"
+                className="w-32 px-1.5 py-1 rounded border border-[#DCE5F2] bg-white text-xs"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <label className="flex items-center gap-1.5 text-xs text-[#475569]">
               Background
               <input
                 type="color"
                 value={block.config.backgroundColor}
                 onChange={(e) => updateConfig(block, onUpdate, { backgroundColor: e.target.value })}
-                className="w-6 h-6 rounded border border-[#E4E7EC] cursor-pointer"
+                className="w-6 h-6 rounded border border-[#DCE5F2] cursor-pointer"
               />
             </label>
-            <div className="flex items-center gap-1.5 text-xs text-[#667085]">
+            <div className="flex items-center gap-1.5 text-xs text-[#475569]">
               Position
-              <div className="flex rounded-md border border-[#E4E7EC] overflow-hidden">
+              <div className="flex rounded-md border border-[#DCE5F2] overflow-hidden">
                 {['left', 'center', 'right'].map((opt) => (
                   <button
                     key={opt}
@@ -1500,8 +1500,8 @@ export function ButtonBlock({ block, onUpdate, onRemove }) {
                     title={opt}
                     onClick={() => updateConfig(block, onUpdate, { align: opt })}
                     className={`px-2.5 py-1 text-xs capitalize transition-colors ${align === opt
-                      ? 'bg-[#1B2340] text-white'
-                      : 'bg-white text-[#667085] hover:bg-[#F5F6F8]'
+                      ? 'bg-[#0B152B] text-white'
+                      : 'bg-white text-[#475569] hover:bg-[#F2F6FC]'
                       }`}
                   >
                     {opt}
@@ -1513,7 +1513,7 @@ export function ButtonBlock({ block, onUpdate, onRemove }) {
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>
@@ -1537,7 +1537,7 @@ export function FooterBlock({ block, onUpdate, onRemove }) {
         className="relative"
         onDoubleClick={() => isLocked && updateConfig(block, onUpdate, { locked: false })}
       >
-        <div style={{ backgroundColor: '#F5F6F8', textAlign: 'center', padding: '6px 12px', color: '#666' }}>
+        <div style={{ backgroundColor: '#F2F6FC', textAlign: 'center', padding: '6px 12px', color: '#666' }}>
           <input
             type="text"
             spellCheck={false}
@@ -1582,11 +1582,11 @@ export function FooterBlock({ block, onUpdate, onRemove }) {
       </div>
 
       {!isLocked && (
-        <div className="px-4 py-2.5 border-t border-[#E4E7EC] bg-white flex justify-end">
+        <div className="px-4 py-2.5 border-t border-[#DCE5F2] bg-white flex justify-end">
           <button
             type="button"
             onClick={() => updateConfig(block, onUpdate, { locked: true })}
-            className="px-4 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#242b52] transition-colors"
+            className="px-4 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors"
           >
             Done
           </button>

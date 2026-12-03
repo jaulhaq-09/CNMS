@@ -215,14 +215,14 @@ export default function ClusterSectionManager({ departmentId }) {
                     value={cluster.name}
                     onSave={(name) => handleRenameCluster(cluster, name)}
                     onCancel={() => setRenamingClusterId(null)}
-                    className="text-sm font-medium text-[#1B2340] w-64"
+                    className="text-sm font-medium text-[#0B152B] w-64"
                   />
                 ) : (
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => toggleCluster(cluster._id)}
-                      className="flex items-center gap-2 text-sm font-medium text-[#1B2340] hover:text-[#C9962C] transition-colors"
+                      className="flex items-center gap-2 text-sm font-medium text-[#0B152B] hover:text-[#C9962C] transition-colors"
                     >
                       {expandedClusterId === cluster._id ? (
                         <ChevronDown size={14} className="text-gray-400" />
@@ -302,7 +302,7 @@ export default function ClusterSectionManager({ departmentId }) {
                     <button
                       type="submit"
                       disabled={creatingSection}
-                      className="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-md bg-[#1B2340] text-white hover:bg-[#1B2340]/90 disabled:opacity-60"
+                      className="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-md bg-[#0B152B] text-white hover:bg-[#0B152B]/90 disabled:opacity-60"
                     >
                       <Plus size={12} /> Add
                     </button>
@@ -325,7 +325,7 @@ export default function ClusterSectionManager({ departmentId }) {
         <button
           type="submit"
           disabled={creatingCluster}
-          className="flex items-center gap-1 text-sm font-medium px-3 py-1.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] hover:brightness-105 disabled:opacity-60"
+          className="flex items-center gap-1 text-sm font-medium px-3 py-1.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] hover:brightness-105 disabled:opacity-60"
         >
           <Plus size={13} /> Add Cluster
         </button>

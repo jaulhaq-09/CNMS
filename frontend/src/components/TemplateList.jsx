@@ -7,9 +7,9 @@ import { PERMISSIONS } from '../config/permissions'
 import TemplatePreview from './TemplatePreview'
 
 const STATUS_STYLES = {
-  DRAFT: 'bg-[#F2F4F7] text-[#667085]',
-  ACTIVE: 'bg-[#ECFDF3] text-[#067647]',
-  ARCHIVED: 'bg-[#F2F4F7] text-[#667085]',
+  DRAFT: 'bg-[#F2F6FC] text-[#475569]',
+  ACTIVE: 'bg-[#ECFDF5] text-[#0F766E]',
+  ARCHIVED: 'bg-[#F2F6FC] text-[#475569]',
 }
 
 const getTemplatePages = (template) => {
@@ -104,7 +104,7 @@ export default function TemplateList({ onSelect, onEdit }) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         {user?.role !== 'SUPER_ADMIN' && (
-          <h2 className="font-semibold text-lg text-[#1B2340]">Templates</h2>
+          <h2 className="font-semibold text-lg text-[#0B152B]">Templates</h2>
         )}
         <select
           value={filter}
@@ -112,7 +112,7 @@ export default function TemplateList({ onSelect, onEdit }) {
             setFilter(e.target.value)
             setPage(1)
           }}
-          className="border border-[#E4E7EC] rounded-md px-3 py-1.5 text-sm text-[#1B2340] bg-white focus:outline-none focus:border-[#C9962C]"
+          className="border border-[#DCE5F2] rounded-md px-3 py-1.5 text-sm text-[#0B152B] bg-white focus:outline-none focus:border-[#C9962C]"
         >
           <option value="all">All Templates</option>
           <option value="DRAFT">Drafts</option>
@@ -120,7 +120,7 @@ export default function TemplateList({ onSelect, onEdit }) {
         </select>
       </div>
 
-      {loading && <p className="text-sm text-[#667085]">Loading templates...</p>}
+      {loading && <p className="text-sm text-[#475569]">Loading templates...</p>}
       {error && (
         <div className="mb-4 px-4 py-3 rounded-md bg-red-50 text-red-700 text-sm border border-red-200">
           {error}
@@ -128,7 +128,7 @@ export default function TemplateList({ onSelect, onEdit }) {
       )}
 
       {!loading && templates.length === 0 ? (
-        <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
           No templates found.
         </div>
       ) : (
@@ -143,15 +143,15 @@ export default function TemplateList({ onSelect, onEdit }) {
             return (
               <div
                 key={template._id}
-                className="bg-white border border-[#E4E7EC] rounded-xl p-5 flex flex-col shadow-sm hover:border-[#C9962C]/40 hover:shadow-md transition-all"
+                className="bg-white border border-[#DCE5F2] rounded-xl p-5 flex flex-col shadow-sm hover:border-[#C9962C]/40 hover:shadow-md transition-all"
               >
               <div className="flex items-start justify-between gap-2 mb-2">
-                <h3 className="font-semibold text-[#1B2340] text-sm leading-tight">
+                <h3 className="font-semibold text-[#0B152B] text-sm leading-tight">
                   {template.name}
                 </h3>
                 <span
                   className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${
-                    STATUS_STYLES[template.status] || 'bg-[#F2F4F7] text-[#667085]'
+                    STATUS_STYLES[template.status] || 'bg-[#F2F6FC] text-[#475569]'
                   }`}
                 >
                   {template.status}
@@ -165,19 +165,19 @@ export default function TemplateList({ onSelect, onEdit }) {
               )}
 
               {template.description && (
-                <p className="text-xs text-[#667085] mb-3 line-clamp-2">{template.description}</p>
+                <p className="text-xs text-[#475569] mb-3 line-clamp-2">{template.description}</p>
               )}
 
               <div className="grid grid-cols-2 gap-2 mb-4">
                 <div className="rounded-lg bg-[#F8F9FB] px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wide text-[#98A2B3]">Pages</p>
+                  <p className="text-[10px] uppercase tracking-wide text-[#94A3B8]">Pages</p>
                   <p className="mt-0.5 text-xs font-semibold text-[#475467]">{pages.length}</p>
                 </div>
                 <div className="rounded-lg bg-[#F8F9FB] px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wide text-[#98A2B3]">Content blocks</p>
+                  <p className="text-[10px] uppercase tracking-wide text-[#94A3B8]">Content blocks</p>
                   <p className="mt-0.5 text-xs font-semibold text-[#475467]">{blockCount}</p>
                 </div>
-                <div className="col-span-2 flex items-center justify-between text-xs text-[#667085]">
+                <div className="col-span-2 flex items-center justify-between text-xs text-[#475569]">
                   <span>{template.category || 'General'}</span>
                   <span>
                     Used {template.usageCount || 0} {template.usageCount === 1 ? 'time' : 'times'}
@@ -185,18 +185,18 @@ export default function TemplateList({ onSelect, onEdit }) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2 mt-auto pt-3 border-t border-[#F2F4F7]">
+              <div className="flex flex-wrap gap-2 mt-auto pt-3 border-t border-[#F2F6FC]">
                 <button
                   type="button"
                   onClick={() => openPreview(template)}
-                  className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-xs text-[#475467] hover:bg-[#F5F6F8]"
+                  className="px-3 py-1.5 rounded-md border border-[#DCE5F2] text-xs text-[#475467] hover:bg-[#F2F6FC]"
                 >
                   Preview
                 </button>
                 {can(PERMISSIONS.TEMPLATES_EDIT) && (
                   <button
                     onClick={() => onEdit(template._id)}
-                    className="px-3 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-medium hover:bg-[#242b52]"
+                    className="px-3 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-medium hover:bg-[#1E3A8A]"
                   >
                     Edit
                   </button>
@@ -204,7 +204,7 @@ export default function TemplateList({ onSelect, onEdit }) {
                 {can(PERMISSIONS.TEMPLATES_CREATE) && (
                   <button
                     onClick={() => handleDuplicate(template._id)}
-                    className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-xs text-[#667085] hover:bg-[#F5F6F8]"
+                    className="px-3 py-1.5 rounded-md border border-[#DCE5F2] text-xs text-[#475569] hover:bg-[#F2F6FC]"
                   >
                     Duplicate
                   </button>
@@ -220,7 +220,7 @@ export default function TemplateList({ onSelect, onEdit }) {
                 {user?.role === 'SUPER_ADMIN' && template.isMprTemplate && (
                   <button
                     onClick={() => handleUnsetMprTemplate(template._id)}
-                    className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-xs text-[#667085] hover:bg-[#F5F6F8]"
+                    className="px-3 py-1.5 rounded-md border border-[#DCE5F2] text-xs text-[#475569] hover:bg-[#F2F6FC]"
                   >
                     Remove MPR
                   </button>
@@ -254,10 +254,10 @@ export default function TemplateList({ onSelect, onEdit }) {
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="template-preview-title" className="font-semibold text-[#1B2340]">
+                <h2 id="template-preview-title" className="font-semibold text-[#0B152B]">
                   {previewTemplate.name}
                 </h2>
-                <p className="text-xs text-[#667085]">Template preview</p>
+                <p className="text-xs text-[#475569]">Template preview</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -268,7 +268,7 @@ export default function TemplateList({ onSelect, onEdit }) {
                 >
                   Previous page
                 </button>
-                <span className="text-xs text-[#667085]">
+                <span className="text-xs text-[#475569]">
                   Page {previewPageIndex + 1} of {getTemplatePages(previewTemplate).length}
                 </span>
                 <button
@@ -286,7 +286,7 @@ export default function TemplateList({ onSelect, onEdit }) {
                 <button
                   type="button"
                   onClick={() => setPreviewTemplate(null)}
-                  className="ml-1 rounded-md px-2 py-1 text-sm font-semibold text-[#667085] hover:bg-white hover:text-[#1B2340]"
+                  className="ml-1 rounded-md px-2 py-1 text-sm font-semibold text-[#475569] hover:bg-white hover:text-[#0B152B]"
                   aria-label="Close template preview"
                 >
                   Close

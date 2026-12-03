@@ -52,7 +52,7 @@ export default function DashboardLayout() {
         (location.pathname.startsWith('/publications/') ? 'Publication Details' : 'Dashboard')
 
   return (
-    <div className={`h-screen ${role === 'SUPER_ADMIN' || role === 'COORDINATOR' || role === 'FACULTY' ? 'bg-[#F7F6F2]' : 'bg-gradient-to-br from-[#F5F6F8] via-[#FBEEEC] to-[#F0F3FA]'} flex overflow-hidden`}>
+    <div className="h-screen bg-[#F2F6FC] flex overflow-hidden font-sans text-[#0B152B]">
       <style>{`
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(-4px); }
@@ -65,14 +65,14 @@ export default function DashboardLayout() {
 
       <div className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
         {/* Top bar */}
-        <header className="bg-white/95 backdrop-blur-sm border-b border-[#E4E7EC] min-h-16 flex items-center gap-4 px-4 sm:px-6 lg:px-8 shadow-sm shrink-0 z-10">
+        <header className="bg-white/95 backdrop-blur-md border-b border-[#DCE5F2] min-h-16 flex items-center gap-4 px-4 sm:px-6 lg:px-8 shadow-[0_2px_12px_rgba(11,21,43,0.04)] shrink-0 z-10">
           <div className="min-w-0 flex items-center gap-3">
-            <div className="w-1 h-9 rounded-full bg-gradient-to-b from-[#C9962C] to-[#E0B563]" />
+            <div className="w-1.5 h-9 rounded-full bg-gradient-to-b from-[#1E3A8A] via-[#D4A037] to-[#0D9488]" />
             <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-[#9A6B17] font-semibold leading-none">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[#8F6317] font-bold leading-none">
                 {formatDateLong()}
               </p>
-              <h1 className="font-semibold text-base sm:text-lg text-[#1B2340] mt-1 truncate">
+              <h1 className="font-serif font-semibold text-base sm:text-lg text-[#0B152B] mt-1 truncate">
                 {pageTitle}
               </h1>
             </div>
@@ -85,14 +85,14 @@ export default function DashboardLayout() {
                 onClick={() => setSearchOpen(true)}
                 title="Search (Ctrl+K)"
                 aria-label="Search"
-                className="w-9 h-9 rounded-full flex items-center justify-center text-[#667085] hover:bg-[#F5F6F8] transition-colors"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[#475569] hover:text-[#1E3A8A] hover:bg-[#F2F6FC] transition-colors cursor-pointer"
               >
                 <Search size={18} strokeWidth={1.8} />
               </button>
             )}
             <NotificationWidget />
 
-            <div className="w-px h-6 bg-[#E4E7EC]" />
+            <div className="w-px h-6 bg-[#DCE5F2]" />
             <ProfileMenu />
           </div>
         </header>

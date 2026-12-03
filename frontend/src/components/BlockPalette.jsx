@@ -9,7 +9,7 @@ const AVAILABLE_BLOCKS = [
     config: {
       title: 'Newsletter Title',
       subtitle: 'Your subtitle here',
-      backgroundColor: '#1B2340',
+      backgroundColor: '#0B152B',
       textColor: '#ffffff',
     },
   },
@@ -77,7 +77,7 @@ const AVAILABLE_BLOCKS = [
       text: 'Click Here',
       url: '#',
       backgroundColor: '#C9962C',
-      textColor: '#1B2340',
+      textColor: '#0B152B',
     },
   },
   {
@@ -102,8 +102,8 @@ export default function BlockPalette({ onAddBlock }) {
   }
 
   return (
-    <div className="bg-white border border-[#E4E7EC] rounded-lg p-4">
-      <p className="text-[11px] uppercase tracking-[0.15em] text-[#667085] font-semibold mb-3">
+    <div className="bg-white border border-[#DCE5F2] rounded-lg p-4">
+      <p className="text-[11px] uppercase tracking-[0.15em] text-[#475569] font-semibold mb-3">
         Blocks
       </p>
       <div className="space-y-1.5">
@@ -113,16 +113,16 @@ export default function BlockPalette({ onAddBlock }) {
             draggable
             onDragStart={(e) => handleDragStart(e, block)}
             onClick={() => onAddBlock(block)}
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-md border border-transparent hover:border-[#E4E7EC] hover:bg-[#F5F6F8] cursor-grab active:cursor-grabbing transition-colors"
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-md border border-transparent hover:border-[#DCE5F2] hover:bg-[#F2F6FC] cursor-grab active:cursor-grabbing transition-colors"
           >
-            <span className="w-7 h-7 rounded-md bg-[#1B2340] text-white text-xs font-serif font-semibold flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-md bg-[#0B152B] text-white text-xs font-serif font-semibold flex items-center justify-center shrink-0">
               {block.badge}
             </span>
-            <span className="text-sm text-[#1B2340]">{block.name}</span>
+            <span className="text-sm text-[#0B152B]">{block.name}</span>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-[#98A2B3] mt-3">Drag onto the canvas, or click to add.</p>
+      <p className="text-[11px] text-[#94A3B8] mt-3">Drag onto the canvas, or click to add.</p>
     </div>
   )
 }

@@ -1,11 +1,13 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import {
   ArrowRight,
   BookOpen,
+  Building2,
   CheckCircle2,
   ChevronRight,
+  FileCheck2,
   FileText,
   GraduationCap,
   Layers,
@@ -13,13 +15,118 @@ import {
   RotateCcw,
   Send,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react'
 import { BMS_LOGO_DATA_URL } from '../assets/coverAssets'
 import jubileeBadge from '../assets/bmsit-25-years.png'
 import campusBg from '../assets/college-campus-bg.jpg'
 import NewsletterFlipBook from '../components/home/NewsletterFlipBook'
+import LiveNewsletterPlayground from '../components/home/LiveNewsletterPlayground'
+import {
+  EditorialSpotlight,
+  HomepageFaqAccordion,
+  SilverJubileeTimeline,
+} from '../components/home/HomepageShowcaseSections'
 import useScrollReveal from '../hooks/useScrollReveal'
+
+const IMPACT_METRICS = [
+  {
+    target: 15,
+    suffix: '',
+    label: 'Momentum Sections',
+    sub: 'Standardized newsletter index',
+    icon: BookOpen,
+    accent: 'text-[#4F46E5]',
+    cardClass: 'bg-[#F5F7FF] border-[#DCE4FF]',
+    iconBg: 'bg-white border-[#C7D2FE]',
+  },
+  {
+    target: 10,
+    suffix: '+',
+    label: 'Academic Departments',
+    sub: 'Across 5 faculty clusters',
+    icon: Building2,
+    accent: 'text-[#B45309]',
+    cardClass: 'bg-[#FFFBF2] border-[#F6E4BE]',
+    iconBg: 'bg-white border-[#F4DBA3]',
+  },
+  {
+    target: 3,
+    suffix: '-Tier',
+    label: 'Editorial Review',
+    sub: 'Faculty • Coordinator • Admin',
+    icon: ShieldCheck,
+    accent: 'text-[#0D9488]',
+    cardClass: 'bg-[#F0FDFA] border-[#CCFBF1]',
+    iconBg: 'bg-white border-[#99F6E4]',
+  },
+  {
+    target: null,
+    staticValue: 'A4 PDF',
+    label: 'Direct Mail Delivery',
+    sub: 'Multi-page campus PDF dispatch',
+    icon: FileCheck2,
+    accent: 'text-[#1E3A8A]',
+    cardClass: 'bg-[#F2F6FC] border-[#DCE5F5]',
+    iconBg: 'bg-white border-[#BFDBFE]',
+  },
+]
+
+const EDITION_SECTIONS = [
+  { label: 'Editorial & TOC', spread: 1, tag: 'Intro' },
+  { label: 'Events & Keynotes', spread: 2, tag: 'Pages 1–2' },
+  { label: 'Workshops & Field Visits', spread: 3, tag: 'Pages 3–4' },
+  { label: 'Journals & Scopus Papers', spread: 4, tag: 'Pages 5–6' },
+  { label: 'Patents & Seed Grants', spread: 5, tag: 'Pages 7–8' },
+  { label: 'Faculty Honors & NPTEL', spread: 6, tag: 'Pages 9–10' },
+  { label: 'Student Hackathons', spread: 7, tag: 'Pages 11–12' },
+  { label: 'FDPs & Alumni Connect', spread: 8, tag: 'Pages 13–14' },
+  { label: 'Sports, Clubs & Placements', spread: 9, tag: 'Pages 15–16' },
+]
+
+const CAMPUS_CLUSTERS = [
+  {
+    cluster: 'Cluster 1',
+    name: 'Computing & Intelligence',
+    cardBg: 'bg-[#F6F8FF] border-[#DCE3FA]',
+    borderAccent: 'border-t-[#4F46E5]',
+    badgeClass: 'bg-[#EEF2FF] text-[#4338CA]',
+    departments: ['CSE', 'AIML', 'ISE'],
+  },
+  {
+    cluster: 'Cluster 2',
+    name: 'Electronics & Embedded',
+    cardBg: 'bg-[#F1FCFA] border-[#CBEFE9]',
+    borderAccent: 'border-t-[#0D9488]',
+    badgeClass: 'bg-[#ECFDF5] text-[#0F766E]',
+    departments: ['ECE', 'EEE', 'ETE'],
+  },
+  {
+    cluster: 'Cluster 3',
+    name: 'Core Engineering',
+    cardBg: 'bg-[#FFFBF2] border-[#F5E3BD]',
+    borderAccent: 'border-t-[#D97706]',
+    badgeClass: 'bg-[#FEF3C7] text-[#92400E]',
+    departments: ['Mechanical', 'Civil'],
+  },
+  {
+    cluster: 'Cluster 4',
+    name: 'Applied Sciences',
+    cardBg: 'bg-[#F3F7FE] border-[#D7E4F8]',
+    borderAccent: 'border-t-[#1E3A8A]',
+    badgeClass: 'bg-[#DBEAFE] text-[#1E3A8A]',
+    departments: ['Physics', 'Chemistry', 'Mathematics'],
+  },
+  {
+    cluster: 'Cluster 5',
+    name: 'Postgraduate Studies',
+    cardBg: 'bg-[#FFF5F5] border-[#FAD9DB]',
+    borderAccent: 'border-t-[#C02026]',
+    badgeClass: 'bg-[#FEE2E2] text-[#B91C1C]',
+    departments: ['MCA', 'MBA'],
+  },
+]
 
 const WORKFLOW_STEPS = [
   {
@@ -85,7 +192,7 @@ const ROLE_TABS = [
       'Automatic local draft & photo preservation across wizard steps',
       'Bibliographic citation formatting for journals and conferences',
       'Instant revision alerts whenever a coordinator requests edits',
-      'Direct access to published institutional editions',
+      'Direct visibility for all submitted & approved entries',
     ],
     previewMetric: { label: 'Submission Categories', value: '6 Structured Modules' },
     actionLabel: 'Open Faculty Portal',
@@ -134,16 +241,57 @@ const ROLE_TABS = [
   },
 ]
 
+function AnimatedMetricValue({ target, suffix = '', staticValue, active }) {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (target == null || !active) return undefined
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
+      setCount(target)
+      return undefined
+    }
+
+    let frameId
+    const duration = 900
+    const start = performance.now()
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / duration)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setCount(Math.round(target * eased))
+      if (progress < 1) frameId = requestAnimationFrame(step)
+    }
+    frameId = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frameId)
+  }, [target, active])
+
+  if (staticValue) return <span>{staticValue}</span>
+  return (
+    <span className="tabular-nums">
+      {count}
+      {suffix}
+    </span>
+  )
+}
+
 export default function HomePage() {
   const auth = useSelector((state) => state.auth)
   const isAuthenticated = Boolean(auth?.isAuthenticated)
   const currentUser = auth?.user
   const canViewNewsletters = isAuthenticated && currentUser?.role === 'SUPER_ADMIN'
+
   const [activeRoleKey, setActiveRoleKey] = useState('FACULTY')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [bookJump, setBookJump] = useState(null)
 
+  const [statsRef, statsVisible] = useScrollReveal()
   const [workflowRef, workflowVisible] = useScrollReveal()
+  const [showcaseRef, showcaseVisible] = useScrollReveal()
+  const [playgroundRef, playgroundVisible] = useScrollReveal()
+  const [spotlightRef, spotlightVisible] = useScrollReveal()
+  const [heritageRef, heritageVisible] = useScrollReveal()
   const [rolesRef, rolesVisible] = useScrollReveal()
+  const [faqRef, faqVisible] = useScrollReveal()
 
   const activeRole = ROLE_TABS.find((r) => r.key === activeRoleKey) || ROLE_TABS[0]
   const ActiveRoleIcon = activeRole.icon
@@ -151,6 +299,11 @@ export default function HomePage() {
   const handleSelectRoleFromPipeline = (roleKey) => {
     setActiveRoleKey(roleKey)
     document.getElementById('roles')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const handleJumpToBookSection = (spread) => {
+    setBookJump({ spread, nonce: Date.now() })
+    document.getElementById('flipbook')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
@@ -190,6 +343,8 @@ export default function HomePage() {
             {[
               { href: '#flipbook', label: 'Edition Preview' },
               { href: '#workflow', label: 'Pipeline' },
+              { href: '#departments', label: 'Departments' },
+              { href: '#playground', label: 'Live Formatter' },
               { href: '#roles', label: 'Roles' },
             ].map((item) => (
               <a
@@ -257,6 +412,7 @@ export default function HomePage() {
             {[
               { href: '#flipbook', label: 'Edition Preview' },
               { href: '#workflow', label: 'Editorial Pipeline' },
+              { href: '#departments', label: 'Sections & Clusters' },
               { href: '#roles', label: 'Role Workspaces' },
             ].map((item) => (
               <a
@@ -302,7 +458,6 @@ export default function HomePage() {
           HERO SHOWCASE — ARCHITECTURAL CAMPUS BACKDROP + DEAD-CENTER 3D BOOK
          ======================================================================== */}
       <section id="flipbook" className="relative overflow-hidden bg-[#0A1328] border-b border-white/10">
-        {/* Full-bleed College Campus Architecture Photo + Translucent Navy/Gold Editorial Veil */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-[1.02] pointer-events-none"
           style={{ backgroundImage: `url(${campusBg})` }}
@@ -325,8 +480,7 @@ export default function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-5 sm:pt-3 sm:pb-7">
-          {/* Focused Masthead Title & Subtitle */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-5 sm:pt-3 sm:pb-6">
           <div className="max-w-3xl mx-auto text-center space-y-1">
             <div
               className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full backdrop-blur-md border border-white/20 text-[10.5px] font-semibold tracking-wider text-slate-100 uppercase"
@@ -347,11 +501,48 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Centered Tall Portrait 3D Animated Turning Book */}
           <div className="mt-2 sm:mt-3 flex justify-center">
             <div className="w-full max-w-[1060px]">
-              <NewsletterFlipBook />
+              <NewsletterFlipBook externalJump={bookJump} />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          ANIMATED INSTITUTIONAL IMPACT STRIP
+         ======================================================================== */}
+      <section className="py-7 bg-white border-b border-[#E2E8F0]">
+        <div
+          ref={statsRef}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${statsVisible ? 'is-visible' : ''}`}
+        >
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {IMPACT_METRICS.map((metric) => {
+              const Icon = metric.icon
+              return (
+                <div
+                  key={metric.label}
+                  className={`flex items-center gap-3.5 p-3.5 rounded-xl border shadow-2xs ${metric.cardClass}`}
+                >
+                  <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs ${metric.iconBg}`}>
+                    <Icon size={20} className={metric.accent} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className={`font-serif font-bold text-2xl sm:text-[26px] leading-none ${metric.accent}`}>
+                      <AnimatedMetricValue
+                        target={metric.target}
+                        suffix={metric.suffix}
+                        staticValue={metric.staticValue}
+                        active={statsVisible}
+                      />
+                    </p>
+                    <p className="text-xs font-bold text-[#0B152B] mt-1">{metric.label}</p>
+                    <p className="text-[11px] text-[#475569] leading-snug">{metric.sub}</p>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -359,7 +550,7 @@ export default function HomePage() {
       {/* ========================================================================
           4-STEP EDITORIAL PIPELINE (#workflow)
          ======================================================================== */}
-      <section id="workflow" className="py-16 sm:py-20 bg-[#FAF8F3] border-b border-[#E6E1D6]">
+      <section id="workflow" className="scroll-mt-16 py-12 sm:py-14 bg-[#F2F6FC] border-b border-[#DCE5F2]">
         <div
           ref={workflowRef}
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${workflowVisible ? 'is-visible' : ''}`}
@@ -412,25 +603,179 @@ export default function HomePage() {
       </section>
 
       {/* ========================================================================
+          INSIDE EVERY EDITION MOSAIC + PARTICIPATING DEPARTMENTS (#departments)
+         ======================================================================== */}
+      <section id="departments" className="scroll-mt-16 py-12 sm:py-14 bg-white border-b border-[#E2E8F0]">
+        <div
+          ref={showcaseRef}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 reveal-block ${showcaseVisible ? 'is-visible' : ''}`}
+        >
+          {/* Dramatic Royal Sapphire Edition Mosaic */}
+          <div className="rounded-2xl bg-gradient-to-br from-[#0B152B] via-[#132651] to-[#1E3A8A] border border-[#243B6B] p-6 sm:p-8 shadow-xl text-white relative overflow-hidden">
+            <div
+              className="absolute -right-12 -top-12 w-64 h-64 rounded-full blur-3xl pointer-events-none"
+              style={{ backgroundColor: 'rgba(212, 160, 55, 0.16)' }}
+            />
+            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/20 text-[11px] font-bold uppercase tracking-wider mb-2.5 text-[#FDE68A]"
+                  style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
+                >
+                  <Sparkles size={12} /> Click-to-Preview in 3D Book
+                </span>
+                <h2 className="font-serif font-semibold text-2xl sm:text-3xl text-white tracking-tight">
+                  Inside Every Monthly Chronicle
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-200 max-w-md">
+                Click any section tile below to smoothly scroll up and open the 3D book to that exact spread.
+              </p>
+            </div>
+
+            <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {EDITION_SECTIONS.map((sec) => (
+                <button
+                  key={sec.label}
+                  type="button"
+                  onClick={() => handleJumpToBookSection(sec.spread)}
+                  className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-white/15 hover:border-[#FDE68A] text-left transition-all cursor-pointer group"
+                  style={{ backgroundColor: 'rgba(255, 255, 255, 0.09)' }}
+                >
+                  <span className="text-xs font-semibold text-white group-hover:text-[#FDE68A] transition-colors truncate">
+                    {sec.label}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#FDE68A]/90 shrink-0">
+                    <span>{sec.tag}</span>
+                    <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Participating Clusters & Departments Ribbon */}
+          <div>
+            <div className="text-center max-w-2xl mx-auto mb-7">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0] text-[11px] font-bold uppercase tracking-wider mb-2.5">
+                Campus-Wide Coverage
+              </span>
+              <h2 className="font-serif font-semibold text-2xl sm:text-3xl text-[#0B152B] tracking-tight">
+                Participating Clusters &amp; Departments
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {CAMPUS_CLUSTERS.map((grp) => (
+                <div
+                  key={grp.cluster}
+                  className={`rounded-xl border border-t-4 ${grp.cardBg} ${grp.borderAccent} p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-3`}
+                >
+                  <div>
+                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${grp.badgeClass}`}>
+                      {grp.cluster}
+                    </span>
+                    <h3 className="font-serif font-semibold text-sm text-[#0B152B] mt-2 leading-snug">
+                      {grp.name}
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {grp.departments.map((dept) => (
+                      <span
+                        key={dept}
+                        className="px-2 py-0.5 rounded-md bg-white border border-slate-200/90 text-[11px] font-semibold text-[#334155]"
+                      >
+                        {dept}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          LIVE NEWSLETTER FORMATTER PLAYGROUND (#playground)
+         ======================================================================== */}
+      <section id="playground" className="scroll-mt-16 py-12 sm:py-14 bg-[#F2F6FC] border-b border-[#DCE5F2]">
+        <div
+          ref={playgroundRef}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${playgroundVisible ? 'is-visible' : ''}`}
+        >
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#1E3A8A] border border-[#CBD5E1] text-[11px] font-bold uppercase tracking-wider mb-2.5">
+              Interactive Preview Demo
+            </span>
+            <h2 className="font-serif font-semibold text-3xl sm:text-4xl text-[#0B152B] tracking-tight">
+              Watch Entries Format Themselves
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[#475569]">
+              Pick an academic category or customize fields below to preview authentic BMSIT&amp;M print output instantly.
+            </p>
+          </div>
+
+          <LiveNewsletterPlayground />
+        </div>
+      </section>
+
+      {/* ========================================================================
+          EDITORIAL SPOTLIGHT: PRINCIPAL'S NOTE & FEATURED STORIES (#spotlight)
+         ======================================================================== */}
+      <section id="spotlight" className="scroll-mt-16 py-12 sm:py-14 bg-white border-b border-[#E2E8F0]">
+        <div
+          ref={spotlightRef}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${spotlightVisible ? 'is-visible' : ''}`}
+        >
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFBF2] text-[#8F6317] border border-[#F4DBA3] text-[11px] font-bold uppercase tracking-wider mb-2.5">
+              Editorial Spotlight
+            </span>
+            <h2 className="font-serif font-semibold text-3xl sm:text-4xl text-[#0B152B] tracking-tight">
+              Leadership Note &amp; Top Issue Highlights
+            </h2>
+          </div>
+
+          <EditorialSpotlight onJumpToSpread={handleJumpToBookSection} />
+        </div>
+      </section>
+
+      {/* ========================================================================
+          BMSIT&M SILVER JUBILEE HERITAGE TIMELINE (#heritage)
+         ======================================================================== */}
+      <section
+        id="heritage"
+        className="scroll-mt-16 py-12 sm:py-14 bg-gradient-to-br from-[#0B1426] via-[#0F1B33] to-[#16274C] text-white border-b border-white/10"
+      >
+        <div
+          ref={heritageRef}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${heritageVisible ? 'is-visible' : ''}`}
+        >
+          <SilverJubileeTimeline />
+        </div>
+      </section>
+
+      {/* ========================================================================
           INTERACTIVE ROLE WORKSPACES (#roles)
          ======================================================================== */}
-      <section id="roles" className="py-16 sm:py-20 bg-white">
+      <section id="roles" className="scroll-mt-16 py-12 sm:py-14 bg-[#F2F6FC] border-b border-[#DCE5F2]">
         <div
           ref={rolesRef}
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${rolesVisible ? 'is-visible' : ''}`}
         >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFBF2] text-[#8F6317] border border-[#F4DBA3] text-[11px] font-bold uppercase tracking-wider mb-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#8F6317] border border-[#F4DBA3] text-[11px] font-bold uppercase tracking-wider mb-2.5">
                 Role-Based Workspaces
               </span>
-              <h2 className="font-serif font-semibold text-3xl sm:text-4xl text-[#0F1B33] tracking-tight">
+              <h2 className="font-serif font-semibold text-3xl sm:text-4xl text-[#0B152B] tracking-tight">
                 Dedicated Desk for Every Academic Role
               </h2>
             </div>
 
             {/* Single-Row Desktop Segmented Switcher */}
-            <div className="flex flex-wrap lg:flex-nowrap shrink-0 gap-2 bg-[#FAF8F3] p-1.5 rounded-xl border border-[#E6E1D6]">
+            <div className="flex flex-wrap lg:flex-nowrap shrink-0 gap-2 bg-white p-1.5 rounded-xl border border-[#DCE5F2] shadow-2xs">
               {ROLE_TABS.map((tab) => {
                 const TabIcon = tab.icon
                 const isSelected = tab.key === activeRoleKey
@@ -442,7 +787,7 @@ export default function HomePage() {
                     className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold border whitespace-nowrap transition-all cursor-pointer ${
                       isSelected
                         ? tab.tabActive
-                        : 'bg-white border-transparent text-[#475467] hover:text-[#0F1B33] hover:border-[#E4E7EC]'
+                        : 'bg-[#F8FAFD] border-transparent text-[#475569] hover:text-[#0B152B] hover:border-[#CBD5E1]'
                     }`}
                   >
                     <TabIcon size={14} />
@@ -453,7 +798,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="bg-[#FAF8F3] rounded-2xl border border-[#E6E1D6] shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#DCE5F2] shadow-sm overflow-hidden">
             <div className={`h-1.5 w-full bg-gradient-to-r ${activeRole.accentBar}`} />
             <div className="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-5">
@@ -495,19 +840,19 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 bg-white rounded-xl border border-[#E4E7EC] p-5 sm:p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#EAECF0]">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#667085]">
+              <div className="lg:col-span-5 bg-[#F6F9FE] rounded-xl border border-[#DCE6F5] p-5 sm:p-6 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#DCE6F5]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                     {activeRole.previewMetric.label}
                   </span>
-                  <span className="text-xs font-bold text-[#1B3B82]">
+                  <span className="text-xs font-bold text-[#1E3A8A]">
                     {activeRole.previewMetric.value}
                   </span>
                 </div>
                 <div className="space-y-3">
                   {activeRole.highlights.map((item) => (
-                    <div key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#344054]">
-                      <CheckCircle2 size={16} className="text-[#0F766E] shrink-0 mt-0.5" />
+                    <div key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#334155]">
+                      <CheckCircle2 size={16} className="text-[#0D9488] shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -515,6 +860,18 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ========================================================================
+          QUICK HELP & FAQ ACCORDION (#faq)
+         ======================================================================== */}
+      <section id="faq" className="scroll-mt-16 py-12 sm:py-14 bg-white">
+        <div
+          ref={faqRef}
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-block ${faqVisible ? 'is-visible' : ''}`}
+        >
+          <HomepageFaqAccordion isAuthenticated={isAuthenticated} />
         </div>
       </section>
 
@@ -563,6 +920,11 @@ export default function HomePage() {
                 <li>
                   <a href="#workflow" className="hover:text-[#E2B75B] transition-colors">
                     4-Step Editorial Pipeline
+                  </a>
+                </li>
+                <li>
+                  <a href="#departments" className="hover:text-[#E2B75B] transition-colors">
+                    Sections &amp; Departments
                   </a>
                 </li>
                 <li>

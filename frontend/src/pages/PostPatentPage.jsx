@@ -10,7 +10,7 @@ export default function PostPatentPage() {
     <div className="space-y-6">
       <Link
         to="/post"
-        className="inline-flex items-center gap-1 text-sm text-[#667085] hover:text-[#C9962C] transition-colors"
+        className="inline-flex items-center gap-1 text-sm text-[#475569] hover:text-[#C9962C] transition-colors"
       >
         ← Back to Post
       </Link>

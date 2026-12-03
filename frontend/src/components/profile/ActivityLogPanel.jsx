@@ -51,10 +51,10 @@ const FILTER_LABELS = {
   SETTINGS_UPDATED: 'Settings changed',
 }
 
-const GOOD = 'bg-[#ECFDF3] text-[#067647]'
-const BAD = 'bg-[#FEF3F2] text-[#B42318]'
-const WARN = 'bg-[#FBF3E7] text-[#B07C1F]'
-const INFO = 'bg-[#EFF4FF] text-[#1B2340]'
+const GOOD = 'bg-[#ECFDF5] text-[#0F766E]'
+const BAD = 'bg-[#FEF2F2] text-[#B91C1C]'
+const WARN = 'bg-[#FFFBEB] text-[#8F6317]'
+const INFO = 'bg-[#EFF4FF] text-[#0B152B]'
 
 const actionStyle = (action = '') => {
   if (/(REJECTED|DELETED|DEACTIVATED)$/.test(action)) return BAD
@@ -77,7 +77,7 @@ const TARGET_TYPES = [
 const PAGE_SIZE = 20
 
 const SELECT_CLASS =
-  'border border-[#E4E7EC] rounded-md px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:border-[#C9962C] min-w-0'
+  'border border-[#DCE5F2] rounded-md px-2.5 py-1.5 text-sm bg-white focus:outline-none focus:border-[#C9962C] min-w-0'
 
 const actorName = (log) =>
   log.actor ? `${log.actor.firstName} ${log.actor.lastName}` : 'A deleted user'
@@ -263,10 +263,10 @@ export default function ActivityLogPanel({ open, onClose }) {
       />
 
       <div className="relative w-full max-w-[760px] h-full bg-white shadow-2xl flex flex-col animate-[fadeInUp_0.2s_ease-out]">
-        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-[#E4E7EC]">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-[#DCE5F2]">
           <div>
-            <h2 className="font-serif font-semibold text-xl text-[#1B2340]">Activity log</h2>
-            <p className="text-xs text-[#667085] mt-1">
+            <h2 className="font-serif font-semibold text-xl text-[#0B152B]">Activity log</h2>
+            <p className="text-xs text-[#475569] mt-1">
               A record of approvals, publishing and admin changes. Only Admin can see this.
             </p>
           </div>
@@ -276,7 +276,7 @@ export default function ActivityLogPanel({ open, onClose }) {
               onClick={handleExport}
               disabled={exporting}
               title="Download the entries matching these filters as a CSV file"
-              className="px-3 py-1.5 rounded-md border border-[#C9962C] text-[#1B2340] text-xs font-medium hover:bg-[#C9962C]/10 disabled:opacity-60"
+              className="px-3 py-1.5 rounded-md border border-[#C9962C] text-[#0B152B] text-xs font-medium hover:bg-[#C9962C]/10 disabled:opacity-60"
             >
               {exporting ? 'Exporting…' : 'Export CSV'}
             </button>
@@ -284,14 +284,14 @@ export default function ActivityLogPanel({ open, onClose }) {
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#667085] hover:bg-[#F5F6F8]"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#475569] hover:bg-[#F2F6FC]"
             >
               <X size={18} />
             </button>
           </div>
         </div>
 
-        <div className="px-6 py-3 border-b border-[#E4E7EC] space-y-2">
+        <div className="px-6 py-3 border-b border-[#DCE5F2] space-y-2">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <select value={action} onChange={(e) => setAction(e.target.value)} className={SELECT_CLASS} aria-label="Action">
               <option value="">All actions</option>
@@ -315,37 +315,37 @@ export default function ActivityLogPanel({ open, onClose }) {
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold">From</label>
+            <label className="text-[11px] uppercase tracking-wide text-[#94A3B8] font-semibold">From</label>
             <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className={SELECT_CLASS} />
-            <label className="text-[11px] uppercase tracking-wide text-[#98A2B3] font-semibold">To</label>
+            <label className="text-[11px] uppercase tracking-wide text-[#94A3B8] font-semibold">To</label>
             <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={SELECT_CLASS} />
             {hasFilters && (
               <button type="button" onClick={clearFilters} className="text-xs text-[#C9962C] font-medium hover:underline ml-1">
                 Clear filters
               </button>
             )}
-            <span className="ml-auto text-xs text-[#98A2B3]">{loading ? '' : `${total} entr${total === 1 ? 'y' : 'ies'}`}</span>
+            <span className="ml-auto text-xs text-[#94A3B8]">{loading ? '' : `${total} entr${total === 1 ? 'y' : 'ies'}`}</span>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {error && <p className="px-6 py-4 text-sm text-[#B42318]">{error}</p>}
+          {error && <p className="px-6 py-4 text-sm text-[#B91C1C]">{error}</p>}
 
           {loading ? (
             <div className="px-6 py-4 space-y-4">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="space-y-2">
-                  <div className="h-3.5 w-2/3 bg-[#F2F4F7] rounded animate-pulse" />
-                  <div className="h-2.5 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
+                  <div className="h-3.5 w-2/3 bg-[#F2F6FC] rounded animate-pulse" />
+                  <div className="h-2.5 w-1/3 bg-[#F2F6FC] rounded animate-pulse" />
                 </div>
               ))}
             </div>
           ) : logs.length === 0 ? (
-            <div className="px-6 py-16 text-center text-sm text-[#98A2B3]">
+            <div className="px-6 py-16 text-center text-sm text-[#94A3B8]">
               {hasFilters ? 'No entries match these filters.' : 'Nothing has been recorded yet.'}
             </div>
           ) : (
-            <ul className="divide-y divide-[#F2F4F7]">
+            <ul className="divide-y divide-[#F2F6FC]">
               {logs.map((log) => {
                 const lines = detailLines(log.metadata)
                 const isOpen = expandedId === log._id
@@ -354,10 +354,10 @@ export default function ActivityLogPanel({ open, onClose }) {
                     <button
                       type="button"
                       onClick={() => setExpandedId(isOpen ? null : log._id)}
-                      className="w-full text-left px-6 py-3.5 hover:bg-[#F5F6F8] transition-colors"
+                      className="w-full text-left px-6 py-3.5 hover:bg-[#F2F6FC] transition-colors"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm text-[#1B2340] min-w-0">
+                        <p className="text-sm text-[#0B152B] min-w-0">
                           <span className="font-semibold">{actorName(log)}</span>{' '}
                           {ACTION_LABELS[log.action] || log.action}
                           {': '}
@@ -369,7 +369,7 @@ export default function ActivityLogPanel({ open, onClose }) {
                           {log.targetType}
                         </span>
                       </div>
-                      <p className="text-xs text-[#98A2B3] mt-1" title={formatDateTime(log.createdAt)}>
+                      <p className="text-xs text-[#94A3B8] mt-1" title={formatDateTime(log.createdAt)}>
                         {formatRelativeTimeCompact(log.createdAt)} &middot; {formatDateTime(log.createdAt)}
                       </p>
                     </button>
@@ -377,13 +377,13 @@ export default function ActivityLogPanel({ open, onClose }) {
                     {isOpen && (
                       <div className="px-6 pb-4 -mt-1">
                         {lines.length === 0 ? (
-                          <p className="text-xs text-[#98A2B3]">No extra details were recorded.</p>
+                          <p className="text-xs text-[#94A3B8]">No extra details were recorded.</p>
                         ) : (
-                          <dl className="bg-[#F5F6F8] rounded-md px-3 py-2 space-y-1">
+                          <dl className="bg-[#F2F6FC] rounded-md px-3 py-2 space-y-1">
                             {lines.map((d) => (
                               <div key={d.key} className="flex gap-2 text-xs">
-                                <dt className="text-[#667085] capitalize shrink-0">{d.key}:</dt>
-                                <dd className="text-[#1B2340] break-words min-w-0">{d.value}</dd>
+                                <dt className="text-[#475569] capitalize shrink-0">{d.key}:</dt>
+                                <dd className="text-[#0B152B] break-words min-w-0">{d.value}</dd>
                               </div>
                             ))}
                           </dl>
@@ -402,7 +402,7 @@ export default function ActivityLogPanel({ open, onClose }) {
                 type="button"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8] disabled:opacity-60"
+                className="px-4 py-2 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC] disabled:opacity-60"
               >
                 {loadingMore ? 'Loading...' : 'Load more'}
               </button>

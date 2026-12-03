@@ -153,7 +153,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
 
   if (!can(PERMISSIONS.EVENTS_CREATE)) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         You don&apos;t have permission to submit patents.
       </div>
     )
@@ -253,7 +253,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-white border border-[#E4E7EC] rounded-lg p-6 space-y-5 animate-[fadeInUp_0.2s_ease-out]"
+      className="bg-white border border-[#DCE5F2] rounded-lg p-6 space-y-5 animate-[fadeInUp_0.2s_ease-out]"
     >
       {draftRestored && (
         <DraftRestoredBanner
@@ -309,11 +309,11 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
           )}
 
           <div>
-            <p className="block text-sm font-medium text-[#1B2340] mb-1.5">Inventor(s)</p>
+            <p className="block text-sm font-medium text-[#0B152B] mb-1.5">Inventor(s)</p>
             <div className="space-y-2">
               {inventors.map((inv, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <span className="w-6 text-xs text-[#98A2B3] text-right shrink-0">{index + 1}.</span>
+                  <span className="w-6 text-xs text-[#94A3B8] text-right shrink-0">{index + 1}.</span>
                   <input
                     ref={(el) => (inventorRefs.current[index] = el)}
                     type="text"
@@ -330,7 +330,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
                       type="button"
                       onClick={() => removeInventor(index)}
                       aria-label="Remove inventor"
-                      className="p-1.5 rounded text-[#98A2B3] hover:text-[#B42318] hover:bg-[#FEF3F2] shrink-0"
+                      className="p-1.5 rounded text-[#94A3B8] hover:text-[#B91C1C] hover:bg-[#FEF2F2] shrink-0"
                     >
                       <X size={14} />
                     </button>
@@ -338,7 +338,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
                 </div>
               ))}
             </div>
-            {show('inventors') && <p className="text-xs text-[#B42318] mt-1.5">{show('inventors')}</p>}
+            {show('inventors') && <p className="text-xs text-[#B91C1C] mt-1.5">{show('inventors')}</p>}
             <button
               type="button"
               onClick={addInventor}
@@ -375,11 +375,11 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
                   aria-checked={selected}
                   onClick={() => setForm((prev) => ({ ...prev, grantStatus: s.value }))}
                   className={`text-left px-3 py-2.5 rounded-lg border transition-colors ${
-                    selected ? 'border-[#C9962C] bg-[#C9962C]/10' : 'border-[#E4E7EC] hover:bg-[#F5F6F8]'
+                    selected ? 'border-[#C9962C] bg-[#C9962C]/10' : 'border-[#DCE5F2] hover:bg-[#F2F6FC]'
                   }`}
                 >
-                  <span className="block text-sm font-medium text-[#1B2340]">{s.label}</span>
-                  <span className="block text-[11px] text-[#667085] mt-0.5">{s.hint}</span>
+                  <span className="block text-sm font-medium text-[#0B152B]">{s.label}</span>
+                  <span className="block text-[11px] text-[#475569] mt-0.5">{s.hint}</span>
                 </button>
               )
             })}
@@ -422,7 +422,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
       </Section>
 
       {!onCollect && (
-        <div className="bg-[#F8F7F3] border border-[#E8E2D6] rounded-lg p-3 sm:p-4">
+        <div className="bg-[#F8F7F3] border border-[#DCE5F2] rounded-lg p-3 sm:p-4">
           <label className="flex items-start gap-2 text-xs text-[#334155]">
             <input
               type="checkbox"
@@ -441,7 +441,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
         <button
           type="submit"
           disabled={submitting || (!onCollect && !verified)}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#1B2340] text-white text-sm font-semibold hover:bg-[#29345A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0B152B] text-white text-sm font-semibold hover:bg-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
         >
           {onCollect ? (initial ? 'Save changes' : 'Add patent') : submitting ? 'Submitting...' : 'Submit patent'}
         </button>
@@ -449,7 +449,7 @@ export default function PatentEntryForm({ onPosted, onCollect, initial, onCancel
           <button
             type="button"
             onClick={onCancel}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8]"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC]"
           >
             Cancel
           </button>

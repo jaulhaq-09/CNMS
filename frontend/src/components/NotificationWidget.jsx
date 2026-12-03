@@ -19,13 +19,13 @@ const ICON_MAP = {
 }
 
 const ICON_STYLES = {
-  EVENT_APPROVED: 'bg-[#ECFDF3] text-[#067647]',
-  EVENT_REJECTED: 'bg-[#FEF3F2] text-[#B42318]',
-  ITEM_APPROVED: 'bg-[#ECFDF3] text-[#067647]',
-  ITEM_REJECTED: 'bg-[#FEF3F2] text-[#B42318]',
-  APPROVAL_COMPLETED: 'bg-[#ECFDF3] text-[#067647]',
+  EVENT_APPROVED: 'bg-[#ECFDF5] text-[#0F766E]',
+  EVENT_REJECTED: 'bg-[#FEF2F2] text-[#B91C1C]',
+  ITEM_APPROVED: 'bg-[#ECFDF5] text-[#0F766E]',
+  ITEM_REJECTED: 'bg-[#FEF2F2] text-[#B91C1C]',
+  APPROVAL_COMPLETED: 'bg-[#ECFDF5] text-[#0F766E]',
 }
-const DEFAULT_ICON_STYLE = 'bg-[#1B2340] text-white'
+const DEFAULT_ICON_STYLE = 'bg-[#0B152B] text-white'
 
 const GROUP_ORDER = ['Today', 'Yesterday', 'Earlier']
 
@@ -103,10 +103,10 @@ export default function NotificationWidget() {
         onClick={() => setIsOpen((v) => !v)}
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={isOpen}
-        className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#F5F6F8] transition-colors"
+        className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#F2F6FC] transition-colors"
       >
         <svg
-          className="w-5 h-5 text-[#667085]"
+          className="w-5 h-5 text-[#475569]"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -129,16 +129,16 @@ export default function NotificationWidget() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 mt-2 w-[380px] max-w-[calc(100vw-2rem)] bg-white border border-[#E4E7EC] rounded-xl shadow-xl z-30 overflow-hidden animate-[fadeInUp_0.15s_ease-out]"
+          className="absolute right-0 mt-2 w-[380px] max-w-[calc(100vw-2rem)] bg-white border border-[#DCE5F2] rounded-xl shadow-xl z-30 overflow-hidden animate-[fadeInUp_0.15s_ease-out]"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 pt-3 pb-2">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-sm text-[#1B2340]">Notifications</h3>
+              <h3 className="font-semibold text-sm text-[#0B152B]">Notifications</h3>
               <span
                 title={connected ? 'Live updates on' : 'Reconnecting…'}
                 className={`w-1.5 h-1.5 rounded-full ${
-                  connected ? 'bg-[#067647]' : 'bg-[#D0D5DD]'
+                  connected ? 'bg-[#0F766E]' : 'bg-[#D0D5DD]'
                 }`}
               />
             </div>
@@ -154,7 +154,7 @@ export default function NotificationWidget() {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-4 px-4 border-b border-[#E4E7EC]">
+          <div className="flex gap-4 px-4 border-b border-[#DCE5F2]">
             {[
               { id: 'all', label: 'All' },
               { id: 'unread', label: unreadCount > 0 ? `Unread (${unreadCount})` : 'Unread' },
@@ -165,8 +165,8 @@ export default function NotificationWidget() {
                 onClick={() => setTab(t.id)}
                 className={`py-2 text-xs font-medium border-b-2 -mb-px transition-colors ${
                   tab === t.id
-                    ? 'border-[#C0392B] text-[#1B2340]'
-                    : 'border-transparent text-[#667085] hover:text-[#1B2340]'
+                    ? 'border-[#C0392B] text-[#0B152B]'
+                    : 'border-transparent text-[#475569] hover:text-[#0B152B]'
                 }`}
               >
                 {t.label}
@@ -177,23 +177,23 @@ export default function NotificationWidget() {
           {/* List */}
           <div className="max-h-[420px] overflow-y-auto">
             {loading && notifications.length === 0 ? (
-              <div className="divide-y divide-[#F2F4F7]">
+              <div className="divide-y divide-[#F2F6FC]">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="flex items-start gap-3 px-4 py-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#F2F4F7] animate-pulse shrink-0" />
+                    <div className="w-8 h-8 rounded-lg bg-[#F2F6FC] animate-pulse shrink-0" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-3 w-1/2 bg-[#F2F4F7] rounded animate-pulse" />
-                      <div className="h-2.5 w-3/4 bg-[#F2F4F7] rounded animate-pulse" />
+                      <div className="h-3 w-1/2 bg-[#F2F6FC] rounded animate-pulse" />
+                      <div className="h-2.5 w-3/4 bg-[#F2F6FC] rounded animate-pulse" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : grouped.length === 0 ? (
               <div className="px-4 py-12 text-center">
-                <p className="text-sm font-medium text-[#1B2340]">
+                <p className="text-sm font-medium text-[#0B152B]">
                   {tab === 'unread' ? "You're all caught up" : 'No notifications yet'}
                 </p>
-                <p className="text-xs text-[#98A2B3] mt-1">
+                <p className="text-xs text-[#94A3B8] mt-1">
                   {tab === 'unread'
                     ? 'New updates will show up here.'
                     : 'Updates about your events and submissions will appear here.'}
@@ -202,7 +202,7 @@ export default function NotificationWidget() {
             ) : (
               grouped.map((group) => (
                 <div key={group.label}>
-                  <p className="px-4 pt-3 pb-1 text-[10px] uppercase tracking-[0.12em] font-semibold text-[#98A2B3]">
+                  <p className="px-4 pt-3 pb-1 text-[10px] uppercase tracking-[0.12em] font-semibold text-[#94A3B8]">
                     {group.label}
                   </p>
                   <ul>
@@ -211,7 +211,7 @@ export default function NotificationWidget() {
                       return (
                         <li
                           key={n._id}
-                          className={`group relative border-b border-[#F2F4F7] last:border-b-0 ${
+                          className={`group relative border-b border-[#F2F6FC] last:border-b-0 ${
                             isUnread ? 'bg-[#FFFBF2]' : 'bg-white'
                           }`}
                         >
@@ -224,7 +224,7 @@ export default function NotificationWidget() {
                                 navigate(n.data.relatedUrl)
                               }
                             }}
-                            className="w-full flex items-start gap-3 pl-4 pr-10 py-3 text-left hover:bg-[#F5F6F8] transition-colors"
+                            className="w-full flex items-start gap-3 pl-4 pr-10 py-3 text-left hover:bg-[#F2F6FC] transition-colors"
                           >
                             <span
                               className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold shrink-0 ${
@@ -234,13 +234,13 @@ export default function NotificationWidget() {
                               {ICON_MAP[n.type] || '●'}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-[13px] font-medium text-[#1B2340] leading-snug">
+                              <p className="text-[13px] font-medium text-[#0B152B] leading-snug">
                                 {n.title}
                               </p>
-                              <p className="text-xs text-[#667085] mt-0.5 line-clamp-2">
+                              <p className="text-xs text-[#475569] mt-0.5 line-clamp-2">
                                 {n.message}
                               </p>
-                              <p className="text-[10px] text-[#98A2B3] mt-1">
+                              <p className="text-[10px] text-[#94A3B8] mt-1">
                                 {formatRelativeTime(n.createdAt)}
                               </p>
                             </div>
@@ -253,7 +253,7 @@ export default function NotificationWidget() {
                             onClick={() => deleteNotification(n._id)}
                             aria-label="Dismiss notification"
                             title="Dismiss"
-                            className="absolute top-2 right-2 w-6 h-6 rounded-md flex items-center justify-center text-[11px] text-[#98A2B3] hover:bg-[#FEF3F2] hover:text-[#B42318] transition-colors"
+                            className="absolute top-2 right-2 w-6 h-6 rounded-md flex items-center justify-center text-[11px] text-[#94A3B8] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
                           >
                             ✕
                           </button>

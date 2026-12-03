@@ -250,14 +250,14 @@ export function ChecklistCell({
             <div
               ref={popupRef}
               style={{ top: pos.top, left: pos.left, maxHeight: pos.maxHeight }}
-              className="absolute pointer-events-auto w-64 bg-white border border-[#E4E7EC] rounded-lg shadow-xl p-3"
+              className="absolute pointer-events-auto w-64 bg-white border border-[#DCE5F2] rounded-lg shadow-xl p-3"
             >
               <div
                 style={{ maxHeight: pos.listMaxHeight }}
                 className="overflow-y-auto overscroll-contain space-y-1"
               >
                 {includeNone && (
-                  <label className="flex items-center gap-2 text-sm text-[#1B2340] px-1.5 py-1 rounded hover:bg-[#F5F6F8] cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm text-[#0B152B] px-1.5 py-1 rounded hover:bg-[#F2F6FC] cursor-pointer">
                     <input
                       name={singleSelect ? selectionGroup : undefined}
                       checked={draft.length === 0}
@@ -271,8 +271,8 @@ export function ChecklistCell({
                 {options.map((name) => (
                   <label
                     key={name}
-                    className={`flex items-center gap-2 text-sm text-[#1B2340] px-1.5 py-1 rounded ${
-                      disabledValues.includes(name) ? 'cursor-not-allowed opacity-60' : 'hover:bg-[#F5F6F8] cursor-pointer'
+                    className={`flex items-center gap-2 text-sm text-[#0B152B] px-1.5 py-1 rounded ${
+                      disabledValues.includes(name) ? 'cursor-not-allowed opacity-60' : 'hover:bg-[#F2F6FC] cursor-pointer'
                     }`}
                   >
                     <input

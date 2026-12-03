@@ -656,17 +656,19 @@ export default function CoordinatorClusterReport() {
   return (
     <div className="space-y-4">
       {/* Clean Coordinator Header Bar */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl px-4 py-3.5 sm:px-5 shadow-sm print:hidden">
+      <div className="bg-white border border-[#DCE5F2] rounded-2xl overflow-hidden shadow-xs print:hidden">
+        <div className="h-1 bg-gradient-to-r from-[#1E3A8A] via-[#D4A037] to-[#0D9488]" />
+        <div className="px-4 py-3.5 sm:px-5">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={collegeLogo}
               alt="BMSIT Logo"
-              className="w-10 h-10 rounded-full object-cover border border-[#C9962C]/30 shrink-0"
+              className="w-10 h-10 rounded-full object-cover border border-[#D4A037]/50 shrink-0"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base sm:text-lg font-semibold text-[#1B2340] truncate">
+                <h2 className="font-serif text-base sm:text-lg font-semibold text-[#0B152B] truncate">
                   Cluster Faculty Activity Report
                 </h2>
                 {userClusters.length > 1 ? (
@@ -674,7 +676,7 @@ export default function CoordinatorClusterReport() {
                     aria-label="Cluster"
                     value={selectedCluster}
                     onChange={(e) => setSelectedCluster(e.target.value)}
-                    className="border border-[#D0D5DD] rounded-md px-2 py-0.5 text-xs bg-[#FBF3E7] font-semibold text-[#8F6317] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/40"
+                    className="border border-[#D0D5DD] rounded-md px-2 py-0.5 text-xs bg-[#FFFBEB] font-semibold text-[#8F6317] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/40"
                   >
                     {userClusters.map((c) => (
                       <option key={c} value={c}>
@@ -683,23 +685,23 @@ export default function CoordinatorClusterReport() {
                     ))}
                   </select>
                 ) : userClusters.length === 1 ? (
-                  <span className="rounded-md bg-[#FBF3E7] px-2 py-0.5 text-xs font-semibold text-[#8F6317]">
+                  <span className="rounded-md bg-[#FFFBEB] px-2 py-0.5 text-xs font-semibold text-[#8F6317]">
                     {userClusters[0]}
                   </span>
                 ) : (
-                  <span className="rounded-md bg-[#F2F4F7] px-2 py-0.5 text-xs text-[#667085]">
+                  <span className="rounded-md bg-[#F2F6FC] px-2 py-0.5 text-xs text-[#475569]">
                     No cluster assigned
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#667085] mt-0.5 truncate">
+              <p className="text-xs text-[#475569] mt-0.5 truncate">
                 {currentUser?.department?.name || 'Department'} ·{' '}
                 {pendingActivities.length > 0 && (
                   <>
                     <strong className="text-[#92400E]">{pendingActivities.length}</strong> pending review ·{' '}
                   </>
                 )}
-                <strong className="text-[#1B2340]">{contentIncludedCount}</strong> formatted{' '}
+                <strong className="text-[#0B152B]">{contentIncludedCount}</strong> formatted{' '}
                 {contentIncludedCount === 1 ? 'activity' : 'activities'} selected
               </p>
             </div>
@@ -711,7 +713,7 @@ export default function CoordinatorClusterReport() {
                 type="button"
                 disabled={approvingAll}
                 onClick={handleApproveAllPending}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#ECFDF3] border border-[#ABEFC6] text-[#067647] hover:bg-[#D1FADF] disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#ECFDF5] border border-[#ABEFC6] text-[#0F766E] hover:bg-[#D1FADF] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <Check size={13} />
                 {approvingAll ? 'Approving…' : `Approve Pending (${pendingActivities.length})`}
@@ -721,7 +723,7 @@ export default function CoordinatorClusterReport() {
             <button
               type="button"
               onClick={() => setShowHistory((v) => !v)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D0D5DD] text-[#344054] hover:bg-[#F9FAFB] transition-colors cursor-pointer"
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D0D5DD] text-[#344054] hover:bg-[#F8FAFD] transition-colors cursor-pointer"
             >
               {showHistory ? 'Hide History' : `History (${previousReports.length})`}
             </button>
@@ -730,7 +732,7 @@ export default function CoordinatorClusterReport() {
               type="button"
               disabled={includedCount === 0}
               onClick={() => setPreviewOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#D0D5DD] text-[#1B2340] hover:bg-[#F9FAFB] disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#D0D5DD] text-[#0B152B] hover:bg-[#F8FAFD] disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Eye size={13} /> Preview
             </button>
@@ -746,8 +748,8 @@ export default function CoordinatorClusterReport() {
               onClick={handleConsolidateCluster}
               className={`inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg transition-all cursor-pointer disabled:opacity-50 ${
                 consolidatedDraft
-                  ? 'border border-[#C9962C] bg-[#FFFBF2] text-[#8F6317] hover:bg-[#FBF3E7]'
-                  : 'bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] shadow-xs'
+                  ? 'border border-[#C9962C] bg-[#FFFBF2] text-[#8F6317] hover:bg-[#FFFBEB]'
+                  : 'bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#0B152B] shadow-xs'
               }`}
             >
               <Layers size={13} />
@@ -764,12 +766,13 @@ export default function CoordinatorClusterReport() {
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(true)}
-                className="inline-flex items-center justify-center gap-1.5 bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-xs transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-xs transition-all cursor-pointer"
               >
                 <Send size={13} /> {pendingAdminReport ? 'Update Pending Report' : 'Forward to Admin'}
               </button>
             )}
           </div>
+        </div>
         </div>
       </div>
 
@@ -777,8 +780,8 @@ export default function CoordinatorClusterReport() {
       {matchingForwardedReport && !consolidatedDraft && (
         <div className="bg-[#F0F9F4] border border-[#B7E4CE] rounded-xl px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 print:hidden">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CheckCircle2 size={16} className="text-[#067647] shrink-0" />
-            <p className="text-xs text-[#067647] truncate">
+            <CheckCircle2 size={16} className="text-[#0F766E] shrink-0" />
+            <p className="text-xs text-[#0F766E] truncate">
               <strong>{matchingForwardedReport.name}</strong> is already up to date in Admin (
               {matchingForwardedReport.status === 'CONSOLIDATED'
                 ? 'Consolidated by Admin'
@@ -798,13 +801,13 @@ export default function CoordinatorClusterReport() {
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[#1B2340] truncate">
+                <span className="text-sm font-semibold text-[#0B152B] truncate">
                   {consolidatedDraft.name}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">
                   Consolidated Draft Ready
                 </span>
-                <span className="text-xs font-medium text-[#667085]">
+                <span className="text-xs font-medium text-[#475569]">
                   · {consolidatedDraft.curatedItems?.length || 0} formatted entries
                 </span>
               </div>
@@ -815,7 +818,7 @@ export default function CoordinatorClusterReport() {
             <button
               type="button"
               onClick={() => setDraftPreviewOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D0D5DD] hover:bg-gray-50 text-[#1B2340] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D0D5DD] hover:bg-gray-50 text-[#0B152B] text-xs font-semibold cursor-pointer"
             >
               <Eye size={13} /> Preview Consolidated Report
             </button>
@@ -834,7 +837,7 @@ export default function CoordinatorClusterReport() {
       {/* Previously Forwarded / Draft Reports History */}
       {showHistory && (
         <div className="bg-[#FFFBF2] border border-[#F4DBA3] rounded-xl p-5 space-y-3 print:hidden">
-          <h2 className="text-sm font-semibold text-[#1B2340]">Your cluster reports</h2>
+          <h2 className="text-sm font-semibold text-[#0B152B]">Your cluster reports</h2>
           {previousReports.length === 0 ? (
             <p className="text-xs text-gray-500">No consolidated or forwarded reports yet.</p>
           ) : (
@@ -842,8 +845,8 @@ export default function CoordinatorClusterReport() {
               {previousReports.map((r) => (
                 <div key={r._id} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div>
-                    <div className="text-sm font-semibold text-[#1B2340]">{r.name}</div>
-                    <div className="text-xs text-[#667085]">
+                    <div className="text-sm font-semibold text-[#0B152B]">{r.name}</div>
+                    <div className="text-xs text-[#475569]">
                       Cluster: {r.cluster || 'General'} ·{' '}
                       {r.status === 'DRAFT'
                         ? `Consolidated: ${new Date(r.updatedAt || r.createdAt).toLocaleDateString()}`
@@ -855,10 +858,10 @@ export default function CoordinatorClusterReport() {
                     <span
                       className={`text-[11px] font-semibold px-2 py-1 rounded-full ${
                         r.status === 'CONSOLIDATED'
-                          ? 'bg-[#ECFDF3] text-[#067647]'
+                          ? 'bg-[#ECFDF5] text-[#0F766E]'
                           : r.status === 'DRAFT'
                           ? 'bg-slate-100 text-slate-700'
-                          : 'bg-[#FBF3E7] text-[#8F6317]'
+                          : 'bg-[#FFFBEB] text-[#8F6317]'
                       }`}
                     >
                       {r.status === 'CONSOLIDATED'
@@ -914,7 +917,7 @@ export default function CoordinatorClusterReport() {
                     setDraftPreviewOpen(false)
                     setShowConfirmModal(true)
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#0B152B] text-[11px] font-bold transition-colors cursor-pointer"
                 >
                   <Send size={12} /> Forward to Admin
                 </button>
@@ -926,7 +929,7 @@ export default function CoordinatorClusterReport() {
                     await handleConsolidateCluster()
                     setPreviewOpen(false)
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#0B152B] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Layers size={12} /> Consolidate Cluster Report
                 </button>
@@ -939,10 +942,10 @@ export default function CoordinatorClusterReport() {
       {/* MAIN WORKSPACE: All Submitted & Approved Faculty Items with Photos + Actions */}
       <div className="space-y-4 print:hidden">
         {/* Minimal Filter Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-white border border-[#E4E7EC] px-3.5 py-2.5 rounded-xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-white border border-[#DCE5F2] px-3.5 py-2.5 rounded-xl">
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Filter Pills */}
-            <div className="flex items-center bg-[#F2F4F7] p-0.5 rounded-lg">
+            <div className="flex items-center bg-[#F2F6FC] p-0.5 rounded-lg">
               {[
                 { key: 'ALL', label: `All (${visibleScopeActivities.length})` },
                 { key: 'SUBMITTED', label: `Pending (${visiblePendingCount})` },
@@ -953,7 +956,7 @@ export default function CoordinatorClusterReport() {
                   type="button"
                   onClick={() => setStatusFilter(s.key)}
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    statusFilter === s.key ? 'bg-white text-[#1B2340] shadow-xs' : 'text-[#667085] hover:text-[#1B2340]'
+                    statusFilter === s.key ? 'bg-white text-[#0B152B] shadow-xs' : 'text-[#475569] hover:text-[#0B152B]'
                   }`}
                 >
                   {s.label}
@@ -965,7 +968,7 @@ export default function CoordinatorClusterReport() {
               aria-label="Filter by activity type"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="border border-[#E4E7EC] bg-[#FCFCFD] rounded-lg px-2.5 py-1 text-xs font-medium text-[#344054] focus:outline-none focus:border-[#C9962C] cursor-pointer"
+              className="border border-[#DCE5F2] bg-[#FCFCFD] rounded-lg px-2.5 py-1 text-xs font-medium text-[#344054] focus:outline-none focus:border-[#C9962C] cursor-pointer"
             >
               <option value="ALL">All Types</option>
               <option value="EVENT">Events</option>
@@ -981,7 +984,7 @@ export default function CoordinatorClusterReport() {
                 onClick={() => setHideNil((v) => !v)}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                   hideNil
-                    ? 'border-[#E4E7EC] bg-[#F8F9FB] text-[#475467] hover:bg-gray-100'
+                    ? 'border-[#DCE5F2] bg-[#F8F9FB] text-[#475467] hover:bg-gray-100'
                     : 'border-[#C9962C]/50 bg-[#FFFBF2] text-[#8F6317]'
                 }`}
                 title="Hide or show empty 'NIL' placeholder submissions"
@@ -1002,7 +1005,7 @@ export default function CoordinatorClusterReport() {
                       !facultyGroups.every((g) => expandedFaculty[g.key])
                     )
                   }
-                  className="text-[#475467] hover:text-[#1B2340] font-medium cursor-pointer"
+                  className="text-[#475467] hover:text-[#0B152B] font-medium cursor-pointer"
                 >
                   {facultyGroups.every((g) => expandedFaculty[g.key]) ? 'Collapse All' : 'Expand All'}
                 </button>
@@ -1014,7 +1017,7 @@ export default function CoordinatorClusterReport() {
                 <button
                   type="button"
                   onClick={clearCoordDraft}
-                  className="text-[#667085] hover:text-[#B42318] hover:underline font-medium cursor-pointer"
+                  className="text-[#475569] hover:text-[#B91C1C] hover:underline font-medium cursor-pointer"
                 >
                   Reset
                 </button>
@@ -1032,7 +1035,7 @@ export default function CoordinatorClusterReport() {
             <button
               type="button"
               onClick={() => toggleAll(false)}
-              className="text-[#667085] hover:underline font-semibold cursor-pointer"
+              className="text-[#475569] hover:underline font-semibold cursor-pointer"
             >
               Deselect All
             </button>
@@ -1040,11 +1043,11 @@ export default function CoordinatorClusterReport() {
         </div>
 
         {loading ? (
-          <div className="rounded-xl border border-[#E4E7EC] bg-white p-8 text-center text-sm text-[#667085]">
+          <div className="rounded-xl border border-[#DCE5F2] bg-white p-8 text-center text-sm text-[#475569]">
             Loading faculty submissions…
           </div>
         ) : facultyGroups.length === 0 ? (
-          <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-8 sm:p-10 text-center text-[#667085]">
+          <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-8 sm:p-10 text-center text-[#475569]">
             No activities found for the selected filter.
           </div>
         ) : (
@@ -1064,12 +1067,12 @@ export default function CoordinatorClusterReport() {
               return (
                 <div
                   key={group.key}
-                  className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden shadow-xs"
+                  className="bg-white border border-[#DCE5F2] rounded-xl overflow-hidden shadow-xs"
                 >
                   {/* Collapsible Faculty Header */}
                   <div
                     className={`bg-[#F8F9FB] px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 ${
-                      isExpanded ? 'border-b border-[#E4E7EC]' : 'hover:bg-[#F3F5F8] transition-colors'
+                      isExpanded ? 'border-b border-[#DCE5F2]' : 'hover:bg-[#F3F5F8] transition-colors'
                     }`}
                   >
                     <button
@@ -1077,13 +1080,13 @@ export default function CoordinatorClusterReport() {
                       onClick={() => toggleFacultyExpand(group.key)}
                       className="flex flex-1 items-center gap-3 min-w-0 text-left cursor-pointer"
                     >
-                      <span className="w-8 h-8 rounded-full bg-[#1B2340] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#0B152B] text-white text-xs font-semibold flex items-center justify-center shrink-0">
                         {initials}
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-semibold text-[#1B2340] truncate">{group.name}</h3>
-                          <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#1B2340] text-[11px] font-semibold">
+                          <h3 className="text-sm font-semibold text-[#0B152B] truncate">{group.name}</h3>
+                          <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#0B152B] text-[11px] font-semibold">
                             {group.items.length} {group.items.length === 1 ? 'entry' : 'entries'}
                           </span>
                           {group.pendingCount > 0 && (
@@ -1093,7 +1096,7 @@ export default function CoordinatorClusterReport() {
                           )}
                         </div>
                         {group.email && (
-                          <p className="text-xs text-[#667085] truncate">{group.email}</p>
+                          <p className="text-xs text-[#475569] truncate">{group.email}</p>
                         )}
                       </div>
                     </button>
@@ -1104,22 +1107,22 @@ export default function CoordinatorClusterReport() {
                           type="button"
                           disabled={approvingAll || isDeletingGroup}
                           onClick={() => handleApproveAllForFaculty(group)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ECFDF3] border border-[#ABEFC6] text-[#067647] text-xs font-semibold hover:bg-[#D1FADF] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#ABEFC6] text-[#0F766E] text-xs font-semibold hover:bg-[#D1FADF] disabled:opacity-50 cursor-pointer"
                         >
                           <Check size={12} /> Approve All ({group.pendingCount})
                         </button>
                       )}
 
                       {isConfirmingGroupDelete ? (
-                        <div className="flex items-center gap-1.5 bg-[#FEF3F2] border border-[#FECDCA] px-2.5 py-1 rounded-lg">
-                          <span className="text-[11px] font-semibold text-[#B42318]">
+                        <div className="flex items-center gap-1.5 bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1 rounded-lg">
+                          <span className="text-[11px] font-semibold text-[#B91C1C]">
                             Delete all {group.items.length}?
                           </span>
                           <button
                             type="button"
                             disabled={isDeletingGroup}
                             onClick={() => handleDeleteAllForFaculty(group)}
-                            className="px-2.5 py-1 rounded bg-[#B42318] text-white text-[11px] font-semibold hover:bg-[#912018] disabled:opacity-50 cursor-pointer"
+                            className="px-2.5 py-1 rounded bg-[#B91C1C] text-white text-[11px] font-semibold hover:bg-[#912018] disabled:opacity-50 cursor-pointer"
                           >
                             {isDeletingGroup ? 'Deleting…' : 'Confirm'}
                           </button>
@@ -1137,7 +1140,7 @@ export default function CoordinatorClusterReport() {
                           type="button"
                           disabled={approvingAll || deletingFacultyKey !== null}
                           onClick={() => setConfirmDeleteFacultyKey(group.key)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#FECDCA] bg-white text-[#B42318] text-xs font-semibold hover:bg-[#FEF3F2] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#FECACA] bg-white text-[#B91C1C] text-xs font-semibold hover:bg-[#FEF2F2] disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 size={12} /> Delete All ({group.items.length})
                         </button>
@@ -1147,7 +1150,7 @@ export default function CoordinatorClusterReport() {
                         type="button"
                         onClick={() => toggleFacultyExpand(group.key)}
                         aria-label={isExpanded ? `Collapse ${group.name}` : `Expand ${group.name}`}
-                        className="p-1.5 rounded-lg border border-[#E4E7EC] bg-white text-[#667085] hover:text-[#1B2340] cursor-pointer"
+                        className="p-1.5 rounded-lg border border-[#DCE5F2] bg-white text-[#475569] hover:text-[#0B152B] cursor-pointer"
                       >
                         {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                       </button>
@@ -1156,7 +1159,7 @@ export default function CoordinatorClusterReport() {
 
                   {/* Topic Sections within this Faculty Card */}
                   {isExpanded && (
-                  <div className="divide-y divide-[#E4E7EC]">
+                  <div className="divide-y divide-[#DCE5F2]">
                     {group.topics.map((topic) => (
                       <div key={topic.key}>
                         {/* Topic Banner */}
@@ -1188,7 +1191,7 @@ export default function CoordinatorClusterReport() {
                             ? 'bg-[#FFFDF7]'
                             : item.included
                               ? 'bg-white'
-                              : 'bg-[#F9FAFB] opacity-70'
+                              : 'bg-[#F8FAFD] opacity-70'
                         }`}
                       >
                         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -1198,7 +1201,7 @@ export default function CoordinatorClusterReport() {
                               <button
                                 type="button"
                                 onClick={() => toggleInclude(item.id)}
-                                className="mt-0.5 text-[#98A2B3] hover:text-[#8F6317] transition-colors cursor-pointer shrink-0"
+                                className="mt-0.5 text-[#94A3B8] hover:text-[#8F6317] transition-colors cursor-pointer shrink-0"
                                 title={item.included ? 'Included in Preview (click to exclude)' : 'Excluded from Preview (click to include)'}
                               >
                                 {item.included ? (
@@ -1216,7 +1219,7 @@ export default function CoordinatorClusterReport() {
                                   <span className="text-xs font-bold text-[#8F6317]">{idx + 1}.</span>
                                 )}
                                 {item.date && (
-                                  <span className="text-xs text-[#667085]">
+                                  <span className="text-xs text-[#475569]">
                                     {new Date(item.date).toLocaleDateString()}
                                   </span>
                                 )}
@@ -1229,7 +1232,7 @@ export default function CoordinatorClusterReport() {
 
                               {/* Content or Inline Edit Form */}
                               {isEditing ? (
-                                <div className="bg-[#F9FAFB] border border-[#C9962C]/50 rounded-lg p-3.5 space-y-3">
+                                <div className="bg-[#F8FAFD] border border-[#C9962C]/50 rounded-lg p-3.5 space-y-3">
                                   {item.type === 'EVENT' && (
                                     <>
                                       {!isAutoTitle(item.eventName || item.title) && (
@@ -1362,7 +1365,7 @@ export default function CoordinatorClusterReport() {
                                       type="button"
                                       disabled={savingId === item.id}
                                       onClick={() => handleSaveEdit(item)}
-                                      className="px-3.5 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#29345A] disabled:opacity-50 cursor-pointer"
+                                      className="px-3.5 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] disabled:opacity-50 cursor-pointer"
                                     >
                                       {savingId === item.id ? 'Saving…' : 'Save Changes'}
                                     </button>
@@ -1381,7 +1384,7 @@ export default function CoordinatorClusterReport() {
                               ) : (
                                 <>
                                   {showCustomTitle && (
-                                    <h3 className="text-sm font-semibold text-[#1B2340]">{item.title}</h3>
+                                    <h3 className="text-sm font-semibold text-[#0B152B]">{item.title}</h3>
                                   )}
 
                                   {item.description && (
@@ -1401,7 +1404,7 @@ export default function CoordinatorClusterReport() {
                                             href={src}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="block border border-[#E4E7EC] rounded-lg overflow-hidden bg-gray-50 hover:opacity-95"
+                                            className="block border border-[#DCE5F2] rounded-lg overflow-hidden bg-gray-50 hover:opacity-95"
                                           >
                                             <img
                                               src={src}
@@ -1409,7 +1412,7 @@ export default function CoordinatorClusterReport() {
                                               className="w-full h-32 object-cover block"
                                             />
                                             {photo.caption && (
-                                              <span className="block px-2 py-1 text-[11px] text-[#475467] text-center truncate bg-[#FAF8F5] border-t border-[#E4E7EC]">
+                                              <span className="block px-2 py-1 text-[11px] text-[#475467] text-center truncate bg-[#F2F6FC] border-t border-[#DCE5F2]">
                                                 {photo.caption}
                                               </span>
                                             )}
@@ -1459,7 +1462,7 @@ export default function CoordinatorClusterReport() {
                                     <button
                                       type="button"
                                       onClick={() => toggleNoteEditor(item.id)}
-                                      className="px-2 py-1 text-[11px] text-[#475467] hover:text-[#1B2340] font-medium cursor-pointer"
+                                      className="px-2 py-1 text-[11px] text-[#475467] hover:text-[#0B152B] font-medium cursor-pointer"
                                     >
                                       Done
                                     </button>
@@ -1477,20 +1480,20 @@ export default function CoordinatorClusterReport() {
                             )}
 
                             {sendBackId === item.id ? (
-                              <div className="p-2.5 rounded-lg bg-[#FEF3F2] border border-[#FECDCA] space-y-2">
+                              <div className="p-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] space-y-2">
                                 <textarea
                                   rows={2}
                                   value={sendBackNote}
                                   onChange={(e) => setSendBackNote(e.target.value)}
                                   placeholder="Tell the faculty member what to revise..."
-                                  className="w-full px-2.5 py-1.5 rounded border border-[#FECDCA] bg-white text-xs focus:outline-none focus:border-[#B42318]"
+                                  className="w-full px-2.5 py-1.5 rounded border border-[#FECACA] bg-white text-xs focus:outline-none focus:border-[#B91C1C]"
                                 />
                                 <div className="flex gap-1.5">
                                   <button
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => handleSendBackItem(item)}
-                                    className="px-2.5 py-1 rounded bg-[#B42318] text-white text-[11px] font-semibold hover:bg-[#912018] disabled:opacity-50 cursor-pointer"
+                                    className="px-2.5 py-1 rounded bg-[#B91C1C] text-white text-[11px] font-semibold hover:bg-[#912018] disabled:opacity-50 cursor-pointer"
                                   >
                                     {itemActionId === item.id ? 'Sending…' : 'Confirm Resend'}
                                   </button>
@@ -1507,8 +1510,8 @@ export default function CoordinatorClusterReport() {
                                 </div>
                               </div>
                             ) : confirmDeleteId === item.id ? (
-                              <div className="p-2.5 rounded-lg bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-semibold text-[#B42318]">
+                              <div className="p-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-semibold text-[#B91C1C]">
                                   Delete permanently?
                                 </span>
                                 <div className="flex gap-1.5">
@@ -1516,7 +1519,7 @@ export default function CoordinatorClusterReport() {
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => handleDeleteItem(item)}
-                                    className="px-2.5 py-1 rounded bg-[#B42318] text-white text-[11px] font-semibold hover:bg-[#912018] disabled:opacity-50 cursor-pointer"
+                                    className="px-2.5 py-1 rounded bg-[#B91C1C] text-white text-[11px] font-semibold hover:bg-[#912018] disabled:opacity-50 cursor-pointer"
                                   >
                                     {itemActionId === item.id ? 'Deleting…' : 'Delete'}
                                   </button>
@@ -1537,7 +1540,7 @@ export default function CoordinatorClusterReport() {
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => handleApproveItem(item)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1B2340] text-white text-[11px] font-semibold hover:bg-[#29345A] disabled:opacity-50 cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0B152B] text-white text-[11px] font-semibold hover:bg-[#1E3A8A] disabled:opacity-50 cursor-pointer"
                                     >
                                       <Check size={11} />
                                       {itemActionId === item.id ? 'Approving…' : 'Approve'}
@@ -1571,7 +1574,7 @@ export default function CoordinatorClusterReport() {
                                         setSendBackId(item.id)
                                         setSendBackNote('')
                                       }}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#FECDCA] bg-white text-[11px] font-semibold text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-50 cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#FECACA] bg-white text-[11px] font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50 cursor-pointer"
                                     >
                                       <RotateCcw size={11} /> Resend
                                     </button>
@@ -1583,7 +1586,7 @@ export default function CoordinatorClusterReport() {
                                       setSendBackId(null)
                                       setConfirmDeleteId(item.id)
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#FECDCA] bg-white text-[11px] font-semibold text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-50 cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#FECACA] bg-white text-[11px] font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50 cursor-pointer"
                                   >
                                     <Trash2 size={11} /> Delete
                                   </button>
@@ -1617,12 +1620,12 @@ export default function CoordinatorClusterReport() {
             className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-5 sm:p-6 space-y-4"
           >
             <div>
-              <h2 id="forward-cluster-report-title" className="text-lg font-semibold text-[#1B2340]">
+              <h2 id="forward-cluster-report-title" className="text-lg font-semibold text-[#0B152B]">
                 Forward cluster report to Admin
               </h2>
-              <p className="text-sm text-[#667085] mt-1">
+              <p className="text-sm text-[#475569] mt-1">
                 You are forwarding your consolidated cluster report with{' '}
-                <strong className="text-[#1B2340]">
+                <strong className="text-[#0B152B]">
                   {consolidatedDraft?.curatedItems?.length ?? includedCount} formatted activities
                 </strong>{' '}
                 to Admin for final institutional consolidation.
@@ -1660,14 +1663,14 @@ export default function CoordinatorClusterReport() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmModal(false)}
-                  className="px-4 py-2.5 text-sm font-semibold text-[#475467] hover:bg-[#F2F4F7] rounded-lg transition-colors"
+                  className="px-4 py-2.5 text-sm font-semibold text-[#475467] hover:bg-[#F2F6FC] rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={forwarding}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1B2340] hover:bg-[#29345A] rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0B152B] hover:bg-[#1E3A8A] rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2"
                 >
                   {forwarding ? 'Submitting…' : 'Confirm & Forward to Admin'}
                 </button>

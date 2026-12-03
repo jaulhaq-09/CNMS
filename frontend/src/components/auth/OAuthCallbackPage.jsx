@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { loginSuccess, loginFailure } from '../../store/authSlice'
 import api from '../../services/api'
 
@@ -26,11 +27,7 @@ export default function OAuthCallbackPage() {
     }
 
     try {
-      // Store the token first so api.js's request interceptor picks it
-      // up and attaches it to the /me call below — same mechanism every
-      // other authenticated request already relies on.
       localStorage.setItem('cnms_token', accessToken)
-
       const { data: response } = await api.get('/api/auth/me')
       const user = response.data
 
@@ -54,14 +51,18 @@ export default function OAuthCallbackPage() {
   }
 
   return (
-    <div className="w-full max-w-sm mx-auto text-center">
+    <div className="w-full max-w-sm mx-auto text-center py-4 space-y-3">
       {error ? (
         <>
-          <p className="text-red-600 text-sm mb-2">{error}</p>
-          <p className="text-gray-500 text-sm">Redirecting you back to sign in...</p>
+          <AlertCircle size={28} className="mx-auto text-red-600" />
+          <p className="text-red-700 text-sm font-medium">{error}</p>
+          <p className="text-[#64748B] text-xs">Redirecting you back to sign in...</p>
         </>
       ) : (
-        <p className="text-gray-500 text-sm">Signing you in with Google...</p>
+        <>
+          <Loader2 size={28} className="mx-auto text-[#1E3A8A] animate-spin" />
+          <p className="text-[#475569] text-sm font-medium">Signing you in with Google...</p>
+        </>
       )}
     </div>
   )

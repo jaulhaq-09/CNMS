@@ -46,8 +46,8 @@ function PageTabs({ pages, activePageIndex, onSelectPage, onAddPage, onRemovePag
           <div
             key={page.id}
             className={`group flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-md border text-sm shrink-0 cursor-pointer transition-colors ${active
-              ? 'border-[#C9962C] bg-[#FFFBF2] text-[#1B2340]'
-              : 'border-[#E4E7EC] bg-white text-[#667085] hover:border-[#C9962C]/40'
+              ? 'border-[#C9962C] bg-[#FFFBF2] text-[#0B152B]'
+              : 'border-[#DCE5F2] bg-white text-[#475569] hover:border-[#C9962C]/40'
               }`}
             onClick={() => !isRenaming && onSelectPage(index)}
             onDoubleClick={() => {
@@ -82,7 +82,7 @@ function PageTabs({ pages, activePageIndex, onSelectPage, onAddPage, onRemovePag
                   e.stopPropagation()
                   onRemovePage(index)
                 }}
-                className="w-5 h-5 rounded flex items-center justify-center text-[#98A2B3] opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 transition-all text-xs"
+                className="w-5 h-5 rounded flex items-center justify-center text-[#94A3B8] opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 transition-all text-xs"
                 title="Delete page"
               >
                 ✕
@@ -154,11 +154,11 @@ export default function TemplateEditor({
   }
 
   return (
-    <div className="bg-white border border-[#E4E7EC] rounded-lg p-4 min-h-[400px]">
-      <p className="text-[11px] uppercase tracking-[0.15em] text-[#667085] font-semibold mb-1">
+    <div className="bg-white border border-[#DCE5F2] rounded-lg p-4 min-h-[400px]">
+      <p className="text-[11px] uppercase tracking-[0.15em] text-[#475569] font-semibold mb-1">
         Canvas
       </p>
-      <p className="text-xs text-[#98A2B3] mb-4">
+      <p className="text-xs text-[#94A3B8] mb-4">
         {readOnly && contentEditable
           ? '🔒 Layout is locked, but double-click any line to edit its text.'
           : readOnly
@@ -180,7 +180,7 @@ export default function TemplateEditor({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`relative bg-white border overflow-y-auto transition-colors ${dragOver ? 'border-[#C9962C] ring-2 ring-[#C9962C]/30' : 'border-[#E4E7EC]'
+          className={`relative bg-white border overflow-y-auto transition-colors ${dragOver ? 'border-[#C9962C] ring-2 ring-[#C9962C]/30' : 'border-[#DCE5F2]'
             }`}
           style={{
             width: '100%',
@@ -209,8 +209,8 @@ export default function TemplateEditor({
           >
             {blocks.length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center py-24 px-6 flex-1">
-                <p className="text-sm text-[#667085] mb-1">No blocks yet</p>
-                <p className="text-xs text-[#98A2B3]">Drag a block here to get started</p>
+                <p className="text-sm text-[#475569] mb-1">No blocks yet</p>
+                <p className="text-xs text-[#94A3B8]">Drag a block here to get started</p>
               </div>
             ) : (
               <>
@@ -267,7 +267,7 @@ export default function TemplateEditor({
         </div>
       </div>
 
-      <p className="text-center text-xs text-[#98A2B3] mt-3">
+      <p className="text-center text-xs text-[#94A3B8] mt-3">
         Page full? <button onClick={onAddPage} className="text-[#C9962C] font-medium hover:underline">Add another page</button>
       </p>
     </div>

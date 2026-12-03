@@ -66,7 +66,7 @@ export default function EventForm({ onPosted }) {
 
   if (!can(PERMISSIONS.EVENTS_CREATE)) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         You don&apos;t have permission to post events.
       </div>
     )
@@ -77,7 +77,7 @@ export default function EventForm({ onPosted }) {
   // post, rather than silently letting them post into nothing.
   if (scope.clusters.length === 0 || scope.sections.length === 0) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         Your account isn&apos;t assigned to any cluster/section yet. Ask your department admin
         to add these to your profile before you can post an event.
       </div>
@@ -187,7 +187,7 @@ export default function EventForm({ onPosted }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white border border-[#E4E7EC] rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm animate-[fadeInUp_0.2s_ease-out]">
+    <form onSubmit={handleSubmit} className="bg-white border border-[#DCE5F2] rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm animate-[fadeInUp_0.2s_ease-out]">
       {draftRestored && (
         <DraftRestoredBanner
           onClear={clearDraft}
@@ -195,22 +195,22 @@ export default function EventForm({ onPosted }) {
         />
       )}
       <div>
-        <p className="text-[11px] uppercase tracking-[0.15em] text-[#667085] font-semibold mb-2">
+        <p className="text-[11px] uppercase tracking-[0.15em] text-[#475569] font-semibold mb-2">
           Department
         </p>
-        <span className="inline-block px-2.5 py-1 rounded-full bg-[#F5F6F8] text-[#1B2340] font-medium text-xs">
+        <span className="inline-block px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#0B152B] font-medium text-xs">
           {typeof user?.department === 'object' ? user.department?.name : 'Department on file'}
         </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Cluster</label>
+          <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Cluster</label>
           <select
             required
             value={form.cluster}
             onChange={update('cluster')}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
           >
             <option value="" disabled>Select a cluster</option>
             {scope.clusters.map((c) => (
@@ -219,12 +219,12 @@ export default function EventForm({ onPosted }) {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Section</label>
+          <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Section</label>
           <select
             required
             value={form.section}
             onChange={update('section')}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
           >
             <option value="" disabled>Select a section</option>
             {scope.sections.map((s) => (
@@ -235,23 +235,23 @@ export default function EventForm({ onPosted }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Event name</label>
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Event name</label>
         <input
           type="text"
           required
           value={form.eventName}
           onChange={update('eventName')}
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Event type</label>
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Event type</label>
         <select
           required
           value={form.eventType}
           onChange={update('eventType')}
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
         >
           <option value="" disabled>Select a type</option>
           {EVENT_TYPES.map((t) => (
@@ -262,62 +262,62 @@ export default function EventForm({ onPosted }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Date</label>
+          <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Date</label>
           <input
             type="date"
             required
             value={form.eventDate}
             onChange={update('eventDate')}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Time (optional)</label>
+          <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Time (optional)</label>
           <input
             type="time"
             value={form.eventTime}
             onChange={update('eventTime')}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Location (optional)</label>
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Location (optional)</label>
         <input
           type="text"
           value={form.location}
           onChange={update('location')}
           placeholder="e.g. Seminar Hall B"
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Expected attendance (optional)</label>
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Expected attendance (optional)</label>
         <input
           type="number"
           min="0"
           value={form.expectedAttendance}
           onChange={update('expectedAttendance')}
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Description</label>
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Description</label>
         <textarea
           rows={4}
           required
           value={form.description}
           onChange={update('description')}
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
         />
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="block text-sm font-medium text-[#1B2340]">
+          <label className="block text-sm font-medium text-[#0B152B]">
             Participating students (optional)
           </label>
           <button
@@ -330,27 +330,27 @@ export default function EventForm({ onPosted }) {
         </div>
         <div className="space-y-2">
           {participants.map((p, index) => (
-            <div key={index} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 p-2 sm:p-1.5 rounded-lg border border-[#EAECF0] sm:border-0 sm:rounded-md hover:bg-[#F5F6F8] transition-colors">
+            <div key={index} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 p-2 sm:p-1.5 rounded-lg border border-[#DCE5F2] sm:border-0 sm:rounded-md hover:bg-[#F2F6FC] transition-colors">
               <input
                 type="text"
                 placeholder="USN"
                 value={p.usn}
                 onChange={updateParticipant(index, 'usn')}
-                className="px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
               <input
                 type="text"
                 placeholder="Student name"
                 value={p.name}
                 onChange={updateParticipant(index, 'name')}
-                className="px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
               <input
                 type="text"
                 placeholder="Department"
                 value={p.department}
                 onChange={updateParticipant(index, 'department')}
-                className="px-2.5 py-1.5 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="px-2.5 py-1.5 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
               {participants.length > 1 && (
                 <button
@@ -369,10 +369,10 @@ export default function EventForm({ onPosted }) {
 
       {allDepartments.length > 1 && (
         <div>
-          <label className="block text-sm font-medium text-[#1B2340] mb-1.5">
+          <label className="block text-sm font-medium text-[#0B152B] mb-1.5">
             Jointly organized with other departments? (optional)
           </label>
-          <p className="text-xs text-[#98A2B3] mb-2">
+          <p className="text-xs text-[#94A3B8] mb-2">
             If this activity was co-organized, select the other departments here instead of
             having them submit a separate report.
           </p>
@@ -382,7 +382,7 @@ export default function EventForm({ onPosted }) {
               .map((d) => (
                 <label
                   key={d._id}
-                  className="flex items-center gap-1.5 text-sm text-[#334155] px-2 py-1 rounded-md hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-sm text-[#334155] px-2 py-1 rounded-md hover:bg-[#F2F6FC] transition-colors cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -397,13 +397,13 @@ export default function EventForm({ onPosted }) {
       )}
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">
           Which newsletter section does this belong to?
         </label>
         <select
           value={activityCategory}
           onChange={(e) => setActivityCategory(e.target.value)}
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
         >
           {ACTIVITY_CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>{c.label}</option>
@@ -412,10 +412,10 @@ export default function EventForm({ onPosted }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">
           Photos (optional)
         </label>
-        <p className="text-xs text-[#98A2B3] mb-2">
+        <p className="text-xs text-[#94A3B8] mb-2">
           Original, high-resolution photos only — no collages or merged images. Minimum 800×600.
         </p>
         <input
@@ -426,12 +426,12 @@ export default function EventForm({ onPosted }) {
           className="text-sm"
         />
         {selectedFiles.length > 0 && (
-          <p className="text-xs text-[#667085] mt-1">{selectedFiles.length} photo(s) selected</p>
+          <p className="text-xs text-[#475569] mt-1">{selectedFiles.length} photo(s) selected</p>
         )}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-[#1B2340] mb-1.5">
+        <label className="block text-sm font-medium text-[#0B152B] mb-1.5">
           Description after photos (optional)
         </label>
         <textarea
@@ -439,11 +439,11 @@ export default function EventForm({ onPosted }) {
           value={form.descriptionAfter}
           onChange={update('descriptionAfter')}
           placeholder="Add any follow-up description or summary to display below the photos…"
-          className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+          className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
         />
       </div>
 
-      <div className="bg-[#F8F7F3] border border-[#E8E2D6] rounded-lg p-3 sm:p-4">
+      <div className="bg-[#F8F7F3] border border-[#DCE5F2] rounded-lg p-3 sm:p-4">
         <label className="flex items-start gap-2 text-xs text-[#334155]">
           <input
             type="checkbox"
@@ -461,7 +461,7 @@ export default function EventForm({ onPosted }) {
       <button
         type="submit"
         disabled={submitting || !verified}
-        className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#1B2340] text-white text-sm font-semibold hover:bg-[#29345A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
+        className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0B152B] text-white text-sm font-semibold hover:bg-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
       >
         {submitting ? 'Posting...' : 'Post event'}
       </button>

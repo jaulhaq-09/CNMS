@@ -42,8 +42,8 @@ const EMPTY_FORM = {
 }
 
 const inputClass = (hasError) =>
-  `w-full px-3 py-2 rounded-md border text-sm text-[#1B2340] placeholder:text-[#98A2B3] bg-white focus:outline-none transition-colors ${
-    hasError ? 'border-[#F04438] focus:border-[#F04438]' : 'border-[#E4E7EC] focus:border-[#C9962C]'
+  `w-full px-3 py-2 rounded-md border text-sm text-[#0B152B] placeholder:text-[#94A3B8] bg-white focus:outline-none transition-colors ${
+    hasError ? 'border-[#F04438] focus:border-[#F04438]' : 'border-[#DCE5F2] focus:border-[#C9962C]'
   }`
 
 const optional = (value) => {
@@ -116,14 +116,14 @@ function validate(form, authors, clusterRequired) {
 function Field({ label, htmlFor, error, hint, children, className = '' }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-[#1B2340] mb-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-[#0B152B] mb-1.5">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-xs text-[#B42318] mt-1">{error}</p>
+        <p className="text-xs text-[#B91C1C] mt-1">{error}</p>
       ) : (
-        hint && <p className="text-xs text-[#98A2B3] mt-1">{hint}</p>
+        hint && <p className="text-xs text-[#94A3B8] mt-1">{hint}</p>
       )}
     </div>
   )
@@ -131,10 +131,10 @@ function Field({ label, htmlFor, error, hint, children, className = '' }) {
 
 function Section({ title, subtitle, children }) {
   return (
-    <section className="border border-[#E4E7EC] rounded-lg p-5">
+    <section className="border border-[#DCE5F2] rounded-lg p-5">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold text-[#1B2340]">{title}</h3>
-        {subtitle && <p className="text-xs text-[#667085] mt-0.5">{subtitle}</p>}
+        <h3 className="text-sm font-semibold text-[#0B152B]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#475569] mt-0.5">{subtitle}</p>}
       </div>
       {children}
     </section>
@@ -236,7 +236,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
 
   if (!can(PERMISSIONS.EVENTS_CREATE)) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         You don&apos;t have permission to submit publications.
       </div>
     )
@@ -397,7 +397,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-white border border-[#E4E7EC] rounded-lg p-6 space-y-5 animate-[fadeInUp_0.2s_ease-out]"
+      className="bg-white border border-[#DCE5F2] rounded-lg p-6 space-y-5 animate-[fadeInUp_0.2s_ease-out]"
     >
       {draftRestored && (
         <DraftRestoredBanner
@@ -420,11 +420,11 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                 className={`text-left px-3 py-2.5 rounded-lg border transition-colors ${
                   selected
                     ? 'border-[#C9962C] bg-[#C9962C]/10'
-                    : 'border-[#E4E7EC] hover:bg-[#F5F6F8]'
+                    : 'border-[#DCE5F2] hover:bg-[#F2F6FC]'
                 }`}
               >
-                <span className="block text-sm font-medium text-[#1B2340]">{t.label}</span>
-                <span className="block text-[11px] text-[#667085] mt-0.5">{t.hint}</span>
+                <span className="block text-sm font-medium text-[#0B152B]">{t.label}</span>
+                <span className="block text-[11px] text-[#475569] mt-0.5">{t.hint}</span>
               </button>
             )
           })}
@@ -446,11 +446,11 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
           </Field>
 
           <div>
-            <p className="block text-sm font-medium text-[#1B2340] mb-1.5">Author(s)</p>
+            <p className="block text-sm font-medium text-[#0B152B] mb-1.5">Author(s)</p>
             <div className="space-y-2">
               {authors.map((author, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <span className="w-6 text-xs text-[#98A2B3] text-right shrink-0">{index + 1}.</span>
+                  <span className="w-6 text-xs text-[#94A3B8] text-right shrink-0">{index + 1}.</span>
                   <input
                     ref={(el) => (authorRefs.current[index] = el)}
                     type="text"
@@ -468,7 +468,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                       onClick={() => moveAuthor(index, -1)}
                       disabled={index === 0}
                       aria-label="Move author up"
-                      className="p-1.5 rounded text-[#98A2B3] hover:text-[#1B2340] hover:bg-[#F5F6F8] disabled:opacity-30 disabled:hover:bg-transparent"
+                      className="p-1.5 rounded text-[#94A3B8] hover:text-[#0B152B] hover:bg-[#F2F6FC] disabled:opacity-30 disabled:hover:bg-transparent"
                     >
                       <ArrowUp size={14} />
                     </button>
@@ -477,7 +477,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                       onClick={() => moveAuthor(index, 1)}
                       disabled={index === authors.length - 1}
                       aria-label="Move author down"
-                      className="p-1.5 rounded text-[#98A2B3] hover:text-[#1B2340] hover:bg-[#F5F6F8] disabled:opacity-30 disabled:hover:bg-transparent"
+                      className="p-1.5 rounded text-[#94A3B8] hover:text-[#0B152B] hover:bg-[#F2F6FC] disabled:opacity-30 disabled:hover:bg-transparent"
                     >
                       <ArrowDown size={14} />
                     </button>
@@ -486,7 +486,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                         type="button"
                         onClick={() => removeAuthor(index)}
                         aria-label="Remove author"
-                        className="p-1.5 rounded text-[#98A2B3] hover:text-[#B42318] hover:bg-[#FEF3F2]"
+                        className="p-1.5 rounded text-[#94A3B8] hover:text-[#B91C1C] hover:bg-[#FEF2F2]"
                       >
                         <X size={14} />
                       </button>
@@ -495,7 +495,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                 </div>
               ))}
             </div>
-            {showError('authors') && <p className="text-xs text-[#B42318] mt-1.5">{showError('authors')}</p>}
+            {showError('authors') && <p className="text-xs text-[#B91C1C] mt-1.5">{showError('authors')}</p>}
             <button
               type="button"
               onClick={addAuthor}
@@ -745,8 +745,8 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
                   onClick={() => toggleIndexing(option)}
                   className={`px-3 py-1.5 rounded-full border text-sm transition-colors ${
                     selected
-                      ? 'border-[#1B2340] bg-[#1B2340] text-white'
-                      : 'border-[#E4E7EC] text-[#334155] hover:bg-[#F5F6F8]'
+                      ? 'border-[#0B152B] bg-[#0B152B] text-white'
+                      : 'border-[#DCE5F2] text-[#334155] hover:bg-[#F2F6FC]'
                   }`}
                 >
                   {option}
@@ -815,20 +815,20 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
 
       {/* 6. Live citation preview */}
       <div className="rounded-lg border border-[#C9962C]/30 bg-[#FFFBF2] p-5">
-        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-[#B07C1F] font-semibold mb-2">
+        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-[#8F6317] font-semibold mb-2">
           <Quote size={12} /> How it will appear in the report
         </p>
         {citation ? (
-          <p className="text-sm text-[#1B2340] leading-relaxed">{citation}</p>
+          <p className="text-sm text-[#0B152B] leading-relaxed">{citation}</p>
         ) : (
-          <p className="text-sm text-[#98A2B3]">
+          <p className="text-sm text-[#94A3B8]">
             Your citation appears here as you add the title and authors.
           </p>
         )}
       </div>
 
       {!onCollect && (
-        <div className="bg-[#F5F6F8] rounded-md p-3">
+        <div className="bg-[#F2F6FC] rounded-md p-3">
           <label className="flex items-start gap-2 text-xs text-[#334155]">
             <input
               type="checkbox"
@@ -847,7 +847,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
         <button
           type="submit"
           disabled={submitting || (!onCollect && !verified)}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#1B2340] text-white text-sm font-semibold hover:bg-[#29345A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0B152B] text-white text-sm font-semibold hover:bg-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
         >
           {onCollect
             ? initial
@@ -861,7 +861,7 @@ export default function PublicationForm({ onPosted, onCollect, initial, onCancel
           <button
             type="button"
             onClick={onCancel}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8]"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC]"
           >
             Cancel
           </button>

@@ -88,10 +88,10 @@ export default function ReportPage() {
           <button
             key={tab.id}
             onClick={() => setView(tab.id)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
               view === tab.id
-                ? 'bg-[#1B2340] text-white shadow-sm'
-                : 'bg-white border border-[#E4E7EC] text-[#667085] hover:border-[#C9962C]/40'
+                ? 'bg-gradient-to-r from-[#0B152B] to-[#1E3A8A] text-white shadow-sm'
+                : 'bg-white border border-[#DCE5F2] text-[#475569] hover:border-[#2563EB] hover:text-[#0B152B]'
             }`}
           >
             {tab.label}
@@ -100,7 +100,7 @@ export default function ReportPage() {
       </nav>
 
       {reportsError && (view === 'list' || view === 'scheduler') && (
-        <div role="alert" className="rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">
+        <div role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
           {reportsError}
         </div>
       )}

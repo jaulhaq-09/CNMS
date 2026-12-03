@@ -478,9 +478,9 @@ export default function LoginSubmissionsPopup() {
     >
       <div className="absolute inset-0" onClick={dismiss} />
 
-      <div className="relative z-10 w-full max-w-4xl max-h-[88vh] bg-white rounded-2xl shadow-2xl border border-[#E4E7EC] flex flex-col overflow-hidden">
+      <div className="relative z-10 w-full max-w-4xl max-h-[88vh] bg-white rounded-2xl shadow-2xl border border-[#DCE5F2] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#1B2340] via-[#1F1938] to-[#241C42] px-6 py-4 text-white flex items-start justify-between gap-4 shrink-0">
+        <div className="bg-gradient-to-r from-[#0B152B] via-[#1F1938] to-[#132651] px-6 py-4 text-white flex items-start justify-between gap-4 shrink-0">
           <div className="flex items-start gap-3">
             <span className="w-10 h-10 rounded-xl bg-[#C9962C]/20 border border-[#C9962C]/40 flex items-center justify-center text-[#E0B563] shrink-0 mt-0.5">
               {isCoordinator ? (
@@ -534,7 +534,7 @@ export default function LoginSubmissionsPopup() {
               return (
                 <div
                   key={group.key}
-                  className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden shadow-sm"
+                  className="bg-white border border-[#DCE5F2] rounded-xl overflow-hidden shadow-sm"
                 >
                   <div className="px-4 py-3 flex flex-wrap items-center gap-3 bg-white">
                     <button
@@ -542,17 +542,17 @@ export default function LoginSubmissionsPopup() {
                       onClick={() => toggleGroup(group.key)}
                       className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                     >
-                      <span className="text-[#667085] shrink-0">
+                      <span className="text-[#475569] shrink-0">
                         {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                       </span>
-                      <span className="w-9 h-9 rounded-full bg-[#1B2340] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-[#0B152B] text-white text-xs font-semibold flex items-center justify-center shrink-0">
                         {initials(group.name)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-[#1B2340] truncate">{group.name}</p>
-                        <p className="text-xs text-[#667085] truncate">{where || 'Department submission'}</p>
+                        <p className="text-sm font-semibold text-[#0B152B] truncate">{group.name}</p>
+                        <p className="text-xs text-[#475569] truncate">{where || 'Department submission'}</p>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FBF3E7] text-[#8F6317] text-xs font-semibold shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#8F6317] text-xs font-semibold shrink-0">
                         {group.items.length} item{group.items.length === 1 ? '' : 's'}
                       </span>
                     </button>
@@ -562,7 +562,7 @@ export default function LoginSubmissionsPopup() {
                         type="button"
                         disabled={bulkKey !== null || actioningId !== null}
                         onClick={() => handleApproveAll(group)}
-                        className="px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#b88625] text-[#1B2340] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#b88625] text-[#0B152B] text-xs font-semibold disabled:opacity-50 cursor-pointer"
                       >
                         {bulkKey === group.key ? 'Approving…' : `Approve All (${group.items.length})`}
                       </button>
@@ -601,7 +601,7 @@ export default function LoginSubmissionsPopup() {
                           dismiss()
                           navigate('/approvals', { state: { openKey: group.key } })
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
                         Full View <ArrowRight size={12} />
                       </button>
@@ -609,7 +609,7 @@ export default function LoginSubmissionsPopup() {
                   </div>
 
                   {isOpen && (
-                    <div className="border-t border-[#E4E7EC] divide-y divide-[#E4E7EC] bg-[#FCFCFD]">
+                    <div className="border-t border-[#DCE5F2] divide-y divide-[#DCE5F2] bg-[#FCFCFD]">
                       {groupSubmissionsByTopic(group.items).map((topic) => (
                         <div key={topic.key}>
                           <div className="bg-[#FCE8D5]/75 border-l-4 border-l-[#C9962C] px-5 py-2 flex items-center justify-between gap-2">
@@ -640,7 +640,7 @@ export default function LoginSubmissionsPopup() {
                                         <span className="text-xs font-bold text-[#8F6317]">{idx + 1}.</span>
                                       )}
                                       {itemDate && (
-                                        <span className="text-xs text-[#667085]">{formatDate(itemDate)}</span>
+                                        <span className="text-xs text-[#475569]">{formatDate(itemDate)}</span>
                                       )}
                                     </div>
 
@@ -760,7 +760,7 @@ export default function LoginSubmissionsPopup() {
                                     type="button"
                                     disabled={savingId === id}
                                     onClick={() => handleSaveEdit(item)}
-                                    className="px-3.5 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#29345A] disabled:opacity-50"
+                                    className="px-3.5 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] disabled:opacity-50"
                                   >
                                     {savingId === id ? 'Saving…' : 'Save Changes'}
                                   </button>
@@ -780,29 +780,29 @@ export default function LoginSubmissionsPopup() {
                               <div className="space-y-2.5">
                                 {item.itemType === 'publication' ? (
                                   <div>
-                                    <p className="text-sm font-semibold text-[#1B2340]">{item.title}</p>
-                                    <p className="text-xs text-[#667085] mt-0.5">
+                                    <p className="text-sm font-semibold text-[#0B152B]">{item.title}</p>
+                                    <p className="text-xs text-[#475569] mt-0.5">
                                       {item.publicationType} · {item.venueName}
                                       {item.authors?.length ? ` · Authors: ${item.authors.join(', ')}` : ''}
                                     </p>
                                   </div>
                                 ) : item.itemType === 'patent' ? (
                                   <div>
-                                    <p className="text-sm font-semibold text-[#1B2340]">{item.title}</p>
-                                    <p className="text-xs text-[#667085] mt-0.5">
+                                    <p className="text-sm font-semibold text-[#0B152B]">{item.title}</p>
+                                    <p className="text-xs text-[#475569] mt-0.5">
                                       {item.grantStatus} · {item.grantingAuthority}
                                       {item.inventors?.length ? ` · Inventors: ${item.inventors.join(', ')}` : ''}
                                     </p>
                                   </div>
                                 ) : item.itemType === 'achievement' ? (
                                   <div>
-                                    <p className="text-sm font-semibold text-[#1B2340]">{item.title}</p>
+                                    <p className="text-sm font-semibold text-[#0B152B]">{item.title}</p>
                                     <p className="text-sm text-[#334155] mt-1 whitespace-pre-line">{item.description}</p>
                                   </div>
                                 ) : (
                                   <>
                                     {showCustomTitle && (
-                                      <p className="text-sm font-semibold text-[#1B2340]">{item.eventName}</p>
+                                      <p className="text-sm font-semibold text-[#0B152B]">{item.eventName}</p>
                                     )}
                                     <p className="text-sm text-[#334155] whitespace-pre-line">{item.description}</p>
                                     {photos.length > 0 && (
@@ -814,7 +814,7 @@ export default function LoginSubmissionsPopup() {
                                               <img
                                                 src={src}
                                                 alt={`Photo ${pIdx + 1}`}
-                                                className="w-full h-28 object-cover rounded-md border border-[#E4E7EC] hover:opacity-90"
+                                                className="w-full h-28 object-cover rounded-md border border-[#DCE5F2] hover:opacity-90"
                                               />
                                             </a>
                                           )
@@ -831,8 +831,8 @@ export default function LoginSubmissionsPopup() {
 
                             {/* Send Back Form or Item Action Buttons */}
                             {isRejecting ? (
-                              <div className="p-3 bg-[#FEF3F2] border border-[#FECDCA] rounded-lg space-y-2">
-                                <p className="text-xs font-semibold text-[#B42318]">
+                              <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg space-y-2">
+                                <p className="text-xs font-semibold text-[#B91C1C]">
                                   Send back to faculty with correction instructions:
                                 </p>
                                 <textarea
@@ -840,14 +840,14 @@ export default function LoginSubmissionsPopup() {
                                   value={feedback}
                                   onChange={(e) => setFeedback(e.target.value)}
                                   placeholder="Tell the faculty member what needs to be revised..."
-                                  className="w-full px-3 py-2 rounded-md border border-[#FECDCA] bg-white text-sm focus:outline-none focus:border-[#B42318]"
+                                  className="w-full px-3 py-2 rounded-md border border-[#FECACA] bg-white text-sm focus:outline-none focus:border-[#B91C1C]"
                                 />
                                 <div className="flex gap-2">
                                   <button
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => handleSendBack(item)}
-                                    className="px-3.5 py-1.5 rounded-md bg-[#B42318] text-white text-xs font-semibold hover:bg-[#912018] disabled:opacity-50"
+                                    className="px-3.5 py-1.5 rounded-md bg-[#B91C1C] text-white text-xs font-semibold hover:bg-[#912018] disabled:opacity-50"
                                   >
                                     {actioningId === id ? 'Sending back…' : 'Send Back with Comment'}
                                   </button>
@@ -857,7 +857,7 @@ export default function LoginSubmissionsPopup() {
                                       setRejectingId(null)
                                       setFeedback('')
                                     }}
-                                    className="px-3.5 py-1.5 rounded-md border border-[#E4E7EC] text-xs text-[#667085] hover:bg-white"
+                                    className="px-3.5 py-1.5 rounded-md border border-[#DCE5F2] text-xs text-[#475569] hover:bg-white"
                                   >
                                     Cancel
                                   </button>
@@ -870,7 +870,7 @@ export default function LoginSubmissionsPopup() {
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => handleApprove(item)}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#29345A] disabled:opacity-50 cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] disabled:opacity-50 cursor-pointer"
                                   >
                                     <Check size={12} />
                                     {actioningId === id ? 'Accepting…' : 'Accept (Approve)'}
@@ -891,7 +891,7 @@ export default function LoginSubmissionsPopup() {
                                       setRejectingId(id)
                                       setFeedback('')
                                     }}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-[#FECDCA] bg-white text-[#B42318] text-xs font-semibold hover:bg-[#FEF3F2] disabled:opacity-50 cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-[#FECACA] bg-white text-[#B91C1C] text-xs font-semibold hover:bg-[#FEF2F2] disabled:opacity-50 cursor-pointer"
                                   >
                                     <RotateCcw size={12} /> Send Back
                                   </button>
@@ -911,7 +911,7 @@ export default function LoginSubmissionsPopup() {
             })}
 
           {isFaculty && (
-            <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden shadow-sm divide-y divide-[#E4E7EC]">
+            <div className="bg-white border border-[#DCE5F2] rounded-xl overflow-hidden shadow-sm divide-y divide-[#DCE5F2]">
               {groupSubmissionsByTopic(returnedItems).map((topic) => (
                 <div key={topic.key}>
                   <div className="bg-[#FCE8D5]/75 border-l-4 border-l-[#C9962C] px-5 py-2 flex items-center justify-between gap-2">
@@ -932,33 +932,33 @@ export default function LoginSubmissionsPopup() {
                         item.itemType === 'event' && item.eventName && !isAutoTitle(item.eventName)
 
                       return (
-                        <li key={id} className="px-5 py-4 space-y-3 bg-[#FEF3F2]/25">
+                        <li key={id} className="px-5 py-4 space-y-3 bg-[#FEF2F2]/25">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
                               {topic.items.length > 1 && (
                                 <span className="text-xs font-bold text-[#8F6317]">{idx + 1}.</span>
                               )}
                               {itemDate && (
-                                <span className="text-xs text-[#667085]">{formatDate(itemDate)}</span>
+                                <span className="text-xs text-[#475569]">{formatDate(itemDate)}</span>
                               )}
                             </div>
-                            <span className="px-2 py-0.5 rounded-full bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] text-[11px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] text-[11px] font-semibold">
                               Changes Requested
                             </span>
                           </div>
 
                           <div className="space-y-2">
                             {item.itemType === 'publication' || item.itemType === 'patent' ? (
-                              <p className="text-sm font-semibold text-[#1B2340]">{item.title}</p>
+                              <p className="text-sm font-semibold text-[#0B152B]">{item.title}</p>
                             ) : item.itemType === 'achievement' ? (
                               <>
-                                <p className="text-sm font-semibold text-[#1B2340]">{item.title}</p>
+                                <p className="text-sm font-semibold text-[#0B152B]">{item.title}</p>
                                 <p className="text-sm text-[#334155] whitespace-pre-line">{item.description}</p>
                               </>
                             ) : (
                               <>
                                 {showCustomTitle && (
-                                  <p className="text-sm font-semibold text-[#1B2340]">{item.eventName}</p>
+                                  <p className="text-sm font-semibold text-[#0B152B]">{item.eventName}</p>
                                 )}
                                 <p className="text-sm text-[#334155] whitespace-pre-line">{item.description}</p>
                                 {photos.length > 0 && (
@@ -970,7 +970,7 @@ export default function LoginSubmissionsPopup() {
                                           <img
                                             src={src}
                                             alt={`Photo ${pIdx + 1}`}
-                                            className="w-full h-24 object-cover rounded-md border border-[#E4E7EC]"
+                                            className="w-full h-24 object-cover rounded-md border border-[#DCE5F2]"
                                           />
                                         </a>
                                       )
@@ -984,8 +984,8 @@ export default function LoginSubmissionsPopup() {
                             )}
                           </div>
 
-                          <div className="p-3 rounded-lg bg-white border border-[#FECDCA] space-y-1">
-                            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B42318]">
+                          <div className="p-3 rounded-lg bg-white border border-[#FECACA] space-y-1">
+                            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B91C1C]">
                               <MessageSquare size={13} />
                               Coordinator&apos;s Correction Note:
                             </div>
@@ -998,7 +998,7 @@ export default function LoginSubmissionsPopup() {
                             <button
                               type="button"
                               onClick={() => setRevisingItem(item)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#29345A] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B152B] text-white text-xs font-semibold hover:bg-[#1E3A8A] transition-colors cursor-pointer"
                             >
                               <Edit3 size={13} /> Revise &amp; Resubmit
                             </button>
@@ -1027,21 +1027,21 @@ export default function LoginSubmissionsPopup() {
               return (
                 <div
                   key={report._id}
-                  className="bg-white border border-[#E4E7EC] rounded-xl p-4 shadow-sm space-y-2.5"
+                  className="bg-white border border-[#DCE5F2] rounded-xl p-4 shadow-sm space-y-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-9 h-9 rounded-full bg-[#1B2340] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-[#0B152B] text-white text-xs font-semibold flex items-center justify-center shrink-0">
                         {initials(coordName)}
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-semibold text-[#1B2340] truncate">{coordName}</p>
+                          <p className="text-sm font-semibold text-[#0B152B] truncate">{coordName}</p>
                           <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">
                             Submitted
                           </span>
                         </div>
-                        <p className="text-xs text-[#667085] truncate">
+                        <p className="text-xs text-[#475569] truncate">
                           {report.department?.name || 'Department'} ·{' '}
                           <strong className="text-[#8F6317]">{report.cluster || 'Cluster'}</strong> ·{' '}
                           {formatDate(report.forwardedAt || report.createdAt)}
@@ -1055,29 +1055,29 @@ export default function LoginSubmissionsPopup() {
                         dismiss()
                         navigate('/reports', { state: { previewReportId: report._id } })
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
                     >
                       Preview Report <ArrowRight size={12} />
                     </button>
                   </div>
 
                   <div className="pl-12 space-y-1.5">
-                    <p className="text-xs font-medium text-[#1B2340]">{report.name}</p>
+                    <p className="text-xs font-medium text-[#0B152B]">{report.name}</p>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded bg-[#FBF3E7] text-[#8F6317] text-[11px] font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-[#FFFBEB] text-[#8F6317] text-[11px] font-semibold">
                         {items.length} curated activit{items.length === 1 ? 'y' : 'ies'}
                       </span>
                       {Object.entries(countsByType).map(([type, count]) => (
                         <span
                           key={type}
-                          className="px-2 py-0.5 rounded bg-[#F2F4F7] text-[#475467] text-[10px] font-medium"
+                          className="px-2 py-0.5 rounded bg-[#F2F6FC] text-[#475467] text-[10px] font-medium"
                         >
                           {count} {type.toLowerCase()}
                         </span>
                       ))}
                     </div>
                     {report.coordinatorComments && (
-                      <p className="text-xs text-[#667085] bg-[#FFFBF2] border border-[#F4DBA3] rounded-md px-2.5 py-1.5">
+                      <p className="text-xs text-[#475569] bg-[#FFFBF2] border border-[#F4DBA3] rounded-md px-2.5 py-1.5">
                         &ldquo;{report.coordinatorComments}&rdquo;
                       </p>
                     )}
@@ -1088,11 +1088,11 @@ export default function LoginSubmissionsPopup() {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-white border-t border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-3.5 bg-white border-t border-[#DCE5F2] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={dismiss}
-            className="px-4 py-2 rounded-lg border border-[#D0D5DD] text-xs font-semibold text-[#475467] hover:bg-[#F9FAFB] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-[#D0D5DD] text-xs font-semibold text-[#475467] hover:bg-[#F8FAFD] transition-colors cursor-pointer"
           >
             Dismiss
           </button>
@@ -1102,7 +1102,7 @@ export default function LoginSubmissionsPopup() {
               dismiss()
               navigate(isCoordinator ? '/approvals' : isFaculty ? '/dashboard' : '/reports')
             }}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#0B152B] text-xs font-semibold shadow-sm transition-all cursor-pointer"
           >
             {isCoordinator ? (
               <>

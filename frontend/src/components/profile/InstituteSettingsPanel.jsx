@@ -29,13 +29,13 @@ export default function InstituteSettingsPanel({ open, onClose }) {
         className="absolute inset-0 bg-black/40 backdrop-blur-xs"
       />
 
-      <div className="relative w-full max-w-4xl h-full bg-[#F7F6F2] shadow-2xl flex flex-col animate-[fadeInUp_0.2s_ease-out]">
-        <div className="flex items-start justify-between gap-4 px-6 py-4 bg-white border-b border-[#E4E7EC] shrink-0">
+      <div className="relative w-full max-w-4xl h-full bg-[#F2F6FC] shadow-2xl flex flex-col animate-[fadeInUp_0.2s_ease-out]">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 bg-white border-b border-[#DCE5F2] shrink-0">
           <div>
-            <h2 className="font-sans font-semibold text-xl text-[#1B2340]">
+            <h2 className="font-sans font-semibold text-xl text-[#0B152B]">
               Institute &amp; Newsletter Format Settings
             </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="text-xs text-[#475569] mt-0.5">
               Customize front &amp; last pages, cover theme, volume/issue numbering, branding, and editorial board.
             </p>
           </div>
@@ -43,7 +43,7 @@ export default function InstituteSettingsPanel({ open, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#667085] hover:bg-[#F5F6F8] cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#475569] hover:bg-[#F2F6FC] cursor-pointer"
           >
             <X size={18} />
           </button>

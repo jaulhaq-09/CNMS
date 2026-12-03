@@ -5,7 +5,7 @@ import userService from '../../services/userService'
 
 const POLL_MS = 1500
 
-function Stat({ label, value, tone = 'text-[#1B2340]' }) {
+function Stat({ label, value, tone = 'text-[#0B152B]' }) {
   return (
     <div className="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-3">
       <div className={`text-2xl font-semibold ${tone}`}>{value}</div>
@@ -140,15 +140,15 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-[#101828]/40" onClick={onClose} />
-      <div className="relative bg-[#F5F6F8] w-full max-w-[760px] max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+      <div className="relative bg-[#F2F6FC] w-full max-w-[760px] max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl flex flex-col">
         <div className="flex items-start justify-between px-6 py-5 bg-white border-b border-gray-200">
           <div>
-            <h2 className="text-xl font-semibold text-[#1B2340]">Import faculty from Excel</h2>
+            <h2 className="text-xl font-semibold text-[#0B152B]">Import faculty from Excel</h2>
             <p className="text-sm text-gray-500 mt-0.5">
               Each person gets their college email as username and a one-time password by email.
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-[#1B2340] text-xl leading-none" aria-label="Close">
+          <button onClick={onClose} className="text-gray-400 hover:text-[#0B152B] text-xl leading-none" aria-label="Close">
             ×
           </button>
         </div>
@@ -169,7 +169,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                   dragOver ? 'border-[#C9962C] bg-[#C9962C]/5' : 'border-gray-300 bg-white hover:border-[#C9962C]/60'
                 }`}
               >
-                <p className="text-[#1B2340] font-medium">
+                <p className="text-[#0B152B] font-medium">
                   {busy ? 'Checking your file…' : 'Drop your Excel file here, or click to choose'}
                 </p>
                 <p className="text-xs text-gray-400 mt-1">.xlsx, up to 1000 rows</p>
@@ -182,7 +182,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                 />
               </div>
               <div className="rounded-lg bg-white border border-gray-200 p-4 text-sm text-gray-600 space-y-2">
-                <p className="font-medium text-[#1B2340]">Not sure how the file should look?</p>
+                <p className="font-medium text-[#0B152B]">Not sure how the file should look?</p>
                 <p>
                   Columns: <b>Name</b>, <b>Email</b> (required), Phone, Designation, Employee ID, Department, Cluster.
                   Roles and sections can also be assigned afterwards.
@@ -226,7 +226,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                           <tr key={r.rowNumber} className="border-t border-gray-100 align-top">
                             <td className="px-3 py-2 text-gray-500">{r.rowNumber}</td>
                             <td className="px-3 py-2">
-                              <div className="text-[#1B2340]">{r.name || '—'}</div>
+                              <div className="text-[#0B152B]">{r.name || '—'}</div>
                               <div className="text-xs text-gray-400">{r.email}</div>
                             </td>
                             <td className="px-3 py-2 text-red-600">{r.errors.join('; ')}</td>
@@ -251,7 +251,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
 
               {preview.sample.length > 0 && (
                 <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                  <div className="px-4 py-2.5 bg-gray-50 text-sm font-medium text-[#1B2340]">
+                  <div className="px-4 py-2.5 bg-gray-50 text-sm font-medium text-[#0B152B]">
                     Will be imported{preview.validCount > preview.sample.length ? ` (first ${preview.sample.length} shown)` : ''}
                   </div>
                   <div className="max-h-64 overflow-y-auto">
@@ -262,7 +262,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                       <tbody>
                         {preview.sample.map((r) => (
                           <tr key={r.rowNumber} className="border-t border-gray-100">
-                            <td className="px-3 py-2 text-[#1B2340]">
+                            <td className="px-3 py-2 text-[#0B152B]">
                               {r.name}
                               {r.designation && <div className="text-xs text-gray-400">{r.designation}</div>}
                             </td>
@@ -287,7 +287,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
             <>
               <div className="bg-white border border-gray-200 rounded-lg p-5">
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="font-medium text-[#1B2340]">
+                  <span className="font-medium text-[#0B152B]">
                     {step === 'done' ? 'Import finished' : 'Importing and sending emails…'}
                   </span>
                   <span className="text-gray-500">{processed} / {status.total}</span>
@@ -315,7 +315,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                   </div>
                   <ul className="max-h-48 overflow-y-auto text-sm divide-y divide-gray-100">
                     {status.emailFailures.map((f) => (
-                      <li key={f.email} className="px-4 py-2"><span className="text-[#1B2340]">{f.email}</span> <span className="text-xs text-gray-400">— {f.reason}</span></li>
+                      <li key={f.email} className="px-4 py-2"><span className="text-[#0B152B]">{f.email}</span> <span className="text-xs text-gray-400">— {f.reason}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -325,7 +325,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
                   <div className="px-4 py-2.5 bg-red-50 text-sm font-medium text-red-700">Could not be created</div>
                   <ul className="max-h-48 overflow-y-auto text-sm divide-y divide-gray-100">
                     {status.failures.map((f) => (
-                      <li key={f.email} className="px-4 py-2"><span className="text-[#1B2340]">{f.email}</span> <span className="text-xs text-gray-400">— {f.reason}</span></li>
+                      <li key={f.email} className="px-4 py-2"><span className="text-[#0B152B]">{f.email}</span> <span className="text-xs text-gray-400">— {f.reason}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -348,7 +348,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
               <button
                 onClick={startImport}
                 disabled={busy || !preview?.validCount}
-                className="px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold disabled:opacity-50"
+                className="px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold disabled:opacity-50"
               >
                 {busy ? 'Starting…' : `Import ${preview?.validCount || 0} faculty`}
               </button>
@@ -359,7 +359,7 @@ export default function ImportUsersPanel({ open, onClose, onFinished }) {
               <button onClick={reset} className="px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-600 hover:bg-gray-50">
                 Import another file
               </button>
-              <button onClick={onClose} className="px-4 py-2 rounded-md bg-[#1B2340] text-white text-sm font-semibold">
+              <button onClick={onClose} className="px-4 py-2 rounded-md bg-[#0B152B] text-white text-sm font-semibold">
                 Done
               </button>
             </>

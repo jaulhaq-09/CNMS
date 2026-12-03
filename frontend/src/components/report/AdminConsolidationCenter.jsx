@@ -355,7 +355,7 @@ export default function AdminConsolidationCenter() {
         />
       )}
 
-      <p className="text-sm text-[#667085] max-w-3xl">
+      <p className="text-sm text-[#475569] max-w-3xl">
         Collect forwarded formatted reports from all coordinators, consolidate them so every activity
         and photo sits under its corresponding BMSIT newsletter section, and generate the final newsletter.
       </p>
@@ -365,15 +365,15 @@ export default function AdminConsolidationCenter() {
         <button
           type="button"
           onClick={() => setStatusFilter('PENDING')}
-          className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+          className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${
             statusFilter === 'PENDING'
-              ? 'bg-[#FFFBF2] border-[#C9962C] ring-2 ring-[#C9962C]/20 shadow-sm'
-              : 'bg-[#FFFBF2] border-[#F4DBA3] hover:border-[#C9962C] shadow-sm'
+              ? 'bg-[#FFFBF2] border-[#D4A037] ring-2 ring-[#D4A037]/25 shadow-sm'
+              : 'bg-[#FFFBF2] border-[#F4DBA3] hover:border-[#D4A037] shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-2xl font-semibold text-[#92400E] tabular-nums">{pendingReports.length}</span>
-            <span className="p-2 rounded-lg bg-amber-100 text-amber-800">
+            <span className="font-serif text-2xl font-semibold text-[#92400E] tabular-nums">{pendingReports.length}</span>
+            <span className="p-2 rounded-xl bg-amber-100 text-amber-800">
               <Clock size={16} />
             </span>
           </div>
@@ -385,21 +385,21 @@ export default function AdminConsolidationCenter() {
         <button
           type="button"
           onClick={() => setStatusFilter('ALL')}
-          className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+          className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${
             statusFilter === 'ALL'
-              ? 'bg-white border-[#1B2340] ring-2 ring-[#1B2340]/15 shadow-sm'
-              : 'bg-white border-[#E4E7EC] hover:border-slate-300 shadow-sm'
+              ? 'bg-white border-[#1E3A8A] ring-2 ring-[#1E3A8A]/20 shadow-sm'
+              : 'bg-white border-[#DCE5F2] hover:border-[#2563EB] shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-2xl font-semibold text-[#1B2340] tabular-nums">
+            <span className="font-serif text-2xl font-semibold text-[#0B152B] tabular-nums">
               {pendingReports.length + masterReports.length}
             </span>
-            <span className="p-2 rounded-lg bg-slate-100 text-[#1B2340]">
+            <span className="p-2 rounded-xl bg-[#EEF2FF] text-[#1E3A8A]">
               <FileText size={16} />
             </span>
           </div>
-          <div className="text-xs font-medium text-[#667085] mt-1">
+          <div className="text-xs font-medium text-[#475569] mt-1">
             All reports ({pendingReports.length} pending · {masterReports.length} consolidated)
           </div>
         </button>
@@ -407,29 +407,29 @@ export default function AdminConsolidationCenter() {
         <button
           type="button"
           onClick={() => setStatusFilter('CONSOLIDATED')}
-          className={`text-left rounded-xl p-4 border transition-all cursor-pointer ${
+          className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${
             statusFilter === 'CONSOLIDATED'
-              ? 'bg-[#F0F9F4] border-[#067647] ring-2 ring-[#067647]/15 shadow-sm'
-              : 'bg-[#F0F9F4] border-[#B7E4CE] hover:border-[#067647] shadow-sm'
+              ? 'bg-[#ECFDF5] border-[#0D9488] ring-2 ring-[#0D9488]/20 shadow-sm'
+              : 'bg-[#ECFDF5] border-[#A7F3D0] hover:border-[#0D9488] shadow-2xs'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-2xl font-semibold text-[#067647] tabular-nums">{masterReports.length}</span>
-            <span className="p-2 rounded-lg bg-emerald-100 text-emerald-700">
+            <span className="font-serif text-2xl font-semibold text-[#0F766E] tabular-nums">{masterReports.length}</span>
+            <span className="p-2 rounded-xl bg-emerald-100 text-[#0F766E]">
               <Award size={16} />
             </span>
           </div>
-          <div className="text-xs font-medium text-[#2E7D5B] mt-1">
+          <div className="text-xs font-medium text-[#0F766E] mt-1">
             Consolidated reports (Final Newsletter)
           </div>
         </button>
       </div>
 
       {/* Main Unified Toolbar */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 shadow-sm space-y-3">
+      <div className="bg-white border border-[#DCE5F2] rounded-2xl p-4 shadow-2xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#F2F4F7] p-1 rounded-lg text-xs">
+          <div className="flex items-center gap-1 bg-[#F2F6FC] p-1 rounded-xl text-xs border border-[#DCE5F2]">
             {[
               { id: 'ALL', label: `All (${pendingReports.length + masterReports.length})` },
               { id: 'PENDING', label: `Pending (${pendingReports.length})` },
@@ -439,10 +439,10 @@ export default function AdminConsolidationCenter() {
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                   statusFilter === tab.id
-                    ? 'bg-[#1B2340] text-white shadow-xs'
-                    : 'text-[#475467] hover:text-[#1B2340]'
+                    ? 'bg-gradient-to-r from-[#0B152B] to-[#1E3A8A] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#0B152B]'
                 }`}
               >
                 {tab.label}
@@ -453,20 +453,20 @@ export default function AdminConsolidationCenter() {
           {/* Search + Refresh */}
           <div className="flex items-center gap-2 flex-1 sm:flex-initial sm:min-w-[300px]">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search report, cluster, coordinator…"
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E4E7EC] rounded-lg bg-[#FCFCFD] focus:outline-none focus:border-[#C9962C]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#CBD5E1] rounded-xl bg-[#F8FAFD] focus:bg-white focus:outline-none focus:border-[#2563EB]"
               />
             </div>
             <button
               type="button"
               onClick={loadReports}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E7EC] text-xs font-medium text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCE5F2] text-xs font-medium text-[#475467] hover:bg-[#F8FAFD] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
             </button>
@@ -474,9 +474,9 @@ export default function AdminConsolidationCenter() {
         </div>
 
         {/* Selection + Consolidation Bar */}
-        <div className="pt-3 border-t border-[#F2F4F7] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3 border-t border-[#F2F6FC] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#1B2340]">
+            <span className="text-xs font-semibold text-[#0B152B]">
               {selectedPendingIds.length} of {pendingReports.length} Selected ({totalItemsSelected} Activities)
             </span>
             {pendingReports.length > 0 && (
@@ -485,7 +485,7 @@ export default function AdminConsolidationCenter() {
                 <button
                   type="button"
                   onClick={() => selectAll(true)}
-                  className="text-xs text-[#1B2340] hover:text-[#C9962C] hover:underline font-medium cursor-pointer"
+                  className="text-xs text-[#0B152B] hover:text-[#C9962C] hover:underline font-medium cursor-pointer"
                 >
                   Select All Pending
                 </button>
@@ -504,7 +504,7 @@ export default function AdminConsolidationCenter() {
               aria-label="Sort coordinator reports"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="ml-1 border border-[#E4E7EC] bg-[#FCFCFD] rounded-lg px-2.5 py-1 text-xs font-medium text-[#344054] focus:outline-none focus:border-[#C9962C] cursor-pointer"
+              className="ml-1 border border-[#DCE5F2] bg-[#FCFCFD] rounded-lg px-2.5 py-1 text-xs font-medium text-[#344054] focus:outline-none focus:border-[#C9962C] cursor-pointer"
             >
               <option value="CLUSTER">Sort: Cluster (1 → N)</option>
               <option value="NEWEST">Sort: Newest First</option>
@@ -519,7 +519,7 @@ export default function AdminConsolidationCenter() {
                 className={`px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                   groupByCluster
                     ? 'border-[#C9962C]/50 bg-[#FFFBF2] text-[#8F6317]'
-                    : 'border-[#E4E7EC] bg-white text-[#475467]'
+                    : 'border-[#DCE5F2] bg-white text-[#475467]'
                 }`}
               >
                 {groupByCluster ? 'Grouped by Cluster' : 'Flat List'}
@@ -532,7 +532,7 @@ export default function AdminConsolidationCenter() {
               <button
                 type="button"
                 onClick={() => setMasterPreviewOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D0D5DD] text-[#1B2340] hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D0D5DD] text-[#0B152B] hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <LayoutTemplate size={14} className="text-[#8F6317]" /> Preview Merged ({totalItemsSelected})
               </button>
@@ -542,7 +542,7 @@ export default function AdminConsolidationCenter() {
               type="button"
               disabled={selectedPendingIds.length === 0}
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 disabled:opacity-50 text-[#1B2340] text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 disabled:opacity-50 text-[#0B152B] text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-all cursor-pointer"
             >
               <Layers size={14} /> Consolidate into Master Report ({selectedPendingIds.length})
             </button>
@@ -554,9 +554,9 @@ export default function AdminConsolidationCenter() {
       {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white border border-[#E4E7EC] rounded-xl p-5 shadow-sm">
-                <div className="h-4 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
-                <div className="h-3 w-1/2 bg-[#F2F4F7] rounded animate-pulse mt-2.5" />
+              <div key={i} className="bg-white border border-[#DCE5F2] rounded-xl p-5 shadow-sm">
+                <div className="h-4 w-1/3 bg-[#F2F6FC] rounded animate-pulse" />
+                <div className="h-3 w-1/2 bg-[#F2F6FC] rounded animate-pulse mt-2.5" />
               </div>
             ))}
           </div>
@@ -569,7 +569,7 @@ export default function AdminConsolidationCenter() {
 
             if (!hasPending && !hasConsolidated) {
               return (
-                <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-10 text-center text-sm text-[#667085]">
+                <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-10 text-center text-sm text-[#475569]">
                   {reports.length === 0 && masterReports.length === 0
                     ? 'No coordinator reports forwarded yet. Once coordinators consolidate and forward their cluster reports, they will appear here.'
                     : 'No reports match the current filter.'}
@@ -604,47 +604,47 @@ export default function AdminConsolidationCenter() {
                         checked={isSelected}
                         onChange={() => toggleSelect(report._id)}
                         aria-label={`Select ${report.name}`}
-                        className="rounded border-gray-300 text-[#1B2340] focus:ring-[#C9962C] h-4 w-4 cursor-pointer"
+                        className="rounded border-gray-300 text-[#0B152B] focus:ring-[#C9962C] h-4 w-4 cursor-pointer"
                       />
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                        <h3 className="text-sm sm:text-base font-semibold text-[#0B152B] truncate">
                           {report.name}
                         </h3>
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
                           Pending Consolidation
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E4E7EC] text-[11px] font-semibold text-[#8F6317]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#DCE5F2] text-[11px] font-semibold text-[#8F6317]">
                           {report.cluster || 'General'}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#1B2340]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#0B152B]">
                           {items.length} {items.length === 1 ? 'activity' : 'activities'}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#667085]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]">
                         <span className="inline-flex items-center gap-1">
-                          <User size={12} className="text-[#98A2B3]" />
+                          <User size={12} className="text-[#94A3B8]" />
                           <strong className="font-medium text-[#344054]">{coordinatorName}</strong>
                           {report.forwardedBy?.email && (
-                            <span className="text-[#98A2B3]">({report.forwardedBy.email})</span>
+                            <span className="text-[#94A3B8]">({report.forwardedBy.email})</span>
                           )}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Building size={12} className="text-[#98A2B3]" />
+                          <Building size={12} className="text-[#94A3B8]" />
                           {report.department?.name || 'Department'}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Calendar size={12} className="text-[#98A2B3]" />
+                          <Calendar size={12} className="text-[#94A3B8]" />
                           {new Date(report.forwardedAt || report.createdAt).toLocaleDateString()}
                         </span>
                       </div>
 
                       {report.coordinatorComments && (
                         <p className="text-xs text-[#475467] bg-[#F8F9FB] border-l-2 border-[#C9962C] px-3 py-1.5 rounded-r">
-                          <span className="font-semibold text-[#1B2340]">Coordinator note:</span>{' '}
+                          <span className="font-semibold text-[#0B152B]">Coordinator note:</span>{' '}
                           {report.coordinatorComments}
                         </p>
                       )}
@@ -655,7 +655,7 @@ export default function AdminConsolidationCenter() {
                     <button
                       type="button"
                       onClick={() => setPreviewReport(report)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Eye size={13} /> Preview Report
                     </button>
@@ -719,35 +719,35 @@ export default function AdminConsolidationCenter() {
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                        <h3 className="text-sm sm:text-base font-semibold text-[#0B152B] truncate">
                           {master.name}
                         </h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF3] text-[#067647]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#0F766E]">
                           Consolidated
                         </span>
                         {sourceClusters.map((cl) => (
                           <span
                             key={cl}
-                            className="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E4E7EC] text-[11px] font-semibold text-[#8F6317]"
+                            className="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#DCE5F2] text-[11px] font-semibold text-[#8F6317]"
                           >
                             {cl}
                           </span>
                         ))}
-                        <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#1B2340]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#0B152B]">
                           {items.length} {items.length === 1 ? 'activity' : 'activities'}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#667085]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]">
                         <span>
                           Combined{' '}
-                          <strong className="text-[#1B2340]">
+                          <strong className="text-[#0B152B]">
                             {master.summary?.totalCoordinators || master.sourceReportIds?.length || 0}
                           </strong>{' '}
                           cluster report(s)
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Calendar size={12} className="text-[#98A2B3]" />
+                          <Calendar size={12} className="text-[#94A3B8]" />
                           {new Date(master.summary?.consolidatedAt || master.createdAt).toLocaleDateString()}
                         </span>
                         {master.newsletter && (
@@ -763,7 +763,7 @@ export default function AdminConsolidationCenter() {
                     <button
                       type="button"
                       onClick={() => navigate('/newsletters', { state: { masterReportId: master._id } })}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Eye size={13} /> Preview Report
                     </button>
@@ -811,10 +811,10 @@ export default function AdminConsolidationCenter() {
                       {groupedPendingByCluster.map((group) => (
                         <div key={group.cluster} className="space-y-2.5">
                           <div className="flex items-center gap-2 px-1">
-                            <span className="px-2.5 py-0.5 rounded-md bg-[#1B2340] text-white text-xs font-bold uppercase tracking-wide">
+                            <span className="px-2.5 py-0.5 rounded-md bg-[#0B152B] text-white text-xs font-bold uppercase tracking-wide">
                               {group.cluster}
                             </span>
-                            <span className="text-xs font-medium text-[#667085]">
+                            <span className="text-xs font-medium text-[#475569]">
                               {group.reports.length} {group.reports.length === 1 ? 'report' : 'reports'}
                             </span>
                           </div>
@@ -834,10 +834,10 @@ export default function AdminConsolidationCenter() {
                   <div className="space-y-2.5">
                     {hasPending && (
                       <div className="flex items-center gap-2 px-1 pt-1">
-                        <span className="px-2.5 py-0.5 rounded-md bg-[#067647] text-white text-xs font-bold uppercase tracking-wide">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#0F766E] text-white text-xs font-bold uppercase tracking-wide">
                           Combined Consolidated Reports
                         </span>
-                        <span className="text-xs font-medium text-[#667085]">
+                        <span className="text-xs font-medium text-[#475569]">
                           {filteredMasterReports.length}
                         </span>
                       </div>
@@ -899,7 +899,7 @@ export default function AdminConsolidationCenter() {
                   setMasterPreviewOpen(false)
                   setShowModal(true)
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#0B152B] text-[11px] font-bold transition-colors cursor-pointer"
               >
                 <Layers size={12} /> Consolidate This Report
               </button>
@@ -913,12 +913,12 @@ export default function AdminConsolidationCenter() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 space-y-4">
             <div>
-              <h2 className="text-lg font-semibold text-[#1B2340]">
+              <h2 className="text-lg font-semibold text-[#0B152B]">
                 Consolidate into Final Institutional Report
               </h2>
               <p className="text-xs text-gray-500 mt-1">
                 Merging <strong className="text-gray-900">{selectedPendingIds.length} coordinator report(s)</strong> containing{' '}
-                <strong className="text-[#1B2340]">{totalItemsSelected} activities</strong> so every
+                <strong className="text-[#0B152B]">{totalItemsSelected} activities</strong> so every
                 description and photo sits under its corresponding BMSIT newsletter section.
               </p>
             </div>
@@ -955,7 +955,7 @@ export default function AdminConsolidationCenter() {
                   type="checkbox"
                   checked={excludeNil}
                   onChange={(e) => setExcludeNil(e.target.checked)}
-                  className="rounded border-gray-300 text-[#1B2340] focus:ring-[#C9962C] h-4 w-4"
+                  className="rounded border-gray-300 text-[#0B152B] focus:ring-[#C9962C] h-4 w-4"
                 />
                 <span>Automatically omit &ldquo;NIL&rdquo; / empty entries with no photos</span>
               </label>
@@ -971,7 +971,7 @@ export default function AdminConsolidationCenter() {
                 <button
                   type="submit"
                   disabled={consolidating}
-                  className="px-5 py-2 bg-[#1B2340] text-white rounded-md text-xs font-semibold hover:bg-[#283259] disabled:opacity-50"
+                  className="px-5 py-2 bg-[#0B152B] text-white rounded-md text-xs font-semibold hover:bg-[#283259] disabled:opacity-50"
                 >
                   {consolidating ? 'Consolidating…' : 'Generate Master Report'}
                 </button>

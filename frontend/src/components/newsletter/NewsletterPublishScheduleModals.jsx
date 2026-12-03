@@ -27,10 +27,10 @@ const ROLE_LABELS = {
 }
 
 const ROLE_BADGE_STYLES = {
-  SUPER_ADMIN: 'bg-[#EEF2FF] text-[#1B2340] border-[#C7D2FE]',
+  SUPER_ADMIN: 'bg-[#EEF2FF] text-[#0B152B] border-[#C7D2FE]',
   COORDINATOR: 'bg-[#FFFBF2] text-[#8F6317] border-[#F4DBA3]',
-  FACULTY: 'bg-[#ECFDF3] text-[#067647] border-[#B7E4CE]',
-  GUEST: 'bg-[#F2F4F7] text-[#475467] border-[#D0D5DD]',
+  FACULTY: 'bg-[#ECFDF5] text-[#0F766E] border-[#B7E4CE]',
+  GUEST: 'bg-[#F2F6FC] text-[#475467] border-[#D0D5DD]',
 }
 
 function getInitials(name = '') {
@@ -95,9 +95,9 @@ export function LiveCountdownClock({ targetDate }) {
       <div className="inline-flex items-center gap-1 font-sans tabular-nums">
         {units.map((u, idx) => (
           <React.Fragment key={u.label}>
-            <span className="px-1.5 py-0.5 rounded bg-[#1B2340] text-white text-[11px] font-bold tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-[#0B152B] text-white text-[11px] font-bold tabular-nums">
               {u.value}
-              <span className="text-[9px] font-normal text-[#FBEBC9] ml-0.5">{u.label}</span>
+              <span className="text-[9px] font-normal text-[#FFFBEB] ml-0.5">{u.label}</span>
             </span>
             {idx < units.length - 1 && (
               <span className="text-[11px] font-bold text-[#94A3B8]">:</span>
@@ -135,20 +135,20 @@ function VerticalWheelColumn({ label, options, value, onChange, formatLabel = (v
 
   return (
     <div className="flex flex-col items-center">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-[#667085] mb-1">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] mb-1">
         {label}
       </span>
       <button
         type="button"
         onClick={() => step(-1)}
         aria-label={`Previous ${label}`}
-        className="w-full py-1 rounded-t-lg border border-[#E4E7EC] bg-[#F8F9FB] hover:bg-[#EEF2FF] text-[#1B2340] flex items-center justify-center cursor-pointer"
+        className="w-full py-1 rounded-t-lg border border-[#DCE5F2] bg-[#F8F9FB] hover:bg-[#EEF2FF] text-[#0B152B] flex items-center justify-center cursor-pointer"
       >
         <ChevronUp size={14} />
       </button>
       <div
         ref={listRef}
-        className="w-full h-36 overflow-y-auto border-x border-[#E4E7EC] bg-white divide-y divide-[#F2F4F7] snap-y snap-mandatory"
+        className="w-full h-36 overflow-y-auto border-x border-[#DCE5F2] bg-white divide-y divide-[#F2F6FC] snap-y snap-mandatory"
       >
         {options.map((opt, idx) => {
           const isSelected = opt === value
@@ -160,7 +160,7 @@ function VerticalWheelColumn({ label, options, value, onChange, formatLabel = (v
               onClick={() => onChange(opt)}
               className={`w-full py-2 text-xs font-sans tabular-nums snap-center transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-[#1B2340] text-white font-bold'
+                  ? 'bg-[#0B152B] text-white font-bold'
                   : 'text-[#475467] hover:bg-[#FFFBF2]'
               }`}
             >
@@ -173,7 +173,7 @@ function VerticalWheelColumn({ label, options, value, onChange, formatLabel = (v
         type="button"
         onClick={() => step(1)}
         aria-label={`Next ${label}`}
-        className="w-full py-1 rounded-b-lg border border-[#E4E7EC] bg-[#F8F9FB] hover:bg-[#EEF2FF] text-[#1B2340] flex items-center justify-center cursor-pointer"
+        className="w-full py-1 rounded-b-lg border border-[#DCE5F2] bg-[#F8F9FB] hover:bg-[#EEF2FF] text-[#0B152B] flex items-center justify-center cursor-pointer"
       >
         <ChevronDown size={14} />
       </button>
@@ -282,7 +282,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
     >
       <div className="flex-1 flex flex-col min-h-0 w-full bg-white rounded-2xl shadow-2xl border border-[#CBD5E1] overflow-hidden">
         {/* Top Navy Header */}
-        <div className="bg-[#1B2340] text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div className="bg-[#0B152B] text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-10 h-10 rounded-xl bg-[#C9962C]/20 border border-[#C9962C]/40 flex items-center justify-center text-[#E0B563] shrink-0">
               <Mail size={19} />
@@ -300,7 +300,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
 
           <div className="flex items-center gap-3 shrink-0">
             {!loadingRecipients && !recipientError && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C9962C]/20 border border-[#C9962C]/40 text-xs font-semibold text-[#FBEBC9] tabular-nums">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C9962C]/20 border border-[#C9962C]/40 text-xs font-semibold text-[#FFFBEB] tabular-nums">
                 <Users size={14} />
                 {totalRecipients} Email Recipient{totalRecipients === 1 ? '' : 's'}
               </span>
@@ -318,7 +318,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
         </div>
 
         {/* Summary & Issue Details Strip */}
-        <div className="px-5 sm:px-6 py-4 bg-[#FAFBFD] border-b border-[#E4E7EC] shrink-0">
+        <div className="px-5 sm:px-6 py-4 bg-[#FAFBFD] border-b border-[#DCE5F2] shrink-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-xl bg-[#FFFBF2] border border-[#F4DBA3] px-4 py-3">
               <div className="flex items-center justify-between">
@@ -335,55 +335,55 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
               </p>
             </div>
 
-            <div className="rounded-xl bg-white border border-[#E4E7EC] px-4 py-3">
+            <div className="rounded-xl bg-white border border-[#DCE5F2] px-4 py-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#667085]">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
                   Recipients By Role
                 </span>
-                <ShieldCheck size={15} className="text-[#1B2340]" />
+                <ShieldCheck size={15} className="text-[#0B152B]" />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs tabular-nums">
-                <span className="px-2 py-0.5 rounded-md bg-[#ECFDF3] text-[#067647] font-semibold">
+                <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#0F766E] font-semibold">
                   Faculty: {loadingRecipients ? '…' : roleCounts.FACULTY}
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-[#FFFBF2] text-[#8F6317] font-semibold">
                   Coordinators: {loadingRecipients ? '…' : roleCounts.COORDINATOR}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#1B2340] font-semibold">
+                <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#0B152B] font-semibold">
                   Admin: {loadingRecipients ? '…' : roleCounts.SUPER_ADMIN}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-[#E4E7EC] px-4 py-3">
+            <div className="rounded-xl bg-white border border-[#DCE5F2] px-4 py-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#667085]">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
                   Distribution Scope
                 </span>
                 <Building2 size={15} className="text-[#475467]" />
               </div>
-              <p className="text-xs font-semibold text-[#1B2340] mt-1.5 line-clamp-1">
+              <p className="text-xs font-semibold text-[#0B152B] mt-1.5 line-clamp-1">
                 {newsletter.department?.name || 'College-wide (All Departments)'}
               </p>
-              <p className="text-[11px] text-[#667085] mt-1">
+              <p className="text-[11px] text-[#475569] mt-1">
                 {newsletter.periodStartDate && formatDate(newsletter.periodStartDate)}
                 {newsletter.periodEndDate && ` – ${formatDate(newsletter.periodEndDate)}`}
               </p>
             </div>
 
-            <div className="rounded-xl bg-white border border-[#E4E7EC] px-4 py-3">
+            <div className="rounded-xl bg-white border border-[#DCE5F2] px-4 py-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#667085]">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
                   Issue Details
                 </span>
                 <FileText size={15} className="text-[#475467]" />
               </div>
-              <p className="text-xs font-semibold text-[#1B2340] mt-1.5 tabular-nums">
+              <p className="text-xs font-semibold text-[#0B152B] mt-1.5 tabular-nums">
                 {issueEntriesCount != null
                   ? `${issueEntriesCount} formatted entries included`
                   : 'Formatted institutional edition'}
               </p>
-              <p className="text-[11px] text-[#667085] mt-1 truncate">
+              <p className="text-[11px] text-[#475569] mt-1 truncate">
                 {newsletter.sourceReport?.name
                   ? `Source: ${newsletter.sourceReport.name}`
                   : 'Status moves from DRAFT → PUBLISHED'}
@@ -393,8 +393,8 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
         </div>
 
         {/* Filter & Search Toolbar */}
-        <div className="px-5 sm:px-6 py-3 bg-white border-b border-[#EAECF0] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex flex-wrap items-center gap-1 bg-[#F2F4F7] p-1 rounded-lg text-xs">
+        <div className="px-5 sm:px-6 py-3 bg-white border-b border-[#DCE5F2] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-1 bg-[#F2F6FC] p-1 rounded-lg text-xs">
             {[
               { id: 'ALL', label: `All (${roleCounts.ALL})` },
               { id: 'FACULTY', label: `Faculty (${roleCounts.FACULTY})` },
@@ -407,8 +407,8 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
                 onClick={() => setRoleFilter(pill.id)}
                 className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   roleFilter === pill.id
-                    ? 'bg-[#1B2340] text-white shadow-xs'
-                    : 'text-[#475467] hover:text-[#1B2340]'
+                    ? 'bg-[#0B152B] text-white shadow-xs'
+                    : 'text-[#475467] hover:text-[#0B152B]'
                 }`}
               >
                 {pill.label}
@@ -418,20 +418,20 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-80">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, department, cluster…"
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#D0D5DD] text-xs text-[#1B2340] placeholder:text-[#98A2B3] focus:outline-none focus:border-[#C9962C]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#D0D5DD] text-xs text-[#0B152B] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <button
               type="button"
               onClick={loadRecipients}
               disabled={loadingRecipients}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F9FAFB] text-xs font-semibold text-[#344054] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F8FAFD] text-xs font-semibold text-[#344054] cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={13} className={loadingRecipients ? 'animate-spin' : ''} />
               Refresh
@@ -442,46 +442,46 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
         {/* Scrollable Recipient Email Table */}
         <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 bg-[#F8F9FB]">
           {loadingRecipients ? (
-            <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center gap-2 text-[#667085]">
+            <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center gap-2 text-[#475569]">
               <RefreshCw size={22} className="animate-spin text-[#8F6317]" />
-              <p className="text-sm font-medium text-[#1B2340]">Loading recipient email list…</p>
+              <p className="text-sm font-medium text-[#0B152B]">Loading recipient email list…</p>
               <p className="text-xs">Checking active users in MongoDB matching this issue&apos;s scope.</p>
             </div>
           ) : recipientError ? (
-            <div className="rounded-xl bg-[#FEF3F2] border border-[#FECDCA] p-6 text-center space-y-3 max-w-lg mx-auto my-8">
-              <AlertCircle size={24} className="mx-auto text-[#B42318]" />
+            <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-6 text-center space-y-3 max-w-lg mx-auto my-8">
+              <AlertCircle size={24} className="mx-auto text-[#B91C1C]" />
               <p className="text-sm font-semibold text-[#912018]">{recipientError}</p>
               <button
                 type="button"
                 onClick={loadRecipients}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#B42318] hover:bg-[#912018] text-white text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#B91C1C] hover:bg-[#912018] text-white text-xs font-semibold cursor-pointer"
               >
                 <RefreshCw size={13} /> Retry Loading Recipients
               </button>
             </div>
           ) : filteredRecipients.length === 0 ? (
             <div className="rounded-xl bg-white border border-dashed border-[#D0D5DD] p-10 text-center space-y-2 max-w-lg mx-auto my-8">
-              <Mail size={24} className="mx-auto text-[#98A2B3]" />
-              <p className="text-sm font-semibold text-[#1B2340]">
+              <Mail size={24} className="mx-auto text-[#94A3B8]" />
+              <p className="text-sm font-semibold text-[#0B152B]">
                 {allRecipients.length === 0
                   ? 'No active recipients matched for email delivery'
                   : 'No recipients match your current search or role filter'}
               </p>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-[#475569]">
                 {allRecipients.length === 0
                   ? 'You can still publish this newsletter to make it visible on the portal, or add active users under User Management first.'
                   : 'Clear the search box or switch the role filter back to All.'}
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-[#E4E7EC] rounded-xl shadow-xs overflow-hidden">
-              <div className="px-4 py-2.5 bg-[#FAFBFD] border-b border-[#EAECF0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085]">
+            <div className="bg-white border border-[#DCE5F2] rounded-xl shadow-xs overflow-hidden">
+              <div className="px-4 py-2.5 bg-[#FAFBFD] border-b border-[#DCE5F2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
                 <span>
-                  Showing <strong className="text-[#1B2340] tabular-nums">{filteredRecipients.length}</strong> of{' '}
-                  <strong className="text-[#1B2340] tabular-nums">{totalRecipients}</strong> recipient email
+                  Showing <strong className="text-[#0B152B] tabular-nums">{filteredRecipients.length}</strong> of{' '}
+                  <strong className="text-[#0B152B] tabular-nums">{totalRecipients}</strong> recipient email
                   {totalRecipients === 1 ? '' : 's'}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#067647] font-medium">
+                <span className="inline-flex items-center gap-1 text-[#0F766E] font-medium">
                   <CheckCircle2 size={13} />
                   Individual private emails sent per recipient
                 </span>
@@ -490,7 +490,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#EAECF0] bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                    <tr className="border-b border-[#DCE5F2] bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
                       <th className="py-2.5 pl-4 pr-2 w-12">#</th>
                       <th className="py-2.5 px-3">Recipient User</th>
                       <th className="py-2.5 px-3">Email Address</th>
@@ -499,27 +499,27 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
                       <th className="py-2.5 pl-3 pr-4 text-right">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F2F4F7] text-xs">
+                  <tbody className="divide-y divide-[#F2F6FC] text-xs">
                     {filteredRecipients.map((recipient, idx) => (
                       <tr key={recipient._id || recipient.email} className="hover:bg-[#FFFBF2]/50 transition-colors">
-                        <td className="py-3 pl-4 pr-2 text-[#667085] font-medium tabular-nums">
+                        <td className="py-3 pl-4 pr-2 text-[#475569] font-medium tabular-nums">
                           {idx + 1}
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
-                            <span className="w-8 h-8 rounded-full bg-[#1B2340] text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                            <span className="w-8 h-8 rounded-full bg-[#0B152B] text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
                               {getInitials(recipient.fullName)}
                             </span>
                             <div className="min-w-0">
-                              <p className="font-semibold text-[#1B2340] truncate">{recipient.fullName}</p>
+                              <p className="font-semibold text-[#0B152B] truncate">{recipient.fullName}</p>
                               {recipient.designation && (
-                                <p className="text-[11px] text-[#667085] truncate">{recipient.designation}</p>
+                                <p className="text-[11px] text-[#475569] truncate">{recipient.designation}</p>
                               )}
                             </div>
                           </div>
                         </td>
                         <td className="py-3 px-3">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#1B2340] break-all">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[#0B152B] break-all">
                             <Mail size={13} className="text-[#8F6317] shrink-0" />
                             {recipient.email}
                           </span>
@@ -556,7 +556,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
                             </div>
                           )}
                         </td>
-                        <td className="py-3 pl-3 pr-4 text-right text-[11px] text-[#667085] tabular-nums">
+                        <td className="py-3 pl-3 pr-4 text-right text-[11px] text-[#475569] tabular-nums">
                           {recipient.employeeId ? `ID: ${recipient.employeeId}` : 'Active User'}
                         </td>
                       </tr>
@@ -569,7 +569,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
         </div>
 
         {/* Bottom Confirmation Footer */}
-        <div className="px-5 sm:px-6 py-3.5 bg-white border-t border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-white border-t border-[#DCE5F2] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-[#475467]">
             {loadingRecipients ? (
               <span>Preparing recipient summary…</span>
@@ -577,8 +577,8 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
               <span>Recipient preview could not load — you can retry or still proceed to publish.</span>
             ) : (
               <span>
-                Publishing will mark this issue as <strong className="text-[#067647]">PUBLISHED</strong> and send{' '}
-                <strong className="text-[#1B2340] tabular-nums">{totalRecipients}</strong> email
+                Publishing will mark this issue as <strong className="text-[#0F766E]">PUBLISHED</strong> and send{' '}
+                <strong className="text-[#0B152B] tabular-nums">{totalRecipients}</strong> email
                 {totalRecipients === 1 ? '' : 's'} to the recipients listed above.
               </span>
             )}
@@ -589,7 +589,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
               type="button"
               disabled={publishing}
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F9FAFB] text-xs font-semibold text-[#344054] cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F8FAFD] text-xs font-semibold text-[#344054] cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -597,7 +597,7 @@ export function PublishNewsletterModal({ newsletter, publishing, onConfirm, onCl
               type="button"
               disabled={publishing || loadingRecipients}
               onClick={() => onConfirm(newsletter._id)}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer tabular-nums"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#0B152B] text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer tabular-nums"
             >
               <Send size={13} />
               {publishing
@@ -671,10 +671,10 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
       aria-modal="true"
       aria-labelledby="schedule-newsletter-title"
     >
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E7EC] w-full max-w-2xl overflow-hidden">
-        <div className="bg-[#1B2340] text-white px-5 py-4 flex items-center justify-between">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[#DCE5F2] w-full max-w-2xl overflow-hidden">
+        <div className="bg-[#0B152B] text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="p-1.5 rounded-lg bg-[#C9962C]/20 text-[#FBEBC9]">
+            <span className="p-1.5 rounded-lg bg-[#C9962C]/20 text-[#FFFBEB]">
               <Calendar size={16} />
             </span>
             <div className="min-w-0">
@@ -697,7 +697,7 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
         <div className="p-5 space-y-4">
           {/* Quick Presets */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold text-[#667085]">Quick pick:</span>
+            <span className="text-[11px] font-semibold text-[#475569]">Quick pick:</span>
             <button
               type="button"
               onClick={() => {
@@ -705,7 +705,7 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
                 d.setHours(d.getHours() + 1, 0, 0, 0)
                 applyPreset(d)
               }}
-              className="px-2.5 py-1 rounded-md border border-[#E4E7EC] bg-[#F8F9FB] hover:border-[#C9962C] text-[11px] font-semibold text-[#1B2340] cursor-pointer"
+              className="px-2.5 py-1 rounded-md border border-[#DCE5F2] bg-[#F8F9FB] hover:border-[#C9962C] text-[11px] font-semibold text-[#0B152B] cursor-pointer"
             >
               In 1 Hour
             </button>
@@ -717,7 +717,7 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
                 d.setHours(9, 0, 0, 0)
                 applyPreset(d)
               }}
-              className="px-2.5 py-1 rounded-md border border-[#E4E7EC] bg-[#F8F9FB] hover:border-[#C9962C] text-[11px] font-semibold text-[#1B2340] cursor-pointer"
+              className="px-2.5 py-1 rounded-md border border-[#DCE5F2] bg-[#F8F9FB] hover:border-[#C9962C] text-[11px] font-semibold text-[#0B152B] cursor-pointer"
             >
               Tomorrow 9:00 AM
             </button>
@@ -729,7 +729,7 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
                 if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1)
                 applyPreset(d)
               }}
-              className="px-2.5 py-1 rounded-md border border-[#E4E7EC] bg-[#F8F9FB] hover:border-[#C9962C] text-[11px] font-semibold text-[#1B2340] cursor-pointer"
+              className="px-2.5 py-1 rounded-md border border-[#DCE5F2] bg-[#F8F9FB] hover:border-[#C9962C] text-[11px] font-semibold text-[#0B152B] cursor-pointer"
             >
               Next 5:00 PM
             </button>
@@ -738,8 +738,8 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
           {/* Vertical Up-to-Down Counting Wheels for Date & Time */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Date Wheels */}
-            <div className="rounded-xl border border-[#E4E7EC] bg-[#FAFBFD] p-3 space-y-2">
-              <div className="text-xs font-bold text-[#1B2340] flex items-center gap-1.5">
+            <div className="rounded-xl border border-[#DCE5F2] bg-[#FAFBFD] p-3 space-y-2">
+              <div className="text-xs font-bold text-[#0B152B] flex items-center gap-1.5">
                 <Calendar size={13} className="text-[#8F6317]" /> Select Date
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -767,8 +767,8 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
             </div>
 
             {/* Clock Time Wheels */}
-            <div className="rounded-xl border border-[#E4E7EC] bg-[#FAFBFD] p-3 space-y-2">
-              <div className="text-xs font-bold text-[#1B2340] flex items-center gap-1.5">
+            <div className="rounded-xl border border-[#DCE5F2] bg-[#FAFBFD] p-3 space-y-2">
+              <div className="text-xs font-bold text-[#0B152B] flex items-center gap-1.5">
                 <Clock size={13} className="text-[#8F6317]" /> Select Time
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -801,21 +801,21 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
             className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${
               isFuture
                 ? 'bg-[#FFFBF2] border-[#F4DBA3]'
-                : 'bg-[#FEF3F2] border-[#FECDCA]'
+                : 'bg-[#FEF2F2] border-[#FECACA]'
             }`}
           >
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#667085]">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
                 Scheduled Delivery
               </p>
-              <p className="text-sm font-bold text-[#1B2340]">
+              <p className="text-sm font-bold text-[#0B152B]">
                 {formatDateTime(selectedDate)}
               </p>
             </div>
             {isFuture ? (
               <LiveCountdownClock targetDate={selectedDate} />
             ) : (
-              <span className="text-xs font-semibold text-[#B42318]">
+              <span className="text-xs font-semibold text-[#B91C1C]">
                 Please choose a future date &amp; time
               </span>
             )}
@@ -834,7 +834,7 @@ export function ScheduleNewsletterModal({ newsletter, saving, initialDate, onCon
               type="button"
               disabled={saving || !isFuture}
               onClick={() => onConfirm(newsletter._id, selectedDate.toISOString())}
-              className="px-5 py-2 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Scheduling…' : 'Confirm Schedule'}
             </button>

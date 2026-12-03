@@ -138,31 +138,31 @@ export default function NptelCoursesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-serif font-semibold text-2xl text-[#1B2340]">
+          <h2 className="font-serif font-semibold text-2xl text-[#0B152B]">
             NPTEL / Faculty Development Courses
           </h2>
-          <p className="text-sm text-[#667085] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             Log courses you've undertaken for professional development.
           </p>
         </div>
         <button
           onClick={() => setShowForm((v) => !v)}
-          className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold px-4 py-2 rounded-md hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
+          className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold px-4 py-2 rounded-md hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
         >
           + Log a course
         </button>
       </div>
 
-      {error && <p className="text-sm text-[#B42318]">{error}</p>}
+      {error && <p className="text-sm text-[#B91C1C]">{error}</p>}
 
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white border border-[#E4E7EC] rounded-lg p-6 space-y-4 animate-[fadeInUp_0.2s_ease-out]"
+          className="bg-white border border-[#DCE5F2] rounded-lg p-6 space-y-4 animate-[fadeInUp_0.2s_ease-out]"
         >
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label htmlFor="courseName" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="courseName" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Course name
               </label>
               <input
@@ -171,11 +171,11 @@ export default function NptelCoursesPage() {
                 required
                 value={form.courseName}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div>
-              <label htmlFor="platform" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="platform" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Platform
               </label>
               <select
@@ -183,7 +183,7 @@ export default function NptelCoursesPage() {
                 name="platform"
                 value={form.platform}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C] bg-white"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C] bg-white"
               >
                 {PLATFORMS.map((p) => (
                   <option key={p} value={p}>
@@ -194,7 +194,7 @@ export default function NptelCoursesPage() {
             </div>
             {form.platform === 'Other' && (
               <div>
-                <label htmlFor="customPlatform" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+                <label htmlFor="customPlatform" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                   Platform Name
                 </label>
                 <input
@@ -203,12 +203,12 @@ export default function NptelCoursesPage() {
                   value={form.customPlatform || ''}
                   onChange={handleChange}
                   placeholder="Specify platform name"
-                  className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                  className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
                 />
               </div>
             )}
             <div>
-              <label htmlFor="duration" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="duration" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Duration
               </label>
               <input
@@ -217,11 +217,11 @@ export default function NptelCoursesPage() {
                 placeholder="e.g. 8 weeks"
                 value={form.duration}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div>
-              <label htmlFor="startDate" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="startDate" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Start date
               </label>
               <input
@@ -230,11 +230,11 @@ export default function NptelCoursesPage() {
                 name="startDate"
                 value={form.startDate}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div>
-              <label htmlFor="completionDate" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="completionDate" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Completion date
               </label>
               <input
@@ -243,11 +243,11 @@ export default function NptelCoursesPage() {
                 name="completionDate"
                 value={form.completionDate}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div>
-              <label htmlFor="score" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="score" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Score / Grade (optional)
               </label>
               <input
@@ -256,7 +256,7 @@ export default function NptelCoursesPage() {
                 placeholder="e.g. 82% or Elite + Gold"
                 value={form.score}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div className="flex items-center gap-2 col-span-2">
@@ -274,14 +274,14 @@ export default function NptelCoursesPage() {
 
             {form.certificateEarned && (
               <div className="col-span-2 p-3 bg-gray-50 border border-gray-200 rounded-md space-y-2">
-                <label className="block text-xs font-semibold text-[#1B2340]">
+                <label className="block text-xs font-semibold text-[#0B152B]">
                   Attach Certificate (PDF, PNG, JPG)
                 </label>
                 <input
                   type="file"
                   accept=".pdf,image/png,image/jpeg,image/webp"
                   onChange={handleCertificateChange}
-                  className="block w-full text-xs text-[#667085] file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#1B2340] file:text-white hover:file:bg-[#2C3860]"
+                  className="block w-full text-xs text-[#475569] file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#0B152B] file:text-white hover:file:bg-[#2C3860]"
                 />
               </div>
             )}
@@ -290,14 +290,14 @@ export default function NptelCoursesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
+              className="px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save entry'}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8]"
+              className="px-4 py-2 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC]"
             >
               Cancel
             </button>
@@ -306,7 +306,7 @@ export default function NptelCoursesPage() {
       )}
 
       {loading ? (
-        <div className="bg-white border border-[#E4E7EC] rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg overflow-hidden">
           {[1, 2, 3].map((i) => (
             <div key={i} className="px-4 py-4 border-t border-gray-100 first:border-t-0">
               <div className="h-3.5 w-1/3 bg-gray-100 rounded animate-pulse" />
@@ -314,11 +314,11 @@ export default function NptelCoursesPage() {
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="bg-white border border-dashed border-[#E4E7EC] rounded-lg p-10 text-center">
-          <p className="text-sm text-[#667085]">No courses logged yet.</p>
+        <div className="bg-white border border-dashed border-[#DCE5F2] rounded-lg p-10 text-center">
+          <p className="text-sm text-[#475569]">No courses logged yet.</p>
         </div>
       ) : (
-        <div className="bg-white border border-[#E4E7EC] rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
               <tr>
@@ -332,13 +332,13 @@ export default function NptelCoursesPage() {
             </thead>
             <tbody>
               {courses.map((c) => (
-                <tr key={c._id} className="border-t border-gray-100 hover:bg-[#F5F6F8] transition-colors">
-                  <td className="px-4 py-3 font-medium text-[#1B2340]">{c.courseName}</td>
-                  <td className="px-4 py-3 text-[#667085]">
+                <tr key={c._id} className="border-t border-gray-100 hover:bg-[#F2F6FC] transition-colors">
+                  <td className="px-4 py-3 font-medium text-[#0B152B]">{c.courseName}</td>
+                  <td className="px-4 py-3 text-[#475569]">
                     {c.faculty ? `${c.faculty.firstName} ${c.faculty.lastName}` : '—'}
                   </td>
-                  <td className="px-4 py-3 text-[#667085]">{c.platform}</td>
-                  <td className="px-4 py-3 text-[#667085]">
+                  <td className="px-4 py-3 text-[#475569]">{c.platform}</td>
+                  <td className="px-4 py-3 text-[#475569]">
                     {c.completionDate ? formatDate(c.completionDate) : '—'}
                   </td>
                   <td className="px-4 py-3">
@@ -404,7 +404,7 @@ export default function NptelCoursesPage() {
   )
 }
             <div>
-              <label htmlFor="completionDate" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="completionDate" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Completion date
               </label>
               <input
@@ -413,11 +413,11 @@ export default function NptelCoursesPage() {
                 name="completionDate"
                 value={form.completionDate}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div>
-              <label htmlFor="score" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+              <label htmlFor="score" className="block text-sm font-medium text-[#0B152B] mb-1.5">
                 Score / Grade (optional)
               </label>
               <input
@@ -426,7 +426,7 @@ export default function NptelCoursesPage() {
                 placeholder="e.g. 82% or Elite + Gold"
                 value={form.score}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+                className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
               />
             </div>
             <div className="flex items-center gap-2 col-span-2">
@@ -446,14 +446,14 @@ export default function NptelCoursesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
+              className="px-4 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save entry'}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8]"
+              className="px-4 py-2 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC]"
             >
               Cancel
             </button>
@@ -462,7 +462,7 @@ export default function NptelCoursesPage() {
       )}
 
       {loading ? (
-        <div className="bg-white border border-[#E4E7EC] rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg overflow-hidden">
           {[1, 2, 3].map((i) => (
             <div key={i} className="px-4 py-4 border-t border-gray-100 first:border-t-0">
               <div className="h-3.5 w-1/3 bg-gray-100 rounded animate-pulse" />
@@ -470,11 +470,11 @@ export default function NptelCoursesPage() {
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="bg-white border border-dashed border-[#E4E7EC] rounded-lg p-10 text-center">
-          <p className="text-sm text-[#667085]">No courses logged yet.</p>
+        <div className="bg-white border border-dashed border-[#DCE5F2] rounded-lg p-10 text-center">
+          <p className="text-sm text-[#475569]">No courses logged yet.</p>
         </div>
       ) : (
-        <div className="bg-white border border-[#E4E7EC] rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
               <tr>
@@ -488,13 +488,13 @@ export default function NptelCoursesPage() {
             </thead>
             <tbody>
               {courses.map((c) => (
-                <tr key={c._id} className="border-t border-gray-100 hover:bg-[#F5F6F8] transition-colors">
-                  <td className="px-4 py-3 font-medium text-[#1B2340]">{c.courseName}</td>
-                  <td className="px-4 py-3 text-[#667085]">
+                <tr key={c._id} className="border-t border-gray-100 hover:bg-[#F2F6FC] transition-colors">
+                  <td className="px-4 py-3 font-medium text-[#0B152B]">{c.courseName}</td>
+                  <td className="px-4 py-3 text-[#475569]">
                     {c.faculty ? `${c.faculty.firstName} ${c.faculty.lastName}` : '—'}
                   </td>
-                  <td className="px-4 py-3 text-[#667085]">{c.platform}</td>
-                  <td className="px-4 py-3 text-[#667085]">
+                  <td className="px-4 py-3 text-[#475569]">{c.platform}</td>
+                  <td className="px-4 py-3 text-[#475569]">
                     {c.completionDate ? formatDate(c.completionDate) : '—'}
                   </td>
                   <td className="px-4 py-3">

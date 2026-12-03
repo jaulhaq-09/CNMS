@@ -41,10 +41,10 @@ export default function TemplatePage() {
       <nav className="flex gap-2">
         <button
           onClick={() => setView('list')}
-          className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
             view === 'list'
-              ? 'bg-[#1B2340] text-white'
-              : 'bg-white border border-[#E4E7EC] text-[#667085] hover:border-[#C9962C]/40'
+              ? 'bg-gradient-to-r from-[#0B152B] to-[#1E3A8A] text-white shadow-sm'
+              : 'bg-white border border-[#DCE5F2] text-[#475569] hover:border-[#2563EB] hover:text-[#0B152B]'
           }`}
         >
           Templates
@@ -52,10 +52,10 @@ export default function TemplatePage() {
         {can(PERMISSIONS.TEMPLATES_CREATE) && (
           <button
             onClick={handleNewTemplate}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               view === 'builder' && !editingTemplateId
-                ? 'bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340]'
-                : 'bg-white border border-[#E4E7EC] text-[#667085] hover:border-[#C9962C]/40'
+                ? 'bg-gradient-to-r from-[#C9962C] to-[#E2B75B] text-[#0B152B] shadow-sm'
+                : 'bg-white border border-[#DCE5F2] text-[#475569] hover:border-[#D4A037] hover:text-[#0B152B]'
             }`}
           >
             + New Template

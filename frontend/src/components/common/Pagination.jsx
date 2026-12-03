@@ -17,7 +17,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
         type="button"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
-        className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8] disabled:opacity-40 disabled:cursor-not-allowed"
+        className="px-3 py-1.5 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC] disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Prev
       </button>
@@ -27,11 +27,11 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
           <button
             type="button"
             onClick={() => onPageChange(1)}
-            className="w-9 h-9 rounded-md text-sm text-[#667085] hover:bg-[#F5F6F8]"
+            className="w-9 h-9 rounded-md text-sm text-[#475569] hover:bg-[#F2F6FC]"
           >
             1
           </button>
-          {start > 2 && <span className="text-[#98A2B3] px-1">…</span>}
+          {start > 2 && <span className="text-[#94A3B8] px-1">…</span>}
         </>
       )}
 
@@ -42,8 +42,8 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
           onClick={() => onPageChange(p)}
           className={`w-9 h-9 rounded-md text-sm font-medium ${
             p === currentPage
-              ? 'bg-[#1B2340] text-white'
-              : 'text-[#667085] hover:bg-[#F5F6F8]'
+              ? 'bg-[#0B152B] text-white'
+              : 'text-[#475569] hover:bg-[#F2F6FC]'
           }`}
         >
           {p}
@@ -52,11 +52,11 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
 
       {end < totalPages && (
         <>
-          {end < totalPages - 1 && <span className="text-[#98A2B3] px-1">…</span>}
+          {end < totalPages - 1 && <span className="text-[#94A3B8] px-1">…</span>}
           <button
             type="button"
             onClick={() => onPageChange(totalPages)}
-            className="w-9 h-9 rounded-md text-sm text-[#667085] hover:bg-[#F5F6F8]"
+            className="w-9 h-9 rounded-md text-sm text-[#475569] hover:bg-[#F2F6FC]"
           >
             {totalPages}
           </button>
@@ -67,7 +67,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
         type="button"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
-        className="px-3 py-1.5 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8] disabled:opacity-40 disabled:cursor-not-allowed"
+        className="px-3 py-1.5 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC] disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Next
       </button>

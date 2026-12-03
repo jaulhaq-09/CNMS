@@ -306,9 +306,9 @@ export default function TemplatePreview({ blocks = [], pageLabel }) {
     }
 
     return (
-        <div className="bg-white border border-[#E4E7EC] rounded-lg p-4 2xl:sticky 2xl:top-4">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg p-4 2xl:sticky 2xl:top-4">
             <div className="flex items-center justify-between mb-3">
-                <p className="text-[11px] uppercase tracking-[0.15em] text-[#667085] font-semibold">
+                <p className="text-[11px] uppercase tracking-[0.15em] text-[#475569] font-semibold">
                     Live Preview
                 </p>
 
@@ -319,10 +319,10 @@ export default function TemplatePreview({ blocks = [], pageLabel }) {
                 )}
             </div>
 
-            <div className="border border-[#E4E7EC] rounded-md overflow-hidden max-h-[70vh] overflow-y-auto">
+            <div className="border border-[#DCE5F2] rounded-md overflow-hidden max-h-[70vh] overflow-y-auto">
                 {blocks.length === 0 ? (
                     <div className="p-10 text-center">
-                        <p className="text-sm text-[#98A2B3]">
+                        <p className="text-sm text-[#94A3B8]">
                             Add blocks to see preview
                         </p>
                     </div>

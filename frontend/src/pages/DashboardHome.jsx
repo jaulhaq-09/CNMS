@@ -24,12 +24,12 @@ const ROLE_LABELS = {
 }
 
 const STATUS_STYLES = {
-  DRAFT: 'bg-[#F2F4F7] text-[#667085]',
-  SUBMITTED: 'bg-[#FBF3E7] text-[#B07C1F]',
-  UNDER_REVIEW: 'bg-[#FBF3E7] text-[#B07C1F]',
-  APPROVED: 'bg-[#ECFDF3] text-[#067647]',
-  REJECTED: 'bg-[#FEF3F2] text-[#B42318]',
-  PUBLISHED: 'bg-[#EFF4FF] text-[#1B2340]',
+  DRAFT: 'bg-[#F2F6FC] text-[#475569] border border-[#DCE5F2]',
+  SUBMITTED: 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]',
+  UNDER_REVIEW: 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]',
+  APPROVED: 'bg-[#ECFDF5] text-[#0F766E] border border-[#A7F3D0]',
+  REJECTED: 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]',
+  PUBLISHED: 'bg-[#EEF2FF] text-[#1E3A8A] border border-[#C7D2FE]',
 }
 
 const ITEM_LABELS = {
@@ -266,34 +266,34 @@ export default function DashboardHome() {
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div>
           {user?.role !== 'SUPER_ADMIN' && (
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#C9962C] font-semibold mb-2">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#8F6317] font-bold mb-2">
               {formatDateLong()}
             </p>
           )}
 
-          <h1 className={`${user?.role === 'SUPER_ADMIN' ? 'font-semibold text-2xl sm:text-3xl' : 'font-serif font-semibold text-3xl sm:text-4xl'} text-[#1B2340] mb-1`}>
+          <h1 className="font-serif font-semibold text-3xl sm:text-4xl text-[#0B152B] tracking-tight mb-1">
             Welcome back{user?.firstName ? `, ${user.firstName}` : ''}
           </h1>
           {roleLabel && (
-            <p className="text-[#667085]">
-              Signed in as <span className="font-medium text-[#1B2340]">{roleLabel}</span>
+            <p className="text-[#475569] text-sm">
+              Signed in as <span className="font-semibold text-[#1E3A8A]">{roleLabel}</span>
               {user?.department?.name && <> &middot; {user.department.name}</>}
             </p>
           )}
           {user?.role === 'COORDINATOR' && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2.5">
               <Link
                 to="/approvals"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#1B2340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#29345A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0B152B] to-[#1E3A8A] hover:from-[#132651] hover:to-[#2563EB] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#D4A037] focus:ring-offset-2"
               >
-                <CheckCircle2 size={16} />
+                <CheckCircle2 size={16} className="text-[#FDE68A]" />
                 Review submissions
               </Link>
               <Link
                 to="/reports"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#D0D5DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#1B2340] transition-colors hover:border-[#C9962C] hover:bg-[#FFFBF2] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#0B152B] transition-colors hover:border-[#2563EB] hover:bg-[#F2F6FC] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2"
               >
-                <CalendarPlus size={16} />
+                <CalendarPlus size={16} className="text-[#1E3A8A]" />
                 Prepare cluster report
               </Link>
             </div>
@@ -303,50 +303,50 @@ export default function DashboardHome() {
         {canApprove && pendingReviewCount > 0 && (
           <Link
             to="/approvals"
-            className="inline-flex items-center gap-4 rounded-xl border border-[#F4DBA3] bg-[#FFFBF2] px-4 py-3 text-[#1B2340] transition-colors hover:border-[#C9962C] hover:bg-[#FFF7E5]"
+            className="inline-flex items-center gap-4 rounded-2xl border border-[#F4DBA3] bg-[#FFFBF2] px-4 py-3 text-[#0B152B] shadow-2xs transition-colors hover:border-[#D4A037] hover:bg-[#FFF7E2]"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#C9962C]/15 text-lg font-bold text-[#9A6B17]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D4A037]/20 text-lg font-bold text-[#8F6317]">
               {pendingReviewCount}
             </span>
             <span>
               <span className="block text-sm font-semibold">
                 Item{pendingReviewCount !== 1 ? 's' : ''} awaiting review
               </span>
-              <span className="mt-0.5 block text-xs text-[#667085]">Open approval queue →</span>
+              <span className="mt-0.5 block text-xs text-[#64748B]">Open approval queue &rarr;</span>
             </span>
           </Link>
         )}
       </div>
 
       {isFaculty && (
-        <section aria-labelledby="faculty-actions-heading" className="rounded-2xl border border-[#E8E2D6] bg-white p-4 sm:p-5 shadow-sm">
+        <section aria-labelledby="faculty-actions-heading" className="rounded-2xl border border-[#DCE5F2] bg-white p-5 sm:p-6 shadow-xs">
           <div className="mb-4">
-            <h2 id="faculty-actions-heading" className="text-base font-semibold text-[#1B2340]">
+            <h2 id="faculty-actions-heading" className="font-serif text-lg font-semibold text-[#0B152B]">
               Create a submission
             </h2>
-            <p className="mt-1 text-sm text-[#667085]">
+            <p className="mt-1 text-sm text-[#475569]">
               Record an activity or professional achievement for coordinator review.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
             {[
-              { label: 'Monthly report', description: 'Events and department activities', to: '/post', icon: CalendarPlus },
-              { label: 'Publication', description: 'Journal, conference, or book', to: '/post-publication', icon: BookOpen },
-              { label: 'Patent', description: 'Filed, published, or granted', to: '/post-patent', icon: Lightbulb },
-              { label: 'Achievement', description: 'Awards, grants, or certifications', to: '/post-achievement', icon: Award },
-              { label: 'Course / certification', description: 'Log professional development', to: '/nptel-courses', icon: GraduationCap },
-            ].map(({ label, description, to, icon: Icon }) => (
+              { label: 'Monthly report', description: 'Events and department activities', to: '/post', icon: CalendarPlus, iconWrap: 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]', hover: 'hover:border-[#D97706]/50 hover:bg-[#FFFDF5]' },
+              { label: 'Publication', description: 'Journal, conference, or book', to: '/post-publication', icon: BookOpen, iconWrap: 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4338CA]', hover: 'hover:border-[#4F46E5]/50 hover:bg-[#F7F8FF]' },
+              { label: 'Patent', description: 'Filed, published, or granted', to: '/post-patent', icon: Lightbulb, iconWrap: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#0D9488]', hover: 'hover:border-[#0D9488]/50 hover:bg-[#F2FCFA]' },
+              { label: 'Achievement', description: 'Awards, grants, or certifications', to: '/post-achievement', icon: Award, iconWrap: 'bg-[#FFFBF2] border-[#F4DBA3] text-[#8F6317]', hover: 'hover:border-[#D4A037]/60 hover:bg-[#FFFDF6]' },
+              { label: 'Course / certification', description: 'Log professional development', to: '/nptel-courses', icon: GraduationCap, iconWrap: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]', hover: 'hover:border-[#2563EB]/50 hover:bg-[#F5F9FF]' },
+            ].map(({ label, description, to, icon: Icon, iconWrap, hover }) => (
               <Link
                 key={to}
                 to={to}
-                className="group flex min-w-0 items-center gap-3 rounded-xl border border-[#EAECF0] bg-[#FCFCFB] p-3 transition hover:border-[#C9962C]/60 hover:bg-[#FFFBF2] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2"
+                className={`group flex min-w-0 items-center gap-3 rounded-xl border border-[#DCE5F2] bg-[#F8FAFD] p-3.5 transition ${hover} focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2`}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#C9962C]/10 text-[#8F6317] transition group-hover:bg-[#C9962C]/20">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${iconWrap} transition group-hover:scale-105`}>
                   <Icon size={18} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-[#1B2340]">{label}</span>
-                  <span className="mt-0.5 block text-xs leading-4 text-[#667085]">{description}</span>
+                  <span className="block truncate text-sm font-semibold text-[#0B152B]">{label}</span>
+                  <span className="mt-0.5 block text-xs leading-4 text-[#64748B]">{description}</span>
                 </span>
               </Link>
             ))}
@@ -356,13 +356,13 @@ export default function DashboardHome() {
 
       {canViewAnalytics && (
           <div className="flex items-center justify-between mb-4">
-            <p className="text-[11px] uppercase tracking-[0.15em] text-[#667085] font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.15em] text-[#475569] font-bold">
               Overview
             </p>
             <select
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              className="px-3 py-1.5 rounded-md border border-[#E4E7EC] bg-white text-sm text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/40"
+              className="px-3.5 py-1.5 rounded-xl border border-[#CBD5E1] bg-white text-sm font-medium text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
             >
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>
@@ -374,25 +374,25 @@ export default function DashboardHome() {
       {!statsLoading && stats && (
           <div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-              <div className="bg-gradient-to-br from-[#1B2340] to-[#2A3562] rounded-xl p-5">
-                <p className="text-[11px] uppercase tracking-wide text-white/60 mb-1">
+              <div className="bg-gradient-to-br from-[#0B152B] via-[#132651] to-[#1E3A8A] rounded-2xl p-5 shadow-sm border border-[#243B6B]">
+                <p className="text-[11px] uppercase tracking-wider text-[#FDE68A]/90 font-semibold mb-1">
                   {canViewAnalytics ? 'Total Events' : 'Your Submissions'}
                 </p>
                 <p className="text-3xl font-serif font-semibold text-white">{stats.total}</p>
               </div>
-              <div className="bg-white border border-[#E4E7EC] rounded-xl p-5">
-                <p className="text-[11px] uppercase tracking-wide text-[#067647] mb-1">Approved</p>
-                <p className="text-3xl font-serif font-semibold text-[#1B2340]">{stats.approved}</p>
+              <div className="bg-white border border-[#DCE5F2] rounded-2xl p-5 shadow-2xs">
+                <p className="text-[11px] uppercase tracking-wider text-[#0F766E] font-bold mb-1">Approved</p>
+                <p className="text-3xl font-serif font-semibold text-[#0B152B]">{stats.approved}</p>
               </div>
-              <div className="bg-white border border-[#E4E7EC] rounded-xl p-5">
-                <p className="text-[11px] uppercase tracking-wide text-[#B07C1F] mb-1">Pending</p>
-                <p className="text-3xl font-serif font-semibold text-[#1B2340]">{stats.pending}</p>
+              <div className="bg-white border border-[#DCE5F2] rounded-2xl p-5 shadow-2xs">
+                <p className="text-[11px] uppercase tracking-wider text-[#B45309] font-bold mb-1">Pending</p>
+                <p className="text-3xl font-serif font-semibold text-[#0B152B]">{stats.pending}</p>
               </div>
-              <div className="bg-white border border-[#E4E7EC] rounded-xl p-5">
-                <p className="text-[11px] uppercase tracking-wide text-[#C9962C] mb-1">
+              <div className="bg-white border border-[#DCE5F2] rounded-2xl p-5 shadow-2xs">
+                <p className="text-[11px] uppercase tracking-wider text-[#8F6317] font-bold mb-1">
                   {canViewAnalytics ? 'Newsletters' : 'Drafts'}
                 </p>
-                <p className="text-3xl font-serif font-semibold text-[#1B2340]">
+                <p className="text-3xl font-serif font-semibold text-[#0B152B]">
                   {canViewAnalytics ? stats.newsletters : stats.drafts}
                 </p>
               </div>
@@ -410,34 +410,34 @@ export default function DashboardHome() {
 
             {/* Faculty in-progress submissions and revision requests */}
             {isFaculty && (
-              <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 mb-6">
+              <div className="bg-white border border-[#DCE5F2] rounded-2xl p-6 mb-6 shadow-2xs">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="font-serif font-semibold text-lg text-[#1B2340]">
+                    <h2 className="font-serif font-semibold text-lg text-[#0B152B]">
                       Your Submissions in Progress
                     </h2>
-                    <p className="text-xs text-[#667085] mt-0.5">
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       Activities awaiting coordinator decision or returned with correction notes. Once accepted, items are archived to the department record.
                     </p>
                   </div>
                   <Link
                     to="/post"
-                    className="px-3.5 py-1.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-xs font-semibold hover:brightness-105 transition-all inline-flex items-center gap-1.5 shadow-sm"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4A037] to-[#E2B75B] text-[#0B152B] text-xs font-bold hover:brightness-105 transition-all inline-flex items-center gap-1.5 shadow-sm"
                   >
                     <CalendarPlus size={14} /> + New Activity
                   </Link>
                 </div>
 
                 {facultyActiveItems.length === 0 ? (
-                  <div className="p-8 text-center border border-dashed border-[#D0D5DD] rounded-xl space-y-2">
-                    <CheckCircle2 size={30} className="mx-auto text-[#067647]" />
-                    <p className="text-sm font-medium text-[#1B2340]">All clear!</p>
-                    <p className="text-xs text-[#667085]">
-                      You have no pending submissions or requested changes right now. All accepted submissions reside on your coordinator's side.
+                  <div className="p-8 text-center border border-dashed border-[#CBD5E1] bg-[#F8FAFD] rounded-xl space-y-2">
+                    <CheckCircle2 size={30} className="mx-auto text-[#0D9488]" />
+                    <p className="text-sm font-semibold text-[#0B152B]">All clear!</p>
+                    <p className="text-xs text-[#64748B]">
+                      You have no pending submissions or requested changes right now. All accepted submissions reside on your coordinator&apos;s side.
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E4E7EC] border border-[#E4E7EC] rounded-xl overflow-hidden">
+                  <div className="divide-y divide-[#E2E8F0] border border-[#DCE5F2] rounded-xl overflow-hidden">
                     {facultyActiveItems.map((item) => {
                       const isEvent = item.itemType === 'event'
                       const title = isEvent ? item.eventName : item.title
@@ -449,61 +449,59 @@ export default function DashboardHome() {
                           key={item._id}
                           className={`p-4 transition-colors ${
                             isRejected
-                              ? 'bg-[#FEF3F2]/40 hover:bg-[#FEF3F2]/70'
-                              : 'bg-white hover:bg-[#F9FAFB]'
+                              ? 'bg-[#FEF2F2]/60 hover:bg-[#FEF2F2]'
+                              : 'bg-white hover:bg-[#F8FAFD]'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-semibold text-sm text-[#1B2340] truncate">
+                                <span className="font-semibold text-sm text-[#0B152B] truncate">
                                   {title}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-[#EFF4FF] text-[#1B2340]">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#EEF2FF] text-[#1E3A8A]">
                                   {ITEM_LABELS[item.itemType] || 'Activity'}
                                 </span>
                                 <span
-                                  className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                  className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                                     isRejected
-                                      ? 'bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]'
-                                      : 'bg-[#FEF3C7] text-[#92400E]'
+                                      ? 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]'
+                                      : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
                                   }`}
                                 >
                                   {isRejected ? 'Changes Requested' : 'Awaiting Coordinator Review'}
                                 </span>
                               </div>
 
-                              <p className="text-xs text-[#667085] mt-1">
+                              <p className="text-xs text-[#64748B] mt-1">
                                 Submitted on {formatDate(item.createdAt)}
                                 {item.eventDate && ` · Event Date: ${formatDate(item.eventDate)}`}
                               </p>
 
-                              {/* Coordinator feedback note */}
                               {isRejected && (
-                                <div className="mt-3 p-3 rounded-lg bg-white border border-[#FECDCA] space-y-1">
-                                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B42318]">
+                                <div className="mt-3 p-3 rounded-xl bg-white border border-[#FECACA] space-y-1">
+                                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#B91C1C]">
                                     <MessageSquare size={13} />
-                                    Coordinator's Correction Note:
+                                    Coordinator&apos;s Correction Note:
                                   </div>
-                                  <p className="text-xs text-[#912018] whitespace-pre-wrap">
+                                  <p className="text-xs text-[#991B1B] whitespace-pre-wrap">
                                     {feedback || 'Please update the activity details and resubmit.'}
                                   </p>
                                 </div>
                               )}
                             </div>
 
-                            {/* Action buttons */}
                             <div className="shrink-0 flex items-center gap-2">
                               {isRejected ? (
                                 <button
                                   type="button"
                                   onClick={() => setRevisingItem(item)}
-                                  className="px-3.5 py-2 rounded-lg bg-[#1B2340] text-white text-xs font-semibold hover:bg-[#252f52] transition-colors flex items-center gap-1.5 shadow-sm"
+                                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0B152B] to-[#1E3A8A] text-white text-xs font-bold hover:from-[#132651] hover:to-[#2563EB] transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
                                 >
                                   <Edit3 size={13} /> Revise & Resubmit
                                 </button>
                               ) : (
-                                <span className="text-xs text-[#98A2B3] flex items-center gap-1">
+                                <span className="text-xs text-[#64748B] flex items-center gap-1">
                                   <Clock size={13} /> In review
                                 </span>
                               )}
@@ -517,9 +515,9 @@ export default function DashboardHome() {
               </div>
             )}
 
-            {/* Status breakdown — built from the same stats already loaded above */}
-            <div className="bg-white border border-[#E4E7EC] rounded-xl p-6">
-              <p className="text-[11px] uppercase tracking-[0.15em] text-[#667085] font-semibold mb-5">
+            {/* Status breakdown */}
+            <div className="bg-white border border-[#DCE5F2] rounded-2xl p-6 shadow-2xs">
+              <p className="text-[11px] uppercase tracking-[0.15em] text-[#64748B] font-bold mb-5">
                 {canViewAnalytics ? 'Submission Status' : 'Your Submission Status'}
               </p>
               {(() => {
@@ -529,39 +527,39 @@ export default function DashboardHome() {
                 const otherPct = Math.max(0, 100 - approvedPct - pendingPct)
                 return (
                   <>
-                    <div className="w-full h-3 rounded-full overflow-hidden bg-[#F2F4F7] flex mb-5">
+                    <div className="w-full h-3 rounded-full overflow-hidden bg-[#F2F6FC] flex mb-5">
                       {approvedPct > 0 && (
-                        <div className="h-full bg-[#12B76A]" style={{ width: `${approvedPct}%` }} />
+                        <div className="h-full bg-[#0D9488]" style={{ width: `${approvedPct}%` }} />
                       )}
                       {pendingPct > 0 && (
-                        <div className="h-full bg-[#C9962C]" style={{ width: `${pendingPct}%` }} />
+                        <div className="h-full bg-[#D97706]" style={{ width: `${pendingPct}%` }} />
                       )}
                       {otherPct > 0 && (
-                        <div className="h-full bg-[#D0D5DD]" style={{ width: `${otherPct}%` }} />
+                        <div className="h-full bg-[#CBD5E1]" style={{ width: `${otherPct}%` }} />
                       )}
                     </div>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#12B76A] shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488] shrink-0" />
                         <div>
-                          <p className="text-sm font-semibold text-[#1B2340]">{stats.approved}</p>
-                          <p className="text-xs text-[#667085]">Approved</p>
+                          <p className="text-sm font-bold text-[#0B152B]">{stats.approved}</p>
+                          <p className="text-xs text-[#64748B]">Approved</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#C9962C] shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0" />
                         <div>
-                          <p className="text-sm font-semibold text-[#1B2340]">{stats.pending}</p>
-                          <p className="text-xs text-[#667085]">Pending</p>
+                          <p className="text-sm font-bold text-[#0B152B]">{stats.pending}</p>
+                          <p className="text-xs text-[#64748B]">Pending</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#D0D5DD] shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#CBD5E1] shrink-0" />
                         <div>
-                          <p className="text-sm font-semibold text-[#1B2340]">
+                          <p className="text-sm font-bold text-[#0B152B]">
                             {canViewAnalytics ? stats.newsletters : stats.drafts}
                           </p>
-                          <p className="text-xs text-[#667085]">
+                          <p className="text-xs text-[#64748B]">
                             {canViewAnalytics ? 'Newsletters' : 'Drafts'}
                           </p>
                         </div>
@@ -577,14 +575,14 @@ export default function DashboardHome() {
       <section aria-labelledby="recent-activity-heading" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="recent-activity-heading" className="text-lg font-semibold text-[#1B2340]">
+            <h2 id="recent-activity-heading" className="font-serif text-lg font-semibold text-[#0B152B]">
               Recent Activity
             </h2>
-            <p className="text-sm text-[#667085]">The latest submissions and status changes.</p>
+            <p className="text-sm text-[#475569]">The latest submissions and status changes.</p>
           </div>
           {canApprove && (
-            <Link to="/approvals" className="text-sm font-semibold text-[#1B2340] hover:text-[#9A6B17]">
-              Open approvals
+            <Link to="/approvals" className="text-sm font-bold text-[#1E3A8A] hover:text-[#2563EB]">
+              Open approvals &rarr;
             </Link>
           )}
         </div>
@@ -592,22 +590,22 @@ export default function DashboardHome() {
         {loading && (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white border border-[#E4E7EC] rounded-xl p-4 space-y-2">
-                <div className="h-3.5 w-2/3 bg-[#F2F4F7] rounded animate-pulse" />
-                <div className="h-2.5 w-1/2 bg-[#F2F4F7] rounded animate-pulse" />
+              <div key={i} className="bg-white border border-[#DCE5F2] rounded-2xl p-4 space-y-2">
+                <div className="h-3.5 w-2/3 bg-[#E2E8F0] rounded animate-pulse" />
+                <div className="h-2.5 w-1/2 bg-[#F2F6FC] rounded animate-pulse" />
               </div>
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <div role="alert" className="bg-white border border-[#FECDCA] rounded-xl p-5 text-sm text-[#B42318]">
+          <div role="alert" className="bg-white border border-[#FECACA] rounded-2xl p-5 text-sm text-[#B91C1C]">
             {error}
           </div>
         )}
 
         {!loading && !error && activity.length === 0 && (
-          <div className="bg-white border border-dashed border-[#E4E7EC] rounded-xl p-5 text-sm text-[#667085]">
+          <div className="bg-white border border-dashed border-[#CBD5E1] rounded-2xl p-5 text-sm text-[#64748B]">
             Nothing to show yet. Approvals, published newsletters, and event
             updates will appear here as they happen.
           </div>
@@ -629,18 +627,19 @@ export default function DashboardHome() {
                 <Link
                   key={item._id}
                   to={link}
-                  className="block min-w-0 bg-white border border-[#E4E7EC] rounded-xl p-4 hover:border-[#C9962C]/50 hover:shadow-sm transition-all"
+                  className="block min-w-0 bg-white border border-[#DCE5F2] rounded-2xl p-4 hover:border-[#2563EB] hover:shadow-md transition-all"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-sm font-semibold text-[#1B2340] truncate">{title}</span>
+                    <span className="text-sm font-semibold text-[#0B152B] truncate">{title}</span>
                     <span
-                      className={`text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0 ${STATUS_STYLES[item.status] || 'bg-[#F2F4F7] text-[#667085]'
-                        }`}
+                      className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0 ${
+                        STATUS_STYLES[item.status] || 'bg-[#F2F6FC] text-[#475569]'
+                      }`}
                     >
                       {item.status}
                     </span>
                   </div>
-                  <p className="text-xs text-[#667085]">
+                  <p className="text-xs text-[#64748B]">
                     {ITEM_LABELS[item.itemType]}
                     {who && <> &middot; {who}</>}
                     {' '}&middot; {formatRelativeTimeCompact(item.createdAt)}

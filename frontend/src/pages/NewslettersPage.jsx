@@ -35,9 +35,9 @@ const TABS = [
 
 const STATUS_STYLES = {
   DRAFT: 'bg-amber-100 text-amber-800',
-  SCHEDULED: 'bg-[#EEF2FF] text-[#1B2340]',
-  PUBLISHED: 'bg-[#ECFDF3] text-[#067647]',
-  ARCHIVE: 'bg-[#F2F4F7] text-[#667085]',
+  SCHEDULED: 'bg-[#EEF2FF] text-[#0B152B]',
+  PUBLISHED: 'bg-[#ECFDF5] text-[#0F766E]',
+  ARCHIVE: 'bg-[#F2F6FC] text-[#475569]',
 }
 
 export default function NewslettersPage() {
@@ -272,41 +272,44 @@ export default function NewslettersPage() {
   return (
     <div className="space-y-5 font-sans">
       {isAdmin ? (
-        <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 sm:p-5 shadow-xs space-y-3">
-          <div>
-            <h2 className="text-base font-semibold text-[#1B2340]">
-              Final Consolidated Reports &amp; Newsletters
-            </h2>
-            <p className="text-xs text-[#667085] mt-0.5">
-              Preview consolidated institutional reports, export PDF, generate the final newsletter, schedule, or publish via email.
-            </p>
-          </div>
+        <div className="bg-white border border-[#DCE5F2] rounded-2xl overflow-hidden shadow-xs">
+          <div className="h-1 bg-gradient-to-r from-[#1E3A8A] via-[#D4A037] to-[#0D9488]" />
+          <div className="p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 className="font-serif text-lg font-semibold text-[#0B152B]">
+                Final Consolidated Reports &amp; Newsletters
+              </h2>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Preview consolidated institutional reports, export PDF, generate the final newsletter, schedule, or publish via email.
+              </p>
+            </div>
 
-          <div className="pt-3 border-t border-[#F2F4F7] flex flex-wrap items-center gap-2 text-xs text-[#475467]">
-            <button
-              type="button"
-              onClick={() => navigate('/reports')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F8F9FB] border border-[#E4E7EC] font-medium text-[#1B2340] hover:border-[#C9962C] cursor-pointer"
-            >
-              <span className="w-4 h-4 rounded-full bg-[#1B2340] text-white text-[10px] font-bold flex items-center justify-center">
-                1
+            <div className="pt-3 border-t border-[#EDF2F9] flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+              <button
+                type="button"
+                onClick={() => navigate('/reports')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F6FC] border border-[#DCE5F2] font-semibold text-[#0B152B] hover:border-[#2563EB] cursor-pointer"
+              >
+                <span className="w-4 h-4 rounded-full bg-[#1E3A8A] text-white text-[10px] font-bold flex items-center justify-center">
+                  1
+                </span>
+                Consolidate Coordinator Reports
+              </button>
+              <ArrowRight size={13} className="text-[#94A3B8]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFBF2] border border-[#F4DBA3] font-semibold text-[#8F6317]">
+                <span className="w-4 h-4 rounded-full bg-[#D4A037] text-[#0B152B] text-[10px] font-bold flex items-center justify-center">
+                  2
+                </span>
+                Preview Final Consolidated Report &amp; Export PDF
               </span>
-              Consolidate Coordinator Reports
-            </button>
-            <ArrowRight size={13} className="text-[#98A2B3]" />
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFFBF2] border border-[#F4DBA3] font-medium text-[#8F6317]">
-              <span className="w-4 h-4 rounded-full bg-[#C9962C] text-[#1B2340] text-[10px] font-bold flex items-center justify-center">
-                2
+              <ArrowRight size={13} className="text-[#94A3B8]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] font-semibold text-[#0F766E]">
+                <span className="w-4 h-4 rounded-full bg-[#0D9488] text-white text-[10px] font-bold flex items-center justify-center">
+                  3
+                </span>
+                Generate Newsletter &amp; Publish
               </span>
-              Preview Final Consolidated Report &amp; Export PDF
-            </span>
-            <ArrowRight size={13} className="text-[#98A2B3]" />
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F0F9F4] border border-[#B7E4CE] font-medium text-[#067647]">
-              <span className="w-4 h-4 rounded-full bg-[#067647] text-white text-[10px] font-bold flex items-center justify-center">
-                3
-              </span>
-              Generate Newsletter &amp; Publish
-            </span>
+            </div>
           </div>
         </div>
       ) : (
@@ -327,8 +330,8 @@ export default function NewslettersPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Award size={16} className="text-[#067647]" />
-                  <h3 className="text-sm font-semibold text-[#1B2340] tabular-nums">
+                  <Award size={16} className="text-[#0F766E]" />
+                  <h3 className="text-sm font-semibold text-[#0B152B] tabular-nums">
                     Consolidated Master Reports ({masterReports.length})
                   </h3>
                 </div>
@@ -342,7 +345,7 @@ export default function NewslettersPage() {
               </div>
 
               {masterLoading && masterReports.length === 0 ? (
-                <div className="bg-white border border-[#E4E7EC] rounded-xl p-4 text-xs text-[#667085]">
+                <div className="bg-white border border-[#DCE5F2] rounded-xl p-4 text-xs text-[#475569]">
                   Loading consolidated reports…
                 </div>
               ) : (
@@ -365,13 +368,13 @@ export default function NewslettersPage() {
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                            <h4 className="text-sm sm:text-base font-semibold text-[#0B152B] truncate">
                               {master.name}
                             </h4>
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF3] text-[#067647]">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#0F766E]">
                               Consolidated Master Report
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#1B2340]">
+                            <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[11px] font-semibold text-[#0B152B]">
                               {items.length} formatted {items.length === 1 ? 'entry' : 'entries'}
                             </span>
                             {hasNewsletter && (
@@ -380,7 +383,7 @@ export default function NewslettersPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#667085]">
+                          <p className="text-xs text-[#475569]">
                             Merged {master.summary?.totalCoordinators || master.sourceReportIds?.length || 0}{' '}
                             coordinator report(s)
                             {sourceClusters.length > 0 ? ` (${sourceClusters.join(', ')})` : ''} ·{' '}
@@ -392,7 +395,7 @@ export default function NewslettersPage() {
                           <button
                             type="button"
                             onClick={() => setPreviewMaster(master)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold cursor-pointer"
                           >
                             <Eye size={13} /> Preview &amp; Export PDF
                           </button>
@@ -401,7 +404,7 @@ export default function NewslettersPage() {
                             type="button"
                             disabled={creatingFromMasterId === master._id || items.length === 0}
                             onClick={() => handleGenerateFromMaster(master._id)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-xs font-bold disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#0B152B] text-xs font-bold disabled:opacity-50 cursor-pointer"
                           >
                             <BookOpen size={13} />
                             {creatingFromMasterId === master._id
@@ -460,8 +463,8 @@ export default function NewslettersPage() {
                     onClick={() => setTab(t.key)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       tab === t.key
-                        ? 'bg-[#1B2340] text-white border-[#1B2340]'
-                        : 'bg-white text-[#475467] border-[#E4E7EC] hover:bg-[#F5F6F8]'
+                        ? 'bg-[#0B152B] text-white border-[#0B152B]'
+                        : 'bg-white text-[#475467] border-[#DCE5F2] hover:bg-[#F2F6FC]'
                     }`}
                   >
                     {t.label}
@@ -470,21 +473,21 @@ export default function NewslettersPage() {
               </div>
             </div>
 
-            {error && <p className="text-sm text-[#B42318]">{error}</p>}
+            {error && <p className="text-sm text-[#B91C1C]">{error}</p>}
 
             {/* Newsletters List */}
             {loading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="bg-white border border-[#E4E7EC] rounded-xl p-5 space-y-2">
-                    <div className="h-4 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
-                    <div className="h-3 w-1/4 bg-[#F2F4F7] rounded animate-pulse" />
+                  <div key={i} className="bg-white border border-[#DCE5F2] rounded-xl p-5 space-y-2">
+                    <div className="h-4 w-1/3 bg-[#F2F6FC] rounded animate-pulse" />
+                    <div className="h-3 w-1/4 bg-[#F2F6FC] rounded animate-pulse" />
                   </div>
                 ))}
               </div>
             ) : newsletters.length === 0 ? (
               <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-10 text-center">
-                <p className="text-sm text-[#667085]">
+                <p className="text-sm text-[#475569]">
                   {canManage
                     ? tab
                       ? 'No newsletters in this status tab.'
@@ -506,26 +509,26 @@ export default function NewslettersPage() {
                       className={`rounded-xl p-4 sm:p-5 shadow-xs space-y-3 border transition-all ${
                         highlightedNewsletterId === id
                           ? 'bg-[#FFFBF2] border-[#C9962C] ring-2 ring-[#C9962C]/30'
-                          : 'bg-white border-[#E4E7EC]'
+                          : 'bg-white border-[#DCE5F2]'
                       }`}
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <BookOpen size={15} className="text-[#8F6317] shrink-0" />
-                            <h3 className="text-sm sm:text-base font-semibold text-[#1B2340] truncate">
+                            <h3 className="text-sm sm:text-base font-semibold text-[#0B152B] truncate">
                               {newsletter.name}
                             </h3>
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                                STATUS_STYLES[newsletter.status] || 'bg-[#F2F4F7] text-[#667085]'
+                                STATUS_STYLES[newsletter.status] || 'bg-[#F2F6FC] text-[#475569]'
                               }`}
                             >
                               {newsletter.status}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#667085]">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#475569]">
                             <span>
                               {newsletter.periodStartDate && formatDate(newsletter.periodStartDate)}
                               {newsletter.periodEndDate && ` – ${formatDate(newsletter.periodEndDate)}`}
@@ -542,7 +545,7 @@ export default function NewslettersPage() {
                           </div>
 
                           {newsletter.status === 'PUBLISHED' && (
-                            <p className="text-xs text-[#067647] font-medium">
+                            <p className="text-xs text-[#0F766E] font-medium">
                               Sent to {newsletter.deliveryStats?.totalSent ?? 0} recipients
                               {newsletter.deliveryStats?.delivered != null &&
                                 ` · ${newsletter.deliveryStats.delivered} delivered`}
@@ -550,7 +553,7 @@ export default function NewslettersPage() {
                           )}
                           {newsletter.status === 'SCHEDULED' && newsletter.scheduledFor && (
                             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                              <span className="text-xs text-[#1B2340] font-medium">
+                              <span className="text-xs text-[#0B152B] font-medium">
                                 Scheduled for {formatDateTime(newsletter.scheduledFor)}
                               </span>
                               <LiveCountdownClock targetDate={newsletter.scheduledFor} />
@@ -564,7 +567,7 @@ export default function NewslettersPage() {
                             type="button"
                             disabled={loadingPreviewId === id}
                             onClick={() => openPreviewModal(newsletter)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             <Eye size={13} />
                             {loadingPreviewId === id ? 'Opening…' : 'Preview & PDF'}
@@ -574,7 +577,7 @@ export default function NewslettersPage() {
                             <button
                               type="button"
                               onClick={() => setPublishModalItem(newsletter)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-xs font-bold hover:brightness-105 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-xs font-bold hover:brightness-105 cursor-pointer"
                             >
                               <Send size={12} /> Publish Now
                             </button>
@@ -584,7 +587,7 @@ export default function NewslettersPage() {
                             <button
                               type="button"
                               onClick={() => setScheduleModalItem(newsletter)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F9FAFB] text-xs font-semibold text-[#344054] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D0D5DD] bg-white hover:bg-[#F8FAFD] text-xs font-semibold text-[#344054] cursor-pointer"
                             >
                               <Calendar size={13} />
                               {newsletter.status === 'SCHEDULED' ? 'Reschedule' : 'Schedule'}
@@ -656,7 +659,7 @@ export default function NewslettersPage() {
                 type="button"
                 disabled={creatingFromMasterId === previewMaster._id}
                 onClick={() => handleGenerateFromMaster(previewMaster._id)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#0B152B] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <BookOpen size={12} />{' '}
                 {creatingFromMasterId === previewMaster._id
@@ -700,7 +703,7 @@ export default function NewslettersPage() {
                     type="button"
                     disabled={actioningId === previewItem._id}
                     onClick={() => setPublishModalItem(previewItem)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#0B152B] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Send size={12} /> Publish &amp; Email Now
                   </button>
@@ -712,7 +715,7 @@ export default function NewslettersPage() {
         })() : (
           <div className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-xs p-2 sm:p-4 flex flex-col">
             <div className="flex-1 flex flex-col min-h-0 rounded-xl border border-[#CBD5E1] overflow-hidden bg-[#DDE3EC]">
-              <div className="bg-[#1B2340] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="bg-[#0B152B] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <BookOpen size={15} className="text-[#E0B563] shrink-0" />
                   <span className="text-xs font-semibold truncate">{previewItem.name}</span>
@@ -733,7 +736,7 @@ export default function NewslettersPage() {
                       type="button"
                       disabled={actioningId === previewItem._id}
                       onClick={() => setPublishModalItem(previewItem)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#1B2340] text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C9962C] hover:bg-[#E0B563] text-[#0B152B] text-[11px] font-bold cursor-pointer disabled:opacity-50"
                     >
                       <Send size={12} /> Publish Now
                     </button>

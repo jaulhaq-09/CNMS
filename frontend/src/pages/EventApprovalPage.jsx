@@ -173,7 +173,7 @@ export default function EventApprovalPage() {
 
   if (!can(PERMISSIONS.EVENTS_APPROVE)) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         You don&apos;t have permission to approve events.
       </div>
     )
@@ -285,7 +285,7 @@ export default function EventApprovalPage() {
                 <span className="text-xs font-bold text-[#8F6317]">{itemIndex + 1}.</span>
               )}
               {!hideAutoTitle && (
-                <h3 className="font-semibold text-[#1B2340]">
+                <h3 className="font-semibold text-[#0B152B]">
                   {event.itemType === 'publication' ||
                     event.itemType === 'achievement' ||
                     event.itemType === 'patent'
@@ -294,38 +294,38 @@ export default function EventApprovalPage() {
                 </h3>
               )}
               {hideAutoTitle && event.eventDate && (
-                <span className="text-xs text-[#667085]">{formatDate(event.eventDate)}</span>
+                <span className="text-xs text-[#475569]">{formatDate(event.eventDate)}</span>
               )}
             </div>
 
             {event.itemType !== 'event' && (event.department?.name || event.cluster) && (
-              <p className="text-xs text-[#98A2B3] mt-1">
+              <p className="text-xs text-[#94A3B8] mt-1">
                 {[event.department?.name, event.cluster].filter(Boolean).join(' · ')}
               </p>
             )}
 
             {event.itemType === 'publication' ? (
               <>
-                <p className="text-xs text-[#667085] mt-1">
+                <p className="text-xs text-[#475569] mt-1">
                   {event.publicationType} &middot; {event.venueName}
                 </p>
-                <p className="text-xs text-[#667085] mt-1">Authors: {event.authors?.join(', ')}</p>
+                <p className="text-xs text-[#475569] mt-1">Authors: {event.authors?.join(', ')}</p>
               </>
             ) : event.itemType === 'achievement' ? (
               <>
-                <p className="text-xs text-[#667085] mt-1">{event.category}</p>
+                <p className="text-xs text-[#475569] mt-1">{event.category}</p>
                 <p className="text-sm text-[#334155] mt-3 whitespace-pre-line">{event.description}</p>
               </>
             ) : event.itemType === 'patent' ? (
               <>
-                <p className="text-xs text-[#667085] mt-1">
+                <p className="text-xs text-[#475569] mt-1">
                   {event.grantStatus} &middot; {event.grantingAuthority}
                 </p>
-                <p className="text-xs text-[#667085] mt-1">Inventors: {event.inventors?.join(', ')}</p>
+                <p className="text-xs text-[#475569] mt-1">Inventors: {event.inventors?.join(', ')}</p>
               </>
             ) : (
               <>
-                <p className="text-xs text-[#667085] mt-1">
+                <p className="text-xs text-[#475569] mt-1">
                   {event.eventDate ? formatDate(event.eventDate) : ''}
                 </p>
                 <p className="text-sm text-[#334155] mt-3 whitespace-pre-line">{event.description}</p>
@@ -338,7 +338,7 @@ export default function EventApprovalPage() {
                           <img
                             src={src}
                             alt={`Photo ${i + 1}`}
-                            className="w-full h-32 object-cover rounded-md border border-[#E4E7EC] hover:opacity-90"
+                            className="w-full h-32 object-cover rounded-md border border-[#DCE5F2] hover:opacity-90"
                           />
                         </a>
                       )
@@ -357,8 +357,8 @@ export default function EventApprovalPage() {
         </div>
 
         {isRejecting ? (
-          <div className="mt-4 p-3.5 bg-[#FEF3F2] border border-[#FECDCA] rounded-lg space-y-2">
-            <p className="text-xs font-semibold text-[#B42318]">
+          <div className="mt-4 p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-lg space-y-2">
+            <p className="text-xs font-semibold text-[#B91C1C]">
               Resend to faculty with feedback / correction instructions:
             </p>
             <textarea
@@ -366,14 +366,14 @@ export default function EventApprovalPage() {
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               placeholder={`Tell the faculty member what needs to be corrected or revised in this ${ITEM_LABELS[event.itemType] || 'item'}...`}
-              className="w-full px-3 py-2 rounded-md border border-[#FECDCA] bg-white text-sm focus:outline-none focus:border-[#B42318]"
+              className="w-full px-3 py-2 rounded-md border border-[#FECACA] bg-white text-sm focus:outline-none focus:border-[#B91C1C]"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={isActioning}
                 onClick={() => handleReject(id, event.itemType)}
-                className="px-4 py-2 rounded-md bg-[#B42318] text-white text-sm font-medium hover:bg-[#912018] disabled:opacity-50"
+                className="px-4 py-2 rounded-md bg-[#B91C1C] text-white text-sm font-medium hover:bg-[#912018] disabled:opacity-50"
               >
                 {actioningId === id ? 'Sending back...' : 'Resend with Comment'}
               </button>
@@ -383,7 +383,7 @@ export default function EventApprovalPage() {
                   setRejectingId(null)
                   setFeedback('')
                 }}
-                className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-white"
+                className="px-4 py-2 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-white"
               >
                 Cancel
               </button>
@@ -395,7 +395,7 @@ export default function EventApprovalPage() {
               type="button"
               disabled={isActioning}
               onClick={() => handleApprove(id, event.itemType)}
-              className="px-4 py-2 rounded-md bg-[#1B2340] text-white text-sm font-semibold hover:bg-[#242b52] disabled:opacity-50"
+              className="px-4 py-2 rounded-md bg-[#0B152B] text-white text-sm font-semibold hover:bg-[#1E3A8A] disabled:opacity-50"
             >
               {actioningId === id ? 'Accepting...' : 'Accept (Approve)'}
             </button>
@@ -403,7 +403,7 @@ export default function EventApprovalPage() {
               type="button"
               disabled={isActioning}
               onClick={() => setRejectingId(id)}
-              className="px-4 py-2 rounded-md border border-[#FECDCA] text-sm text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-50"
+              className="px-4 py-2 rounded-md border border-[#FECACA] text-sm text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50"
             >
               Resend with Comment
             </button>
@@ -420,7 +420,7 @@ export default function EventApprovalPage() {
         description="Choose a faculty member to review submissions from your scope."
       >
         {!loading && events.length > 0 && (
-          <span className="px-2 py-0.5 rounded-full bg-[#C9962C] text-[#1B2340] text-xs font-semibold">
+          <span className="px-2 py-0.5 rounded-full bg-[#C9962C] text-[#0B152B] text-xs font-semibold">
             {events.length}
           </span>
         )}
@@ -428,7 +428,7 @@ export default function EventApprovalPage() {
           type="button"
           onClick={() => load()}
           disabled={loading}
-          className="text-sm px-3 py-1.5 rounded-md border border-[#E4E7EC] text-[#667085] hover:bg-[#F5F6F8] disabled:opacity-60"
+          className="text-sm px-3 py-1.5 rounded-md border border-[#DCE5F2] text-[#475569] hover:bg-[#F2F6FC] disabled:opacity-60"
         >
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
@@ -445,16 +445,16 @@ export default function EventApprovalPage() {
       {loading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white border border-[#E4E7EC] rounded-lg p-5">
-              <div className="h-4 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
-              <div className="h-3 w-1/2 bg-[#F2F4F7] rounded animate-pulse mt-2" />
-              <div className="h-3 w-2/3 bg-[#F2F4F7] rounded animate-pulse mt-2" />
+            <div key={i} className="bg-white border border-[#DCE5F2] rounded-lg p-5">
+              <div className="h-4 w-1/3 bg-[#F2F6FC] rounded animate-pulse" />
+              <div className="h-3 w-1/2 bg-[#F2F6FC] rounded animate-pulse mt-2" />
+              <div className="h-3 w-2/3 bg-[#F2F6FC] rounded animate-pulse mt-2" />
             </div>
           ))}
         </div>
       ) : groups.length === 0 ? (
-        <div className="bg-white border border-dashed border-[#E4E7EC] rounded-lg p-10 text-center">
-          <p className="text-sm text-[#667085]">
+        <div className="bg-white border border-dashed border-[#DCE5F2] rounded-lg p-10 text-center">
+          <p className="text-sm text-[#475569]">
             Nothing waiting on you right now — submissions from your scope will show up here.
           </p>
         </div>
@@ -465,42 +465,42 @@ export default function EventApprovalPage() {
               key={group.key}
               type="button"
               onClick={() => setOpenKey(group.key)}
-              className="text-left bg-white border border-[#E4E7EC] rounded-lg p-4 hover:border-[#C9962C] hover:shadow-sm transition"
+              className="text-left bg-white border border-[#DCE5F2] rounded-lg p-4 hover:border-[#C9962C] hover:shadow-sm transition"
             >
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#1B2340] text-white text-sm font-semibold flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-full bg-[#0B152B] text-white text-sm font-semibold flex items-center justify-center shrink-0">
                   {initials(group.name)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[#1B2340] truncate">{group.name}</p>
-                  <p className="text-xs text-[#667085] truncate">{where(group) || 'No cluster'}</p>
+                  <p className="font-semibold text-[#0B152B] truncate">{group.name}</p>
+                  <p className="text-xs text-[#475569] truncate">{where(group) || 'No cluster'}</p>
                 </div>
-                <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#C9962C] text-[#1B2340] text-xs font-semibold">
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#C9962C] text-[#0B152B] text-xs font-semibold">
                   {group.items.length}
                 </span>
               </div>
-              <p className="text-xs text-[#98A2B3] mt-3">
+              <p className="text-xs text-[#94A3B8] mt-3">
                 {group.items.length} pending &middot; click to review
               </p>
             </button>
           ))}
         </div>
       ) : (
-        <section className="bg-white border border-[#E4E7EC] rounded-lg overflow-hidden">
+        <section className="bg-white border border-[#DCE5F2] rounded-lg overflow-hidden">
           <div className="flex items-center gap-3 px-5 py-4 bg-[#F8F9FB]">
             <button
               type="button"
               onClick={() => setOpenKey(null)}
-              className="shrink-0 text-sm px-3 py-1.5 rounded-md border border-[#E4E7EC] text-[#667085] hover:bg-white"
+              className="shrink-0 text-sm px-3 py-1.5 rounded-md border border-[#DCE5F2] text-[#475569] hover:bg-white"
             >
               &larr; All faculty
             </button>
-            <div className="w-11 h-11 rounded-full bg-[#1B2340] text-white text-sm font-semibold flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-[#0B152B] text-white text-sm font-semibold flex items-center justify-center shrink-0">
               {initials(openGroup.name)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-[#1B2340] truncate">{openGroup.name}</p>
-              <p className="text-xs text-[#667085]">
+              <p className="font-semibold text-[#0B152B] truncate">{openGroup.name}</p>
+              <p className="text-xs text-[#475569]">
                 {where(openGroup) || 'No cluster'} &middot; {openGroup.items.length} pending
               </p>
             </div>
@@ -509,18 +509,18 @@ export default function EventApprovalPage() {
                 type="button"
                 disabled={bulkKey !== null || actioningId !== null}
                 onClick={() => handleApproveAll(openGroup)}
-                className="shrink-0 px-4 py-2 rounded-md bg-[#C9962C] text-[#1B2340] text-sm font-semibold hover:bg-[#b88625] disabled:opacity-50"
+                className="shrink-0 px-4 py-2 rounded-md bg-[#C9962C] text-[#0B152B] text-sm font-semibold hover:bg-[#b88625] disabled:opacity-50"
               >
                 {bulkKey === openGroup.key ? 'Working…' : `Approve all (${openGroup.items.length})`}
               </button>
               {confirmDeleteAll ? (
-                <div className="flex items-center gap-1.5 bg-[#FEF3F2] border border-[#FECDCA] px-2.5 py-1 rounded-md">
-                  <span className="text-xs font-semibold text-[#B42318]">Delete all {openGroup.items.length}?</span>
+                <div className="flex items-center gap-1.5 bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-semibold text-[#B91C1C]">Delete all {openGroup.items.length}?</span>
                   <button
                     type="button"
                     disabled={bulkKey !== null}
                     onClick={() => handleDeleteAll(openGroup)}
-                    className="px-2.5 py-1 rounded bg-[#B42318] text-white text-xs font-semibold hover:bg-[#912018] disabled:opacity-50"
+                    className="px-2.5 py-1 rounded bg-[#B91C1C] text-white text-xs font-semibold hover:bg-[#912018] disabled:opacity-50"
                   >
                     Confirm
                   </button>
@@ -537,7 +537,7 @@ export default function EventApprovalPage() {
                   type="button"
                   disabled={bulkKey !== null || actioningId !== null}
                   onClick={() => setConfirmDeleteAll(true)}
-                  className="inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-md border border-[#FECDCA] bg-white text-[#B42318] text-sm font-semibold hover:bg-[#FEF3F2] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-md border border-[#FECACA] bg-white text-[#B91C1C] text-sm font-semibold hover:bg-[#FEF2F2] disabled:opacity-50"
                 >
                   <Trash2 size={14} /> Delete All ({openGroup.items.length})
                 </button>
@@ -545,7 +545,7 @@ export default function EventApprovalPage() {
             </div>
           </div>
           {groupSubmissionsByTopic(openGroup.items).map((topic) => (
-            <div key={topic.key} className="border-t border-[#E4E7EC]">
+            <div key={topic.key} className="border-t border-[#DCE5F2]">
               <div className="bg-[#FCE8D5]/75 border-l-4 border-l-[#C9962C] px-5 py-2 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-[#9A4B13]">
                   {topic.label}

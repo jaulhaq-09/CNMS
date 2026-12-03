@@ -72,13 +72,13 @@ function validate(form) {
 
 function StatTile({ icon: Icon, label, value }) {
   return (
-    <div className="bg-white border border-[#E4E7EC] rounded-xl px-4 py-3.5 flex items-center gap-3">
-      <span className="w-9 h-9 rounded-lg bg-[#C9962C]/10 text-[#B07C1F] flex items-center justify-center shrink-0">
+    <div className="bg-white border border-[#DCE5F2] rounded-xl px-4 py-3.5 flex items-center gap-3">
+      <span className="w-9 h-9 rounded-lg bg-[#C9962C]/10 text-[#8F6317] flex items-center justify-center shrink-0">
         <Icon size={17} />
       </span>
       <div>
-        <p className="text-xl font-serif font-semibold text-[#1B2340] leading-none">{value}</p>
-        <p className="text-[11px] uppercase tracking-wide text-[#667085] mt-1">{label}</p>
+        <p className="text-xl font-serif font-semibold text-[#0B152B] leading-none">{value}</p>
+        <p className="text-[11px] uppercase tracking-wide text-[#475569] mt-1">{label}</p>
       </div>
     </div>
   )
@@ -210,14 +210,14 @@ function CourseDrawer({ course, onClose, onSaved }) {
         noValidate
         className="relative ml-auto h-full w-full max-w-md bg-white shadow-2xl flex flex-col animate-[fadeInUp_0.2s_ease-out]"
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#E4E7EC]">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#DCE5F2]">
           <div>
-            <h3 className="font-serif font-semibold text-xl text-[#1B2340]">
+            <h3 className="font-serif font-semibold text-xl text-[#0B152B]">
               {editing ? 'Edit course' : 'Log a course'}
             </h3>
-            <p className="text-xs text-[#667085] mt-0.5">NPTEL, Coursera, Udemy, and other development courses.</p>
+            <p className="text-xs text-[#475569] mt-0.5">NPTEL, Coursera, Udemy, and other development courses.</p>
           </div>
-          <button type="button" onClick={requestClose} aria-label="Close" className="p-1.5 rounded text-[#667085] hover:bg-[#F5F6F8]">
+          <button type="button" onClick={requestClose} aria-label="Close" className="p-1.5 rounded text-[#475569] hover:bg-[#F2F6FC]">
             <X size={18} />
           </button>
         </div>
@@ -287,8 +287,8 @@ function CourseDrawer({ course, onClose, onSaved }) {
                   onClick={() => setForm((prev) => ({ ...prev, duration: d }))}
                   className={`px-2.5 py-1 rounded-full border text-xs transition-colors ${
                     form.duration === d
-                      ? 'border-[#1B2340] bg-[#1B2340] text-white'
-                      : 'border-[#E4E7EC] text-[#475467] hover:bg-[#F5F6F8]'
+                      ? 'border-[#0B152B] bg-[#0B152B] text-white'
+                      : 'border-[#DCE5F2] text-[#475467] hover:bg-[#F2F6FC]'
                   }`}
                 >
                   {d}
@@ -328,12 +328,12 @@ function CourseDrawer({ course, onClose, onSaved }) {
             aria-checked={form.certificateEarned}
             onClick={() => setForm((prev) => ({ ...prev, certificateEarned: !prev.certificateEarned }))}
             className={`w-full flex items-center justify-between gap-3 rounded-lg border p-3.5 text-left transition-colors ${
-              form.certificateEarned ? 'border-[#C9962C] bg-[#C9962C]/10' : 'border-[#E4E7EC] hover:bg-[#F5F6F8]'
+              form.certificateEarned ? 'border-[#C9962C] bg-[#C9962C]/10' : 'border-[#DCE5F2] hover:bg-[#F2F6FC]'
             }`}
           >
             <span>
-              <span className="block text-sm font-medium text-[#1B2340]">Certificate earned</span>
-              <span className="block text-xs text-[#667085] mt-0.5">Turn on if you passed and received a certificate.</span>
+              <span className="block text-sm font-medium text-[#0B152B]">Certificate earned</span>
+              <span className="block text-xs text-[#475569] mt-0.5">Turn on if you passed and received a certificate.</span>
             </span>
             <span className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 ${form.certificateEarned ? 'bg-[#C9962C]' : 'bg-[#D0D5DD]'}`}>
               <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${form.certificateEarned ? 'translate-x-4' : ''}`} />
@@ -342,17 +342,17 @@ function CourseDrawer({ course, onClose, onSaved }) {
 
           {/* Certificate attachment */}
           {form.certificateEarned && (
-            <div className="p-4 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] space-y-3">
+            <div className="p-4 rounded-lg border border-[#DCE5F2] bg-[#F8FAFD] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-[#1B2340] flex items-center gap-1.5">
+                <span className="text-sm font-medium text-[#0B152B] flex items-center gap-1.5">
                   <Award size={16} className="text-[#C9962C]" />
                   Attach Certificate
                 </span>
-                <span className="text-[11px] text-[#667085]">PDF, PNG, JPG (max 15MB)</span>
+                <span className="text-[11px] text-[#475569]">PDF, PNG, JPG (max 15MB)</span>
               </div>
 
               {form.certificateUrl && !certificateFile && (
-                <div className="flex items-center justify-between p-2.5 rounded bg-white border border-[#E4E7EC] text-xs">
+                <div className="flex items-center justify-between p-2.5 rounded bg-white border border-[#DCE5F2] text-xs">
                   <span className="truncate max-w-[200px] text-[#475467] font-medium">
                     {form.certificateFileName || 'Uploaded Certificate'}
                   </span>
@@ -372,11 +372,11 @@ function CourseDrawer({ course, onClose, onSaved }) {
                 type="file"
                 accept=".pdf,image/png,image/jpeg,image/webp"
                 onChange={handleCertificateChange}
-                className="block w-full text-xs text-[#667085] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#1B2340] file:text-white hover:file:bg-[#2C3860] cursor-pointer"
+                className="block w-full text-xs text-[#475569] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#0B152B] file:text-white hover:file:bg-[#2C3860] cursor-pointer"
               />
 
               {certificateFile && (
-                <p className="text-xs text-[#067647] flex items-center gap-1">
+                <p className="text-xs text-[#0F766E] flex items-center gap-1">
                   Selected: {certificateFile.name} ({(certificateFile.size / 1024).toFixed(0)} KB)
                 </p>
               )}
@@ -384,16 +384,16 @@ function CourseDrawer({ course, onClose, onSaved }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-[#E4E7EC] bg-white">
-          <span className="text-xs text-[#98A2B3]">{dirty ? 'Unsaved changes' : ''}</span>
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-[#DCE5F2] bg-white">
+          <span className="text-xs text-[#94A3B8]">{dirty ? 'Unsaved changes' : ''}</span>
           <div className="flex gap-2">
-            <button type="button" onClick={requestClose} className="px-4 py-2.5 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8]">
+            <button type="button" onClick={requestClose} className="px-4 py-2.5 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC]">
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || (editing && !dirty)}
-              className="px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 transition-all disabled:opacity-60"
+              className="px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold hover:brightness-105 transition-all disabled:opacity-60"
             >
               {saving ? 'Saving…' : editing ? 'Save changes' : 'Log course'}
             </button>
@@ -411,16 +411,16 @@ function ConfirmDelete({ course, busy, onCancel, onConfirm }) {
       <div className="absolute inset-0 bg-[#101828]/40" onClick={onCancel} />
       <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 space-y-4">
         <div>
-          <h3 className="font-serif font-semibold text-lg text-[#1B2340]">Delete this entry?</h3>
-          <p className="text-sm text-[#667085] mt-1">
+          <h3 className="font-serif font-semibold text-lg text-[#0B152B]">Delete this entry?</h3>
+          <p className="text-sm text-[#475569] mt-1">
             “{course.courseName}” will be removed permanently. This can&apos;t be undone.
           </p>
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onCancel} disabled={busy} className="px-4 py-2 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8]">
+          <button onClick={onCancel} disabled={busy} className="px-4 py-2 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC]">
             Cancel
           </button>
-          <button onClick={onConfirm} disabled={busy} className="px-4 py-2 rounded-md bg-[#D92D20] text-white text-sm font-medium hover:bg-[#B42318] disabled:opacity-60">
+          <button onClick={onConfirm} disabled={busy} className="px-4 py-2 rounded-md bg-[#D92D20] text-white text-sm font-medium hover:bg-[#B91C1C] disabled:opacity-60">
             {busy ? 'Deleting…' : 'Delete'}
           </button>
         </div>
@@ -554,14 +554,14 @@ export default function NptelCourseLogPage() {
             type="button"
             onClick={exportCsv}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[#E4E7EC] bg-white text-sm text-[#475467] hover:bg-[#F5F6F8] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[#DCE5F2] bg-white text-sm text-[#475467] hover:bg-[#F2F6FC] disabled:opacity-50"
           >
             <Download size={15} /> Export CSV
           </button>
           <button
             type="button"
             onClick={() => setDrawer('new')}
-            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold px-4 py-2 rounded-md hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
+            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold px-4 py-2 rounded-md hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all"
           >
             <Plus size={15} /> Log a course
           </button>
@@ -574,28 +574,28 @@ export default function NptelCourseLogPage() {
         <StatTile icon={Users} label="Faculty involved" value={stats.faculty} />
       </div>
 
-      {error && <p className="text-sm text-[#B42318]">{error}</p>}
+      {error && <p className="text-sm text-[#B91C1C]">{error}</p>}
 
       {/* Filters */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-3 flex flex-wrap items-center gap-2.5">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-3 flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-[220px]">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search course, faculty or score…"
-            className="w-full pl-9 pr-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+            className="w-full pl-9 pr-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
           />
         </div>
-        <select value={platform} onChange={(e) => setPlatform(e.target.value)} className="px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]">
+        <select value={platform} onChange={(e) => setPlatform(e.target.value)} className="px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]">
           <option value="">All platforms</option>
           {platforms.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
-        <select value={year} onChange={(e) => setYear(e.target.value)} className="px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]">
+        <select value={year} onChange={(e) => setYear(e.target.value)} className="px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]">
           <option value="">All years</option>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
-        <select value={cert} onChange={(e) => setCert(e.target.value)} className="px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]">
+        <select value={cert} onChange={(e) => setCert(e.target.value)} className="px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]">
           <option value="">Any certificate</option>
           <option value="yes">Certified</option>
           <option value="no">No certificate</option>
@@ -605,7 +605,7 @@ export default function NptelCourseLogPage() {
           aria-pressed={mine}
           onClick={() => setMine((v) => !v)}
           className={`px-3 py-2 rounded-md border text-sm transition-colors ${
-            mine ? 'border-[#1B2340] bg-[#1B2340] text-white' : 'border-[#E4E7EC] text-[#475467] hover:bg-[#F5F6F8]'
+            mine ? 'border-[#0B152B] bg-[#0B152B] text-white' : 'border-[#DCE5F2] text-[#475467] hover:bg-[#F2F6FC]'
           }`}
         >
           My courses
@@ -618,34 +618,34 @@ export default function NptelCourseLogPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#DCE5F2] rounded-xl overflow-hidden">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="px-5 py-4 border-t border-[#F2F4F7] first:border-t-0 space-y-2">
-              <div className="h-3.5 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
-              <div className="h-2.5 w-1/5 bg-[#F2F4F7] rounded animate-pulse" />
+            <div key={i} className="px-5 py-4 border-t border-[#F2F6FC] first:border-t-0 space-y-2">
+              <div className="h-3.5 w-1/3 bg-[#F2F6FC] rounded animate-pulse" />
+              <div className="h-2.5 w-1/5 bg-[#F2F6FC] rounded animate-pulse" />
             </div>
           ))}
         </div>
       ) : courses.length === 0 ? (
         <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-12 text-center space-y-3">
-          <GraduationCap size={32} className="mx-auto text-[#98A2B3]" />
-          <p className="text-sm text-[#667085]">No courses logged yet.</p>
+          <GraduationCap size={32} className="mx-auto text-[#94A3B8]" />
+          <p className="text-sm text-[#475569]">No courses logged yet.</p>
           <button type="button" onClick={() => setDrawer('new')} className="text-sm font-medium text-[#C9962C] hover:underline">
             Log the first course
           </button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white border border-dashed border-[#D0D5DD] rounded-xl p-10 text-center space-y-2">
-          <p className="text-sm text-[#667085]">No courses match these filters.</p>
+          <p className="text-sm text-[#475569]">No courses match these filters.</p>
           <button type="button" onClick={clearFilters} className="text-sm font-medium text-[#C9962C] hover:underline">
             Clear filters
           </button>
         </div>
       ) : (
-        <div className="bg-white border border-[#E4E7EC] rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#DCE5F2] rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-[#F9FAFB] text-left text-[11px] uppercase tracking-wide text-[#667085]">
+              <thead className="bg-[#F8FAFD] text-left text-[11px] uppercase tracking-wide text-[#475569]">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Course</th>
                   <th className="px-4 py-3 font-semibold">Faculty</th>
@@ -658,30 +658,30 @@ export default function NptelCourseLogPage() {
               </thead>
               <tbody>
                 {pageItems.map((c) => (
-                  <tr key={c._id} className="border-t border-[#F2F4F7] hover:bg-[#F9FAFB] transition-colors">
+                  <tr key={c._id} className="border-t border-[#F2F6FC] hover:bg-[#F8FAFD] transition-colors">
                     <td className="px-5 py-3.5">
-                      <p className="font-medium text-[#1B2340]">{c.courseName}</p>
-                      {c.duration && <p className="text-xs text-[#98A2B3] mt-0.5">{c.duration}</p>}
+                      <p className="font-medium text-[#0B152B]">{c.courseName}</p>
+                      {c.duration && <p className="text-xs text-[#94A3B8] mt-0.5">{c.duration}</p>}
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-full bg-[#1B2340] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-full bg-[#0B152B] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">
                           {initialsOf(c)}
                         </span>
                         <span className="text-[#475467]">{facultyName(c)}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="px-2 py-0.5 rounded-full bg-[#EFF4FF] text-[#1B2340] text-xs font-medium">{c.platform || '—'}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#EFF4FF] text-[#0B152B] text-xs font-medium">{c.platform || '—'}</span>
                     </td>
-                    <td className="px-4 py-3.5 text-[#667085] whitespace-nowrap">
+                    <td className="px-4 py-3.5 text-[#475569] whitespace-nowrap">
                       {c.startDate && <span>{formatDate(c.startDate)} – </span>}
                       {c.completionDate ? formatDate(c.completionDate) : c.startDate ? 'Ongoing' : '—'}
                     </td>
-                    <td className="px-4 py-3.5 text-[#667085]">{c.score || '—'}</td>
+                    <td className="px-4 py-3.5 text-[#475569]">{c.score || '—'}</td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-col items-start gap-1">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${c.certificateEarned ? 'bg-[#E7F3ED] text-[#2E7D5B]' : 'bg-[#F2F4F7] text-[#667085]'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${c.certificateEarned ? 'bg-[#E7F3ED] text-[#2E7D5B]' : 'bg-[#F2F6FC] text-[#475569]'}`}>
                           {c.certificateEarned ? 'Certified' : 'No'}
                         </span>
                         {c.certificateUrl && (
@@ -700,10 +700,10 @@ export default function NptelCourseLogPage() {
                     <td className="px-5 py-3.5">
                       {canManage(c) ? (
                         <div className="flex items-center justify-end gap-1">
-                          <button type="button" onClick={() => setDrawer(c)} aria-label="Edit course" title="Edit" className="p-1.5 rounded text-[#667085] hover:text-[#1B2340] hover:bg-[#F2F4F7]">
+                          <button type="button" onClick={() => setDrawer(c)} aria-label="Edit course" title="Edit" className="p-1.5 rounded text-[#475569] hover:text-[#0B152B] hover:bg-[#F2F6FC]">
                             <Pencil size={15} />
                           </button>
-                          <button type="button" onClick={() => setDeleting(c)} aria-label="Delete course" title="Delete" className="p-1.5 rounded text-[#667085] hover:text-[#B42318] hover:bg-[#FEF3F2]">
+                          <button type="button" onClick={() => setDeleting(c)} aria-label="Delete course" title="Delete" className="p-1.5 rounded text-[#475569] hover:text-[#B91C1C] hover:bg-[#FEF2F2]">
                             <Trash2 size={15} />
                           </button>
                         </div>
@@ -716,7 +716,7 @@ export default function NptelCourseLogPage() {
               </tbody>
             </table>
           </div>
-          <div className="px-5 py-3 border-t border-[#F2F4F7] text-xs text-[#667085]">
+          <div className="px-5 py-3 border-t border-[#F2F6FC] text-xs text-[#475569]">
             Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}
           </div>
         </div>

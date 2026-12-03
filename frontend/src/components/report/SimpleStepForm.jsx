@@ -52,7 +52,7 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
   }
 
   return (
-    <div className="bg-white border border-[#E4E7EC] rounded-lg p-6 space-y-5 animate-[fadeInUp_0.2s_ease-out]">
+    <div className="bg-white border border-[#DCE5F2] rounded-lg p-6 space-y-5 animate-[fadeInUp_0.2s_ease-out]">
       <>
         <Field label="Date" htmlFor={`${idPrefix}-date`} error={dateError} className="max-w-xs">
           <input
@@ -82,13 +82,13 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
         </Field>
 
         <div>
-          <p className="block text-sm font-medium text-[#1B2340] mb-1">Photos (optional)</p>
-          <p className="text-xs text-[#98A2B3] mb-2">
+          <p className="block text-sm font-medium text-[#0B152B] mb-1">Photos (optional)</p>
+          <p className="text-xs text-[#94A3B8] mb-2">
             Up to {MAX_PHOTOS}. Any photo from your phone, camera or drone works. Large photos are resized automatically.
           </p>
 
           {item.files.length === 0 && item.lostPhotos > 0 && (
-            <p className="text-xs text-[#B07C1F] bg-[#FBF3E7] rounded-md px-3 py-2 mb-2">
+            <p className="text-xs text-[#8F6317] bg-[#FFFBEB] rounded-md px-3 py-2 mb-2">
               You had attached {item.lostPhotos} photo(s) before the page was refreshed. Photos
               aren&apos;t kept on refresh, so please attach them again.
             </p>
@@ -96,7 +96,7 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
 
           <div className="flex flex-wrap gap-3">
             {previews.map((src, index) => (
-              <div key={src} className="relative w-24 h-24 rounded-lg overflow-hidden border border-[#E4E7EC]">
+              <div key={src} className="relative w-24 h-24 rounded-lg overflow-hidden border border-[#DCE5F2]">
                 <img src={src} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
                 <button
                   type="button"
@@ -109,7 +109,7 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
               </div>
             ))}
             {item.files.length < MAX_PHOTOS && (
-              <label className="w-24 h-24 rounded-lg border border-dashed border-[#D0D5DD] flex flex-col items-center justify-center gap-1 text-[#667085] text-xs cursor-pointer hover:bg-[#F5F6F8]">
+              <label className="w-24 h-24 rounded-lg border border-dashed border-[#D0D5DD] flex flex-col items-center justify-center gap-1 text-[#475569] text-xs cursor-pointer hover:bg-[#F2F6FC]">
                 <ImagePlus size={18} />
                 Add photo
                 <input
@@ -122,7 +122,7 @@ export default function SimpleStepForm({ value, onChange, showErrors, hint, idPr
               </label>
             )}
           </div>
-          {photoError && <p className="text-xs text-[#B42318] mt-2">{photoError}</p>}
+          {photoError && <p className="text-xs text-[#B91C1C] mt-2">{photoError}</p>}
         </div>
 
         <Field

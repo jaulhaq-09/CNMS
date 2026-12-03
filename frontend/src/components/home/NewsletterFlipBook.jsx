@@ -1,9 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Award, BookOpen, Briefcase, ChevronLeft, ChevronRight, GraduationCap, ShieldCheck, Sparkles, Users } from 'lucide-react'
+import { Award, BookOpen, Briefcase, ChevronLeft, ChevronRight, GraduationCap, Pause, Play, RotateCcw, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { BMS_LOGO_DATA_URL, BMS_CAMPUS_PHOTO_DATA_URL } from '../../assets/coverAssets'
 import { FOUNDER_1_DATA_URL, FOUNDER_2_DATA_URL, PRINCIPAL_DATA_URL } from '../../assets/mastheadAssets'
 import { BACKCOVER_PHOTO_DATA_URL } from '../../assets/backcoverAssets'
 import jubileeBadge from '../../assets/bmsit-25-years.png'
+
+const SPREAD_LABELS = [
+  'Front Cover',
+  'Editorial & Table of Contents',
+  'Pages 1–2 • Events & Resource Persons',
+  'Pages 3–4 • Workshops & Field Visits',
+  'Pages 5–6 • Publications & Proceedings',
+  'Pages 7–8 • Patents & Research Grants',
+  'Pages 9–10 • Faculty Honors & NPTEL',
+  'Pages 11–12 • Student Hackathons & Startups',
+  'Pages 13–14 • FDPs & Alumni Connect',
+  'Pages 15–16 • Sports, Clubs & Placements',
+  'Back Cover',
+]
 
 function LargeTechArt() {
   return (
@@ -756,7 +770,7 @@ function OfficialBackCoverRight() {
  * Centered Tall Portrait 3D Page-Turning BMSIT&M Newsletter Book (10 leaves / 20 pages across 11 spreads).
  * Clean distraction-free showcase with slow, smooth page-turn timing and side navigation arrows.
  */
-export default function NewsletterFlipBook() {
+export default function NewsletterFlipBook({ externalJump = null }) {
   const totalLeaves = 10
   const [turned, setTurned] = useState(0)
   const [activeFlippingLeaf, setActiveFlippingLeaf] = useState(null)
@@ -832,6 +846,14 @@ export default function NewsletterFlipBook() {
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [goToSpread])
+
+  // Allow external Edition Mosaic pills on the Homepage to jump directly into any spread
+  useEffect(() => {
+    if (!externalJump || typeof externalJump.spread !== 'number') return
+    if (introTimerRef.current) clearTimeout(introTimerRef.current)
+    setAutoPlay(false)
+    goToSpread(externalJump.spread)
+  }, [externalJump, goToSpread])
 
   const stepPrev = () => {
     if (introTimerRef.current) clearTimeout(introTimerRef.current)
@@ -1081,6 +1103,59 @@ export default function NewsletterFlipBook() {
               })}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Frosted Obsidian Capsule for Reading Progress Track & Compact Controls */}
+      <div
+        className="relative z-20 w-full max-w-[470px] mx-auto mt-4 px-4 py-2 rounded-xl border border-white/20 shadow-xl backdrop-blur-md"
+        style={{ backgroundColor: 'rgba(9, 17, 36, 0.88)' }}
+      >
+        <div className="flex items-center justify-between text-[11px] font-semibold mb-1.5">
+          <span className="truncate pr-3 text-[#FDE68A]">{SPREAD_LABELS[turned]}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-slate-200 tabular-nums text-[10px]">
+              {turned + 1} / {totalLeaves + 1}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (introTimerRef.current) clearTimeout(introTimerRef.current)
+                setAutoPlay(false)
+                goToSpread(0)
+              }}
+              disabled={turned === 0}
+              title="Reset to Front Cover"
+              aria-label="Reset to Front Cover"
+              className="p-1 rounded-full border border-white/20 text-white hover:border-[#FDE68A] disabled:opacity-30 transition-colors cursor-pointer"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
+            >
+              <RotateCcw size={11} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (introTimerRef.current) clearTimeout(introTimerRef.current)
+                if (turned === totalLeaves) goToSpread(0)
+                setAutoPlay((v) => !v)
+              }}
+              title={autoPlay ? 'Pause auto-flip' : 'Resume auto-flip'}
+              aria-label={autoPlay ? 'Pause auto-flip' : 'Resume auto-flip'}
+              className="p-1 rounded-full border border-white/20 text-[#FDE68A] hover:border-[#FDE68A] transition-colors cursor-pointer"
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
+            >
+              {autoPlay ? <Pause size={11} /> : <Play size={11} />}
+            </button>
+          </div>
+        </div>
+        <div
+          className="h-[2.5px] w-full rounded-full overflow-hidden"
+          style={{ backgroundColor: 'rgba(255, 255, 255, 0.16)' }}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#C9962C] via-[#FDE68A] to-[#2DD4BF] transition-all duration-700 ease-out"
+            style={{ width: `${Math.round((turned / totalLeaves) * 100)}%` }}
+          />
         </div>
       </div>
     </div>

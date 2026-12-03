@@ -300,16 +300,16 @@ export default function UserManagementPage() {
         </div>
       )}
 
-      <section aria-labelledby="add-user-heading" className="bg-white border border-[#E4E7EC] rounded-xl p-5 shadow-sm space-y-4">
+      <section aria-labelledby="add-user-heading" className="bg-white border border-[#DCE5F2] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="add-user-heading" className="text-base font-semibold text-[#1B2340]">Add user</h2>
-            <p className="text-sm text-[#667085] mt-0.5">Create an account and assign its role and department.</p>
+            <h2 id="add-user-heading" className="font-serif text-lg font-semibold text-[#0B152B]">Add user</h2>
+            <p className="text-sm text-[#475569] mt-0.5">Create an account and assign its institutional role and department.</p>
           </div>
           <button
             type="button"
             onClick={() => setShowImport(true)}
-            className="text-sm font-semibold px-3.5 py-2 rounded-md border border-[#1B2340]/20 text-[#1B2340] hover:bg-[#1B2340]/5 transition-colors cursor-pointer"
+            className="text-sm font-semibold px-3.5 py-2 rounded-md border border-[#0B152B]/20 text-[#0B152B] hover:bg-[#0B152B]/5 transition-colors cursor-pointer"
           >
             Import from Excel
           </button>
@@ -325,7 +325,7 @@ export default function UserManagementPage() {
               value={quickForm.username}
               onChange={(e) => setQuickForm((prev) => ({ ...prev, username: e.target.value }))}
               placeholder="Enter username"
-              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm text-[#1B2340] placeholder:text-[#98A2B3] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm text-[#0B152B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
             />
           </label>
           <label htmlFor="quick-email" className="space-y-1 text-xs font-medium text-[#475467]">
@@ -338,7 +338,7 @@ export default function UserManagementPage() {
               value={quickForm.email}
               onChange={(e) => setQuickForm((prev) => ({ ...prev, email: e.target.value }))}
               placeholder="name@college.edu"
-              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm text-[#1B2340] placeholder:text-[#98A2B3] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm text-[#0B152B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
             />
           </label>
           <label htmlFor="quick-password" className="space-y-1 text-xs font-medium text-[#475467]">
@@ -352,7 +352,7 @@ export default function UserManagementPage() {
               value={quickForm.password}
               onChange={(e) => setQuickForm((prev) => ({ ...prev, password: e.target.value }))}
               placeholder="At least 6 characters"
-              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm text-[#1B2340] placeholder:text-[#98A2B3] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm text-[#0B152B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
             />
           </label>
           <label htmlFor="quick-role" className="space-y-1 text-xs font-medium text-[#475467]">
@@ -373,7 +373,7 @@ export default function UserManagementPage() {
                   clusters: role === 'FACULTY' ? prev.clusters.slice(0, 1) : prev.clusters,
                 }))
               }}
-              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm bg-white text-[#1B2340] font-medium focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm bg-white text-[#0B152B] font-medium focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
             >
               <option value="" disabled>Select role</option>
               <option value="COORDINATOR">COORDINATOR</option>
@@ -394,7 +394,7 @@ export default function UserManagementPage() {
                 department: e.target.value,
                 clusters: [],
               }))}
-              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm bg-white text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+              className="w-full border border-[#D0D5DD] rounded-md px-3 py-2 text-sm bg-white text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
             >
               <option value="" disabled>Select department</option>
               {departments.map((department) => (
@@ -430,7 +430,7 @@ export default function UserManagementPage() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#1B2340] text-sm font-semibold px-6 py-2.5 rounded-md shadow-sm transition-all disabled:opacity-60 cursor-pointer"
+              className="bg-gradient-to-r from-[#C9962C] to-[#E0B563] hover:brightness-105 text-[#0B152B] text-sm font-semibold px-6 py-2.5 rounded-md shadow-sm transition-all disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Adding…' : 'Add user'}
             </button>
@@ -452,8 +452,8 @@ export default function UserManagementPage() {
                 onClick={() => setRoleFilter(tab.filterRole)}
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#1B2340] text-white shadow-sm'
-                    : 'bg-white border border-[#E4E7EC] text-[#475467] hover:bg-[#F5F6F8]'
+                    ? 'bg-[#0B152B] text-white shadow-sm'
+                    : 'bg-white border border-[#DCE5F2] text-[#475467] hover:bg-[#F2F6FC]'
                 }`}
               >
                 {tab.label} ({count})
@@ -467,25 +467,25 @@ export default function UserManagementPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or email..."
-            className="flex-1 min-w-[200px] border border-[#D0D5DD] rounded-md px-3.5 py-2 text-sm text-[#1B2340] placeholder:text-[#98A2B3] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
+            className="flex-1 min-w-[200px] border border-[#D0D5DD] rounded-md px-3.5 py-2 text-sm text-[#0B152B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/30 focus:border-[#C9962C]"
           />
           <button
             type="submit"
-            className="text-sm font-semibold px-4 py-2 rounded-md border border-[#E4E7EC] text-[#475467] hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+            className="text-sm font-semibold px-4 py-2 rounded-md border border-[#DCE5F2] text-[#475467] hover:bg-[#F2F6FC] transition-colors cursor-pointer"
           >
             Search
           </button>
         </form>
       </div>
 
-      <p className="text-xs text-[#667085]">
+      <p className="text-xs text-[#475569]">
         Select a cell to edit it. On narrow screens, swipe the table horizontally; name and actions stay in view.
       </p>
 
-      <div className="bg-white border border-[#E4E7EC] rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
         <table className="w-full min-w-[1020px] text-sm">
-          <thead className="bg-[#F8F9FB] text-left text-[11px] uppercase tracking-wide text-[#667085]">
+          <thead className="bg-[#F8F9FB] text-left text-[11px] uppercase tracking-wide text-[#475569]">
             <tr>
               <th className="sticky left-0 z-20 min-w-[170px] bg-[#F8F9FB] px-4 py-3 shadow-[4px_0_8px_-6px_rgba(16,24,40,0.25)]">NAME</th>
               <th className="px-4 py-3">USERNAME</th>
@@ -500,9 +500,9 @@ export default function UserManagementPage() {
           <tbody>
             {loading ? (
               [1, 2, 3].map((i) => (
-                <tr key={i} className="border-t border-[#EAECF0]">
+                <tr key={i} className="border-t border-[#DCE5F2]">
                   <td colSpan={8} className="px-4 py-4">
-                    <div className="h-3.5 w-1/3 bg-[#F2F4F7] rounded animate-pulse" />
+                    <div className="h-3.5 w-1/3 bg-[#F2F6FC] rounded animate-pulse" />
                   </td>
                 </tr>
               ))
@@ -514,8 +514,8 @@ export default function UserManagementPage() {
               </tr>
             ) : (
               users.map((user) => (
-                <tr key={user._id} className="group border-t border-[#EAECF0] hover:bg-[#FAFBFC] transition-colors">
-                  <td className="sticky left-0 z-10 min-w-[170px] bg-white px-4 py-3 align-top font-medium text-[#1B2340] shadow-[4px_0_8px_-6px_rgba(16,24,40,0.25)] group-hover:bg-[#FAFBFC]">
+                <tr key={user._id} className="group border-t border-[#DCE5F2] hover:bg-[#FAFBFC] transition-colors">
+                  <td className="sticky left-0 z-10 min-w-[170px] bg-white px-4 py-3 align-top font-medium text-[#0B152B] shadow-[4px_0_8px_-6px_rgba(16,24,40,0.25)] group-hover:bg-[#FAFBFC]">
                     <TextCell
                       value={`${user.firstName || ''} ${user.lastName || ''}`.trim()}
                       onSave={(name) => saveDetails(user, { name })}
@@ -649,7 +649,7 @@ export default function UserManagementPage() {
             />
             <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
               <div>
-                <h3 className="font-serif font-semibold text-lg text-[#1B2340]">
+                <h3 className="font-serif font-semibold text-lg text-[#0B152B]">
                   Delete {deleteTarget.firstName} {deleteTarget.lastName}?
                 </h3>
                 <p className="text-sm text-gray-500 mt-1.5">
@@ -658,7 +658,7 @@ export default function UserManagementPage() {
                 </p>
                 {deleteTarget.isActive && (
                   <p className="text-sm text-gray-500 mt-2">
-                    Not sure? <span className="font-medium text-[#1B2340]">Deactivate</span> instead —
+                    Not sure? <span className="font-medium text-[#0B152B]">Deactivate</span> instead —
                     they can&apos;t log in, but nothing is lost and you can turn the account back on later.
                   </p>
                 )}
@@ -675,7 +675,7 @@ export default function UserManagementPage() {
                   <button
                     onClick={handleDeactivateInstead}
                     disabled={deleteBusy}
-                    className="px-4 py-2 rounded-md border border-[#C9962C] text-sm font-medium text-[#1B2340] hover:bg-[#C9962C]/10 disabled:opacity-60"
+                    className="px-4 py-2 rounded-md border border-[#C9962C] text-sm font-medium text-[#0B152B] hover:bg-[#C9962C]/10 disabled:opacity-60"
                   >
                     Deactivate instead
                   </button>

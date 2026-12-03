@@ -55,7 +55,7 @@ const DEFAULT_FORM = {
 }
 
 const INPUT_CLASS =
-  'w-full px-3 py-2 rounded-lg border border-[#D0D5DD] text-sm bg-white text-[#1B2340] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/35 focus:border-[#C9962C]'
+  'w-full px-3 py-2 rounded-lg border border-[#D0D5DD] text-sm bg-white text-[#0B152B] focus:outline-none focus:ring-2 focus:ring-[#C9962C]/35 focus:border-[#C9962C]'
 const LABEL_CLASS = 'block text-xs font-semibold text-[#344054] mb-1'
 
 export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false }) {
@@ -202,7 +202,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
 
   if (loading) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-8 text-center text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-8 text-center text-sm text-[#475569]">
         Loading newsletter format settings…
       </div>
     )
@@ -210,14 +210,14 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAECF0] pb-4">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE5F2] pb-4">
           <div>
-            <h2 className="text-base sm:text-lg font-semibold text-[#1B2340]">
+            <h2 className="text-base sm:text-lg font-semibold text-[#0B152B]">
               {embedded ? 'Edition & Layout Settings' : 'Newsletter Format & Edition Settings'}
             </h2>
             {!embedded && (
-              <p className="text-xs text-[#667085] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 Changes saved here automatically update live cluster previews, Admin master previews, and generated newsletters.
               </p>
             )}
@@ -226,14 +226,14 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
             <button
               type="button"
               onClick={resetToOfficialDefaults}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D0D5DD] text-xs font-semibold text-[#344054] hover:bg-[#F9FAFB] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D0D5DD] text-xs font-semibold text-[#344054] hover:bg-[#F8FAFD] cursor-pointer"
             >
               <RotateCcw size={13} /> Reset to Official Defaults
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1B2340] hover:bg-[#29345A] disabled:opacity-50 text-white text-xs font-semibold shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] disabled:opacity-50 text-white text-xs font-semibold shadow-sm cursor-pointer"
             >
               {saving ? 'Saving…' : <><Save size={13} /> Save Settings</>}
             </button>
@@ -292,7 +292,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
               type="checkbox"
               checked={form.showEditorialPage}
               onChange={(e) => setForm((p) => ({ ...p, showEditorialPage: e.target.checked }))}
-              className="rounded border-[#D0D5DD] text-[#1B2340] focus:ring-[#C9962C]"
+              className="rounded border-[#D0D5DD] text-[#0B152B] focus:ring-[#C9962C]"
             />
             <span>Include Page 2 (Editorial, Vision/Mission &amp; Contents Table)</span>
           </label>
@@ -301,7 +301,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
               type="checkbox"
               checked={form.showBackCover}
               onChange={(e) => setForm((p) => ({ ...p, showBackCover: e.target.checked }))}
-              className="rounded border-[#D0D5DD] text-[#1B2340] focus:ring-[#C9962C]"
+              className="rounded border-[#D0D5DD] text-[#0B152B] focus:ring-[#C9962C]"
             />
             <span>Include Back Cover Page</span>
           </label>
@@ -309,21 +309,21 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
       </div>
 
       {/* Front Page & Last Page Design / Upload */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="border-b border-[#EAECF0] pb-2">
-          <h3 className="text-sm font-semibold text-[#1B2340]">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="border-b border-[#DCE5F2] pb-2">
+          <h3 className="text-sm font-semibold text-[#0B152B]">
             Front Page (Cover) &amp; Last Page (Back Cover) Format
           </h3>
-          <p className="text-xs text-[#667085] mt-0.5">
+          <p className="text-xs text-[#475569] mt-0.5">
             Choose the official BMSIT&amp;M layout, swap the cover/back photos, or upload full custom page artwork.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Front Page */}
-          <div className="rounded-xl border border-[#E4E7EC] bg-[#FAFBFD] p-4 space-y-3">
+          <div className="rounded-xl border border-[#DCE5F2] bg-[#FAFBFD] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-[#1B2340]">
+              <span className="text-xs font-bold uppercase tracking-wide text-[#0B152B]">
                 Front Page (Page 1)
               </span>
               {form.coverImageUrl && (
@@ -370,7 +370,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
               </div>
 
               <div className="space-y-2 flex-1 min-w-0">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold cursor-pointer">
                   <Upload size={13} />
                   {uploadingSlot === 'cover' ? 'Uploading…' : 'Upload Front Page Image'}
                   <input
@@ -385,7 +385,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
                     className="hidden"
                   />
                 </label>
-                <p className="text-[11px] text-[#667085] leading-relaxed">
+                <p className="text-[11px] text-[#475569] leading-relaxed">
                   Supports JPG, PNG, or WEBP. Recommended A4 portrait ratio for Full Custom Front Page.
                 </p>
               </div>
@@ -393,9 +393,9 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
           </div>
 
           {/* Last Page */}
-          <div className="rounded-xl border border-[#E4E7EC] bg-[#FAFBFD] p-4 space-y-3">
+          <div className="rounded-xl border border-[#DCE5F2] bg-[#FAFBFD] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-[#1B2340]">
+              <span className="text-xs font-bold uppercase tracking-wide text-[#0B152B]">
                 Last Page (Back Cover)
               </span>
               {form.backCoverImageUrl && (
@@ -442,7 +442,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
               </div>
 
               <div className="space-y-2 flex-1 min-w-0">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2340] hover:bg-[#29345A] text-white text-xs font-semibold cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] text-white text-xs font-semibold cursor-pointer">
                   <Upload size={13} />
                   {uploadingSlot === 'backcover' ? 'Uploading…' : 'Upload Last Page Image'}
                   <input
@@ -457,7 +457,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
                     className="hidden"
                   />
                 </label>
-                <p className="text-[11px] text-[#667085] leading-relaxed">
+                <p className="text-[11px] text-[#475569] leading-relaxed">
                   {form.showBackCover
                     ? 'Displayed at the end of every preview and published newsletter.'
                     : 'Note: "Include Back Cover Page" above is currently unchecked.'}
@@ -469,8 +469,8 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
       </div>
 
       {/* Institutional Details, Vision/Mission & Principal */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-[#1B2340] border-b border-[#EAECF0] pb-2">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-[#0B152B] border-b border-[#DCE5F2] pb-2">
           Institute, Principal &amp; Vision / Mission
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -527,8 +527,8 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
       </div>
 
       {/* Contact & Social */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-[#1B2340] border-b border-[#EAECF0] pb-2">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-[#0B152B] border-b border-[#DCE5F2] pb-2">
           Contact &amp; Social Media Links
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -605,16 +605,16 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
       </div>
 
       {/* Editorial Board */}
-      <div className="bg-white border border-[#E4E7EC] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-[#EAECF0] pb-2">
+      <div className="bg-white border border-[#DCE5F2] rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between border-b border-[#DCE5F2] pb-2">
           <div>
-            <h3 className="text-sm font-semibold text-[#1B2340]">Editorial Board Members</h3>
-            <p className="text-xs text-[#667085]">Displayed inside the Editorial Board box on Page 2.</p>
+            <h3 className="text-sm font-semibold text-[#0B152B]">Editorial Board Members</h3>
+            <p className="text-xs text-[#475569]">Displayed inside the Editorial Board box on Page 2.</p>
           </div>
           <button
             type="button"
             onClick={addMember}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D0D5DD] text-xs font-semibold text-[#1B2340] hover:bg-[#F9FAFB] cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D0D5DD] text-xs font-semibold text-[#0B152B] hover:bg-[#F8FAFD] cursor-pointer"
           >
             <Plus size={13} /> Add Member
           </button>
@@ -641,7 +641,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
                 type="button"
                 onClick={() => removeMember(idx)}
                 title="Remove member"
-                className="p-2 rounded-lg border border-[#FECDCA] text-[#B42318] hover:bg-[#FEF3F2] cursor-pointer justify-self-start sm:justify-self-auto"
+                className="p-2 rounded-lg border border-[#FECACA] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer justify-self-start sm:justify-self-auto"
               >
                 <Trash2 size={14} />
               </button>
@@ -653,7 +653,7 @@ export default function AdminNewsletterSettingsPanel({ onSaved, embedded = false
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#1B2340] hover:bg-[#29345A] disabled:opacity-50 text-white text-xs font-semibold shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#0B152B] hover:bg-[#1E3A8A] disabled:opacity-50 text-white text-xs font-semibold shadow-sm cursor-pointer"
           >
             {saving ? 'Saving…' : <><Check size={14} /> Save Format Settings</>}
           </button>

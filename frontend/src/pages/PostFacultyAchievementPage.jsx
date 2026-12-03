@@ -79,7 +79,7 @@ export default function PostFacultyAchievementPage() {
 
   if (!can(PERMISSIONS.EVENTS_CREATE)) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         You don&apos;t have permission to submit achievements.
       </div>
     )
@@ -146,7 +146,7 @@ export default function PostFacultyAchievementPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/post" className="inline-flex items-center gap-1 text-sm text-[#667085] hover:text-[#C9962C] transition-colors">
+      <Link to="/post" className="inline-flex items-center gap-1 text-sm text-[#475569] hover:text-[#C9962C] transition-colors">
         ← Back to Post
       </Link>
       <PageHeader
@@ -167,9 +167,9 @@ export default function PostFacultyAchievementPage() {
         />
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white border border-[#E4E7EC] rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm animate-[fadeInUp_0.2s_ease-out]">
+      <form onSubmit={handleSubmit} className="bg-white border border-[#DCE5F2] rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm animate-[fadeInUp_0.2s_ease-out]">
         <div>
-          <label htmlFor="ach-title" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+          <label htmlFor="ach-title" className="block text-sm font-medium text-[#0B152B] mb-1.5">
             Title
           </label>
           <input
@@ -179,12 +179,12 @@ export default function PostFacultyAchievementPage() {
             value={form.title}
             onChange={update('title')}
             placeholder="e.g. AICTE QIP PG Certification in Machine Learning"
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
           />
         </div>
 
         <div>
-          <label htmlFor="ach-department" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+          <label htmlFor="ach-department" className="block text-sm font-medium text-[#0B152B] mb-1.5">
             Department
           </label>
           <select
@@ -193,7 +193,7 @@ export default function PostFacultyAchievementPage() {
             value={form.department}
             onChange={update('department')}
             disabled={departmentsLoading}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C] disabled:opacity-60"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C] disabled:opacity-60"
           >
             <option value="">{departmentsLoading ? 'Loading departments...' : 'Select a department'}</option>
             {departments.map((dept) => (
@@ -206,7 +206,7 @@ export default function PostFacultyAchievementPage() {
 
         {clusters.length > 1 && (
           <div>
-            <label htmlFor="ach-cluster" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+            <label htmlFor="ach-cluster" className="block text-sm font-medium text-[#0B152B] mb-1.5">
               Cluster
             </label>
             <select
@@ -214,7 +214,7 @@ export default function PostFacultyAchievementPage() {
               required
               value={form.cluster}
               onChange={update('cluster')}
-              className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
             >
               <option value="" disabled>Select a cluster</option>
               {clusters.map((c) => (
@@ -225,14 +225,14 @@ export default function PostFacultyAchievementPage() {
         )}
 
         <div>
-          <label htmlFor="ach-category" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+          <label htmlFor="ach-category" className="block text-sm font-medium text-[#0B152B] mb-1.5">
             Category
           </label>
           <select
             id="ach-category"
             value={form.category}
             onChange={update('category')}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
           >
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>{c.label}</option>
@@ -241,7 +241,7 @@ export default function PostFacultyAchievementPage() {
         </div>
 
         <div>
-          <label htmlFor="ach-description" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+          <label htmlFor="ach-description" className="block text-sm font-medium text-[#0B152B] mb-1.5">
             Description
           </label>
           <textarea
@@ -250,13 +250,13 @@ export default function PostFacultyAchievementPage() {
             rows={3}
             value={form.description}
             onChange={update('description')}
-            className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+            className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="ach-body" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+            <label htmlFor="ach-body" className="block text-sm font-medium text-[#0B152B] mb-1.5">
               Awarding body (optional)
             </label>
             <input
@@ -265,11 +265,11 @@ export default function PostFacultyAchievementPage() {
               value={form.awardingBody}
               onChange={update('awardingBody')}
               placeholder="e.g. AICTE, IISc"
-              className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
             />
           </div>
           <div>
-            <label htmlFor="ach-date" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+            <label htmlFor="ach-date" className="block text-sm font-medium text-[#0B152B] mb-1.5">
               Date
             </label>
             <input
@@ -278,14 +278,14 @@ export default function PostFacultyAchievementPage() {
               required
               value={form.achievementDate}
               onChange={update('achievementDate')}
-              className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
             />
           </div>
         </div>
 
         {form.category === 'GRANT' && (
           <div>
-            <label htmlFor="ach-amount" className="block text-sm font-medium text-[#1B2340] mb-1.5">
+            <label htmlFor="ach-amount" className="block text-sm font-medium text-[#0B152B] mb-1.5">
               Amount (optional)
             </label>
             <input
@@ -294,12 +294,12 @@ export default function PostFacultyAchievementPage() {
               min="0"
               value={form.amount}
               onChange={update('amount')}
-              className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+              className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
             />
           </div>
         )}
 
-        <div className="bg-[#F8F7F3] border border-[#E8E2D6] rounded-lg p-3 sm:p-4">
+        <div className="bg-[#F8F7F3] border border-[#DCE5F2] rounded-lg p-3 sm:p-4">
           <label className="flex items-start gap-2 text-xs text-[#334155]">
             <input
               type="checkbox"
@@ -316,7 +316,7 @@ export default function PostFacultyAchievementPage() {
         <button
           type="submit"
           disabled={submitting || !verified}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#1B2340] text-white text-sm font-semibold hover:bg-[#29345A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0B152B] text-white text-sm font-semibold hover:bg-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#C9962C] focus:ring-offset-2 transition-all disabled:opacity-60"
         >
           {submitting ? 'Submitting...' : 'Submit achievement'}
         </button>

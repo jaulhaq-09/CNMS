@@ -99,9 +99,9 @@ function simpleSummary(item) {
 }
 
 const gold =
-  'px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none'
+  'px-5 py-2.5 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none'
 const outline =
-  'px-4 py-2.5 rounded-md border border-[#E4E7EC] text-sm text-[#667085] hover:bg-[#F5F6F8] disabled:opacity-50'
+  'px-4 py-2.5 rounded-md border border-[#DCE5F2] text-sm text-[#475569] hover:bg-[#F2F6FC] disabled:opacity-50'
 
 const GROUPS = [
   { label: 'Academic & Institutional', cats: ['MOU', 'STUDENT_ACHIEVEMENT', 'PROFESSIONAL_ACTIVITY', 'WORKSHOP_ORGANIZED', 'INDUSTRIAL_VISIT'] },
@@ -133,7 +133,7 @@ const HINTS = {
 
 const chip = 'px-2.5 py-1 rounded-full bg-white/10 text-xs text-white/85'
 const actionBar =
-  'sticky bottom-3 z-10 flex items-center justify-between gap-3 bg-white/90 backdrop-blur border border-[#E4E7EC] rounded-xl px-4 py-3 shadow-sm'
+  'sticky bottom-3 z-10 flex items-center justify-between gap-3 bg-white/90 backdrop-blur border border-[#DCE5F2] rounded-xl px-4 py-3 shadow-sm'
 
 export default function MonthlyReportPage() {
   const { can, scope } = usePermissions()
@@ -239,7 +239,7 @@ export default function MonthlyReportPage() {
 
   if (!can(PERMISSIONS.MONTHLY_REPORT_CREATE)) {
     return (
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#667085]">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#475569]">
         You don&apos;t have permission to submit reports.
       </div>
     )
@@ -516,22 +516,22 @@ export default function MonthlyReportPage() {
   if (needsScope || scopeOpen) {
     return (
       <div className="space-y-6">
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-[#667085] hover:text-[#C9962C] transition-colors">
+        <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-[#475569] hover:text-[#C9962C] transition-colors">
           ← Back to Dashboard
         </Link>
         <PageHeader
           title="Before you start"
           description="Choose the cluster and section this report is for."
         />
-        <div className="bg-white border border-[#E4E7EC] rounded-lg p-6 space-y-5">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {scope.clusters.length > 1 && (
               <div>
-                <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Cluster</label>
+                <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Cluster</label>
                 <select
                   value={cluster}
                   onChange={(e) => setCluster(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+                  className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
                 >
                   <option value="" disabled>Select a cluster</option>
                   {scope.clusters.map((c) => (
@@ -542,11 +542,11 @@ export default function MonthlyReportPage() {
             )}
             {scope.sections.length > 1 && (
               <div>
-                <label className="block text-sm font-medium text-[#1B2340] mb-1.5">Section</label>
+                <label className="block text-sm font-medium text-[#0B152B] mb-1.5">Section</label>
                 <select
                   value={section}
                   onChange={(e) => setSection(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+                  className="w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
                 >
                   <option value="" disabled>Select a section</option>
                   {scope.sections.map((s) => (
@@ -581,9 +581,9 @@ export default function MonthlyReportPage() {
               aria-modal="true"
               aria-labelledby="submit-progress-title"
             >
-              <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E4E7EC] overflow-hidden">
+              <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#DCE5F2] overflow-hidden">
                 {/* Top Navy & Gold Banner */}
-                <div className="bg-gradient-to-r from-[#1B2340] via-[#1F1938] to-[#241C42] px-6 py-4 text-white flex items-center justify-between">
+                <div className="bg-gradient-to-r from-[#0B152B] via-[#1F1938] to-[#132651] px-6 py-4 text-white flex items-center justify-between">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.2em] text-[#E0B563] font-semibold">
                       Monthly Progress Report
@@ -613,7 +613,7 @@ export default function MonthlyReportPage() {
                           cy="48"
                           r="38"
                           fill="none"
-                          stroke="#F2F4F7"
+                          stroke="#F2F6FC"
                           strokeWidth="7"
                         />
                         <circle
@@ -621,7 +621,7 @@ export default function MonthlyReportPage() {
                           cy="48"
                           r="38"
                           fill="none"
-                          stroke={isSuccess ? '#2E7D5B' : isError ? '#B42318' : '#C9962C'}
+                          stroke={isSuccess ? '#2E7D5B' : isError ? '#B91C1C' : '#C9962C'}
                           strokeWidth="7"
                           strokeLinecap="round"
                           strokeDasharray={modalRingLen}
@@ -633,13 +633,13 @@ export default function MonthlyReportPage() {
                         {isSuccess ? (
                           <CheckCircle2 size={32} className="text-[#2E7D5B]" />
                         ) : isError ? (
-                          <AlertCircle size={32} className="text-[#B42318]" />
+                          <AlertCircle size={32} className="text-[#B91C1C]" />
                         ) : (
                           <>
-                            <span className="text-lg font-bold text-[#1B2340] tabular-nums">
+                            <span className="text-lg font-bold text-[#0B152B] tabular-nums">
                               {pct}%
                             </span>
-                            <span className="text-[10px] text-[#667085] tabular-nums">
+                            <span className="text-[10px] text-[#475569] tabular-nums">
                               {submitModal.completed}/{submitModal.total}
                             </span>
                           </>
@@ -647,29 +647,29 @@ export default function MonthlyReportPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm font-semibold text-[#1B2340] mt-3">
+                    <p className="text-sm font-semibold text-[#0B152B] mt-3">
                       {submitModal.currentLabel}
                     </p>
-                    <p className="text-xs text-[#667085] mt-1">
+                    <p className="text-xs text-[#475569] mt-1">
                       {submitModal.currentDetail}
                     </p>
                   </div>
 
                   {/* Linear Progress Bar + Countdown */}
                   <div>
-                    <div className="w-full h-2 rounded-full bg-[#F2F4F7] overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#F2F6FC] overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
                           isSuccess
                             ? 'bg-[#2E7D5B]'
                             : isError
-                              ? 'bg-[#B42318]'
+                              ? 'bg-[#B91C1C]'
                               : 'bg-gradient-to-r from-[#C9962C] to-[#E0B563]'
                         }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#667085] mt-1.5 tabular-nums">
+                    <div className="flex items-center justify-between text-[11px] text-[#475569] mt-1.5 tabular-nums">
                       <span>
                         {isSuccess
                           ? 'All sections verified and sent'
@@ -687,7 +687,7 @@ export default function MonthlyReportPage() {
                   </div>
 
                   {/* Scrollable Mini Checklist */}
-                  <ul className="max-h-44 overflow-y-auto divide-y divide-[#F2F4F7] border border-[#E4E7EC] rounded-lg bg-[#FCFCFD] text-xs">
+                  <ul className="max-h-44 overflow-y-auto divide-y divide-[#F2F6FC] border border-[#DCE5F2] rounded-lg bg-[#FCFCFD] text-xs">
                     {submitModal.log.map((row) => (
                       <li key={row.key} className="px-3 py-2 flex items-center gap-2.5">
                         {row.status === 'done' ? (
@@ -695,7 +695,7 @@ export default function MonthlyReportPage() {
                         ) : row.status === 'active' ? (
                           <Loader2 size={13} className="text-[#C9962C] animate-spin shrink-0" />
                         ) : row.status === 'error' ? (
-                          <AlertCircle size={13} className="text-[#B42318] shrink-0" />
+                          <AlertCircle size={13} className="text-[#B91C1C] shrink-0" />
                         ) : (
                           <span className="w-3 h-3 rounded-full border border-[#D0D5DD] shrink-0" />
                         )}
@@ -703,16 +703,16 @@ export default function MonthlyReportPage() {
                           <p
                             className={`truncate ${
                               row.status === 'active'
-                                ? 'font-semibold text-[#1B2340]'
+                                ? 'font-semibold text-[#0B152B]'
                                 : row.status === 'error'
-                                  ? 'font-medium text-[#B42318]'
+                                  ? 'font-medium text-[#B91C1C]'
                                   : 'text-[#475467]'
                             }`}
                           >
                             {row.label}
                           </p>
                           {row.error && (
-                            <p className="text-[11px] text-[#B42318] truncate">{row.error}</p>
+                            <p className="text-[11px] text-[#B91C1C] truncate">{row.error}</p>
                           )}
                         </div>
                       </li>
@@ -721,7 +721,7 @@ export default function MonthlyReportPage() {
 
                   {/* Footer Actions */}
                   {submitModal.phase === 'submitting' ? (
-                    <p className="text-[11px] text-center text-[#98A2B3]">
+                    <p className="text-[11px] text-center text-[#94A3B8]">
                       Please keep this tab open until submission finishes.
                     </p>
                   ) : isSuccess ? (
@@ -768,10 +768,10 @@ export default function MonthlyReportPage() {
     const sentCount = Object.values(results).filter((r) => r.state === 'sent').length
     return (
       <>
-        <div className="bg-white border border-[#E4E7EC] rounded-lg p-10 text-center space-y-3">
+        <div className="bg-white border border-[#DCE5F2] rounded-lg p-10 text-center space-y-3">
           <CheckCircle2 size={40} className="mx-auto text-[#2E7D5B]" />
-          <h1 className="font-serif font-semibold text-2xl text-[#1B2340]">Report submitted</h1>
-          <p className="text-sm text-[#667085] max-w-md mx-auto">
+          <h1 className="font-serif font-semibold text-2xl text-[#0B152B]">Report submitted</h1>
+          <p className="text-sm text-[#475569] max-w-md mx-auto">
             {sentCount} item{sentCount === 1 ? '' : 's'} sent to your coordinator for review.
           </p>
           <div className="flex justify-center gap-3 pt-2">
@@ -810,8 +810,8 @@ export default function MonthlyReportPage() {
   const reviewView = (
     <div className="space-y-5">
       <div>
-        <h3 className="font-serif font-semibold text-xl text-[#1B2340]">Review and submit</h3>
-        <p className="text-sm text-[#667085] mt-1">
+        <h3 className="font-serif font-semibold text-xl text-[#0B152B]">Review and submit</h3>
+        <p className="text-sm text-[#475569] mt-1">
           Check every section. Use <span className="font-medium">Edit</span> to fix anything — nothing is
           sent until you press Submit report.
         </p>
@@ -824,14 +824,14 @@ export default function MonthlyReportPage() {
           { label: 'NIL sections', value: nilCount },
           { label: 'Photos attached', value: photoTotal },
         ].map((t) => (
-          <div key={t.label} className="bg-white border border-[#E4E7EC] rounded-lg px-4 py-3">
-            <p className="text-2xl font-serif font-semibold text-[#1B2340]">{t.value}</p>
-            <p className="text-[11px] uppercase tracking-wide text-[#667085] mt-0.5">{t.label}</p>
+          <div key={t.label} className="bg-white border border-[#DCE5F2] rounded-lg px-4 py-3">
+            <p className="text-2xl font-serif font-semibold text-[#0B152B]">{t.value}</p>
+            <p className="text-[11px] uppercase tracking-wide text-[#475569] mt-0.5">{t.label}</p>
           </div>
         ))}
       </div>
 
-      <ul className="bg-white border border-[#E4E7EC] rounded-lg divide-y divide-[#E4E7EC]">
+      <ul className="bg-white border border-[#DCE5F2] rounded-lg divide-y divide-[#DCE5F2]">
         {STEPS.map((s, i) => {
           const e = entries[s.category]
           const st = stepStates[i]
@@ -843,47 +843,47 @@ export default function MonthlyReportPage() {
           return (
             <li key={s.category} className="p-4 flex items-start gap-3">
               <span
-                className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${st === 'done' ? 'bg-[#E7F3ED] text-[#2E7D5B]' : 'bg-[#FBF3E7] text-[#B07C1F]'
+                className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${st === 'done' ? 'bg-[#E7F3ED] text-[#2E7D5B]' : 'bg-[#FFFBEB] text-[#8F6317]'
                   }`}
               >
                 {st === 'done' ? <Check size={12} /> : <AlertCircle size={12} />}
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#1B2340]">{s.label}</p>
+                <p className="text-sm font-medium text-[#0B152B]">{s.label}</p>
 
-                {st === 'todo' && <p className="text-xs text-[#B07C1F] mt-0.5">Not filled in yet</p>}
+                {st === 'todo' && <p className="text-xs text-[#8F6317] mt-0.5">Not filled in yet</p>}
 
                 {s.type === 'simple' &&
                   list.map((it, n) => {
                     const r = results[itemKey(s, it)]
                     return (
                       <div key={it.uid} className="mt-1.5">
-                        <p className="text-xs text-[#667085] line-clamp-2">
+                        <p className="text-xs text-[#475569] line-clamp-2">
                           {list.length > 1 ? `${n + 1}. ` : ''}
                           {simpleSummary(it)}
                           {it.files?.length > 0 && ` · ${it.files.length} photo(s)`}
                         </p>
                         {r?.state === 'sent' && <p className="text-xs text-[#2E7D5B]">Submitted</p>}
-                        {r?.state === 'error' && <p className="text-xs text-[#B42318]">{r.message}</p>}
+                        {r?.state === 'error' && <p className="text-xs text-[#B91C1C]">{r.message}</p>}
                       </div>
                     )
                   })}
 
-                {e?.skipped && <p className="text-xs text-[#667085] mt-0.5">Nothing to report</p>}
+                {e?.skipped && <p className="text-xs text-[#475569] mt-0.5">Nothing to report</p>}
                 {e?.skipped && nilResult?.state === 'sent' && <p className="text-xs text-[#2E7D5B]">Submitted</p>}
                 {e?.skipped && nilResult?.state === 'error' && (
-                  <p className="text-xs text-[#B42318]">{nilResult.message}</p>
+                  <p className="text-xs text-[#B91C1C]">{nilResult.message}</p>
                 )}
                 {s.type !== 'simple' &&
                   list.map((it) => {
                     const r = results[itemKey(s, it)]
                     return (
                       <div key={it.uid} className="mt-1.5">
-                        <p className="text-xs text-[#1B2340]">{it.title}</p>
-                        <p className="text-xs text-[#667085] line-clamp-2">{it.detail}</p>
+                        <p className="text-xs text-[#0B152B]">{it.title}</p>
+                        <p className="text-xs text-[#475569] line-clamp-2">{it.detail}</p>
                         {r?.state === 'sent' && <p className="text-xs text-[#2E7D5B]">Submitted</p>}
-                        {r?.state === 'error' && <p className="text-xs text-[#B42318]">{r.message}</p>}
+                        {r?.state === 'error' && <p className="text-xs text-[#B91C1C]">{r.message}</p>}
                       </div>
                     )
                   })}
@@ -904,7 +904,7 @@ export default function MonthlyReportPage() {
         })}
       </ul>
 
-      <div className="bg-[#F5F6F8] rounded-md p-3">
+      <div className="bg-[#F2F6FC] rounded-md p-3">
         <label className="flex items-start gap-2 text-xs text-[#334155]">
           <input
             type="checkbox"
@@ -918,7 +918,7 @@ export default function MonthlyReportPage() {
       </div>
 
       {!allDone && (
-        <p className="text-xs text-[#B07C1F]">
+        <p className="text-xs text-[#8F6317]">
           {STEPS.length - doneCount} section{STEPS.length - doneCount > 1 ? 's' : ''} still need an answer
           (or NIL).
         </p>
@@ -952,8 +952,8 @@ export default function MonthlyReportPage() {
       return (
         <div className="space-y-5">
           {entry?.skipped ? (
-            <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 flex items-center justify-between gap-3">
-              <p className="text-sm text-[#667085]">Marked as nothing to report (NIL) for this section.</p>
+            <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 flex items-center justify-between gap-3">
+              <p className="text-sm text-[#475569]">Marked as nothing to report (NIL) for this section.</p>
               <button
                 type="button"
                 onClick={() => setSkipped(step.category, false)}
@@ -969,7 +969,7 @@ export default function MonthlyReportPage() {
                 return (
                   <div key={it.uid} className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[#98A2B3]">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#94A3B8]">
                         Entry {index + 1}
                       </p>
                       {sent ? (
@@ -979,7 +979,7 @@ export default function MonthlyReportPage() {
                           <button
                             type="button"
                             onClick={() => removeItem(step.category, index)}
-                            className="inline-flex items-center gap-1 text-xs text-[#98A2B3] hover:text-[#B42318]"
+                            className="inline-flex items-center gap-1 text-xs text-[#94A3B8] hover:text-[#B91C1C]"
                           >
                             <Trash2 size={13} /> Remove
                           </button>
@@ -987,7 +987,7 @@ export default function MonthlyReportPage() {
                       )}
                     </div>
                     {sent ? (
-                      <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 text-sm text-[#2E7D5B]">
+                      <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 text-sm text-[#2E7D5B]">
                         This entry was already submitted.
                       </div>
                     ) : (
@@ -1054,7 +1054,7 @@ export default function MonthlyReportPage() {
     if (formState) {
       return (
         <div className="space-y-4">
-          <p className="text-sm font-medium text-[#1B2340]">
+          <p className="text-sm font-medium text-[#0B152B]">
             {editing ? `Edit ${noun}` : `Add a ${noun}`}
           </p>
           <FormComp
@@ -1074,15 +1074,15 @@ export default function MonthlyReportPage() {
     return (
       <div className="space-y-5">
         {items.length > 0 && (
-          <ul className="bg-white border border-[#E4E7EC] rounded-lg divide-y divide-[#E4E7EC]">
+          <ul className="bg-white border border-[#DCE5F2] rounded-lg divide-y divide-[#DCE5F2]">
             {items.map((it, index) => {
               const sent = isSent(step, it)
               return (
                 <li key={it.uid} className="p-4 flex items-start gap-3">
-                  <span className="w-5 text-xs text-[#98A2B3] pt-0.5">{index + 1}.</span>
+                  <span className="w-5 text-xs text-[#94A3B8] pt-0.5">{index + 1}.</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[#1B2340]">{it.title}</p>
-                    <p className="text-xs text-[#667085] mt-0.5 line-clamp-3">{it.detail}</p>
+                    <p className="text-sm font-medium text-[#0B152B]">{it.title}</p>
+                    <p className="text-xs text-[#475569] mt-0.5 line-clamp-3">{it.detail}</p>
                   </div>
                   {sent ? (
                     <span className="text-xs text-[#2E7D5B] shrink-0">Submitted</span>
@@ -1099,7 +1099,7 @@ export default function MonthlyReportPage() {
                         type="button"
                         onClick={() => removeItem(step.category, index)}
                         aria-label={`Remove ${noun}`}
-                        className="p-1.5 rounded text-[#98A2B3] hover:text-[#B42318] hover:bg-[#FEF3F2]"
+                        className="p-1.5 rounded text-[#94A3B8] hover:text-[#B91C1C] hover:bg-[#FEF2F2]"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -1112,8 +1112,8 @@ export default function MonthlyReportPage() {
         )}
 
         {entry?.skipped && (
-          <div className="bg-white border border-[#E4E7EC] rounded-lg p-5 flex items-center justify-between gap-3">
-            <p className="text-sm text-[#667085]">Marked as nothing to report for this section.</p>
+          <div className="bg-white border border-[#DCE5F2] rounded-lg p-5 flex items-center justify-between gap-3">
+            <p className="text-sm text-[#475569]">Marked as nothing to report for this section.</p>
             <button
               type="button"
               onClick={() => setSkipped(step.category, false)}
@@ -1126,7 +1126,7 @@ export default function MonthlyReportPage() {
 
         {!entry?.skipped && (
           <div className="bg-white border border-dashed border-[#D0D5DD] rounded-lg p-6 text-center space-y-3">
-            <p className="text-sm text-[#667085]">
+            <p className="text-sm text-[#475569]">
               {items.length === 0
                 ? `Add a ${noun}, or mark this section as having nothing to report.`
                 : `Have another ${noun} to add?`}
@@ -1164,7 +1164,7 @@ export default function MonthlyReportPage() {
   return (
     <div className="space-y-6">
       {/* Header band */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#1B2340] via-[#1F1938] to-[#241C42] text-white px-6 py-5">
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0B152B] via-[#1F1938] to-[#132651] text-white px-6 py-5">
         <div className="absolute -top-16 -left-10 w-56 h-56 bg-[#C0392B]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0">
@@ -1224,7 +1224,7 @@ export default function MonthlyReportPage() {
       </div>
 
       {showRestored && (
-        <div className="flex items-center justify-between gap-3 bg-[#EFF4FF] text-[#1B2340] text-sm rounded-lg px-4 py-3">
+        <div className="flex items-center justify-between gap-3 bg-[#EFF4FF] text-[#0B152B] text-sm rounded-lg px-4 py-3">
           <span>Your saved draft and attached photos were restored.</span>
           <button type="button" onClick={() => setShowRestored(false)} className="text-xs font-medium hover:underline shrink-0">
             Dismiss
@@ -1239,7 +1239,7 @@ export default function MonthlyReportPage() {
             value={reviewing ? 'review' : stepIndex}
             onChange={(e) => (e.target.value === 'review' ? goReview() : goTo(Number(e.target.value)))}
             disabled={submitting}
-            className="lg:hidden w-full px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white"
+            className="lg:hidden w-full px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white"
           >
             {STEPS.map((s, i) => (
               <option key={s.category} value={i}>
@@ -1251,14 +1251,14 @@ export default function MonthlyReportPage() {
 
           <nav
             aria-label="Report sections"
-            className="hidden lg:block bg-white border border-[#E4E7EC] rounded-xl p-2 max-h-[calc(100vh-2rem)] overflow-y-auto"
+            className="hidden lg:block bg-white border border-[#DCE5F2] rounded-xl p-2 max-h-[calc(100vh-2rem)] overflow-y-auto"
           >
             {GROUPS.map((g) => {
               const idxs = g.cats.map((c) => STEPS.findIndex((s) => s.category === c)).filter((i) => i >= 0)
               const groupDone = idxs.filter((i) => stepStates[i] === 'done').length
               return (
                 <div key={g.label} className="mb-1.5">
-                  <p className="flex items-center justify-between px-2.5 pt-2.5 pb-1 text-[10px] uppercase tracking-[0.15em] font-semibold text-[#98A2B3]">
+                  <p className="flex items-center justify-between px-2.5 pt-2.5 pb-1 text-[10px] uppercase tracking-[0.15em] font-semibold text-[#94A3B8]">
                     <span>{g.label}</span>
                     <span>{groupDone}/{idxs.length}</span>
                   </p>
@@ -1275,12 +1275,12 @@ export default function MonthlyReportPage() {
                             disabled={submitting}
                             onClick={() => goTo(i)}
                             className={`w-full flex items-center gap-2.5 pl-2 pr-2.5 py-2 rounded-md text-left text-[13px] leading-snug border-l-2 transition-colors ${active
-                                ? 'border-[#C9962C] bg-[#C9962C]/10 text-[#1B2340] font-medium'
-                                : 'border-transparent text-[#475467] hover:bg-[#F5F6F8]'
+                                ? 'border-[#C9962C] bg-[#C9962C]/10 text-[#0B152B] font-medium'
+                                : 'border-transparent text-[#475467] hover:bg-[#F2F6FC]'
                               }`}
                           >
                             <span
-                              className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 ${done ? 'bg-[#2E7D5B] text-white' : active ? 'bg-[#C9962C] text-white' : 'bg-[#F2F4F7] text-[#667085]'
+                              className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 ${done ? 'bg-[#2E7D5B] text-white' : active ? 'bg-[#C9962C] text-white' : 'bg-[#F2F6FC] text-[#475569]'
                                 }`}
                             >
                               {done ? <Check size={11} /> : i + 1}
@@ -1295,12 +1295,12 @@ export default function MonthlyReportPage() {
               )
             })}
 
-            <div className="pt-1.5 mt-1 border-t border-[#E4E7EC]">
+            <div className="pt-1.5 mt-1 border-t border-[#DCE5F2]">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={goReview}
-                className={`w-full px-2.5 py-2.5 rounded-md text-left text-[13px] font-semibold transition-colors ${reviewing ? 'bg-[#1B2340] text-white' : 'text-[#1B2340] bg-[#F5F6F8] hover:bg-[#EDEFF3]'
+                className={`w-full px-2.5 py-2.5 rounded-md text-left text-[13px] font-semibold transition-colors ${reviewing ? 'bg-[#0B152B] text-white' : 'text-[#0B152B] bg-[#F2F6FC] hover:bg-[#EDEFF3]'
                   }`}
               >
                 Review and submit →
@@ -1312,7 +1312,7 @@ export default function MonthlyReportPage() {
             type="button"
             disabled={submitting}
             onClick={discardDraft}
-            className="mt-3 text-xs text-[#98A2B3] hover:text-[#B42318] disabled:opacity-50"
+            className="mt-3 text-xs text-[#94A3B8] hover:text-[#B91C1C] disabled:opacity-50"
           >
             Discard draft
           </button>
@@ -1322,11 +1322,11 @@ export default function MonthlyReportPage() {
         <main className="min-w-0 space-y-5">
           {!reviewing && (
             <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#98A2B3] font-semibold">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#94A3B8] font-semibold">
                 {groupOf(step.category)} · Section {stepIndex + 1} of {STEPS.length}
               </p>
               <div className="flex flex-wrap items-center gap-3 mt-1">
-                <h3 className="font-serif font-semibold text-2xl text-[#1B2340]">{step.label}</h3>
+                <h3 className="font-serif font-semibold text-2xl text-[#0B152B]">{step.label}</h3>
                 {stepStates[stepIndex] === 'done' && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E7F3ED] text-[#2E7D5B] text-xs font-medium">
                     <Check size={11} /> Complete

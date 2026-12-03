@@ -264,27 +264,27 @@ export default function TemplateBuilder({ templateId = null, onSave = null }) {
   }
 
   if (loading && templateId) {
-    return <p className="text-sm text-[#667085]">Loading template...</p>
+    return <p className="text-sm text-[#475569]">Loading template...</p>
   }
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-[#E4E7EC] rounded-lg p-4 flex items-center justify-between gap-4 flex-wrap">
+      <div className="bg-white border border-[#DCE5F2] rounded-lg p-4 flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-          <span className="font-serif font-semibold text-[#1B2340] shrink-0">Builder</span>
+          <span className="font-serif font-semibold text-[#0B152B] shrink-0">Builder</span>
           <input
             type="text"
             placeholder="Template name"
             value={template.name}
             onChange={(e) => setTemplate({ ...template, name: e.target.value })}
-            className="flex-1 px-3 py-2 rounded-md border border-[#E4E7EC] text-sm focus:outline-none focus:border-[#C9962C]"
+            className="flex-1 px-3 py-2 rounded-md border border-[#DCE5F2] text-sm focus:outline-none focus:border-[#C9962C]"
           />
         </div>
         <div className="flex items-center gap-3">
           <select
             value={template.category}
             onChange={(e) => setTemplate({ ...template, category: e.target.value })}
-            className="px-3 py-2 rounded-md border border-[#E4E7EC] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
+            className="px-3 py-2 rounded-md border border-[#DCE5F2] text-sm bg-white focus:outline-none focus:border-[#C9962C]"
           >
             <option>General</option>
             <option>Weekly</option>
@@ -295,7 +295,7 @@ export default function TemplateBuilder({ templateId = null, onSave = null }) {
           <button
             onClick={handleSave}
             disabled={loading}
-            className="px-5 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#1B2340] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
+            className="px-5 py-2 rounded-md bg-gradient-to-r from-[#C9962C] to-[#E0B563] text-[#0B152B] text-sm font-semibold hover:brightness-105 hover:-translate-y-0.5 hover:shadow-md transition-all disabled:opacity-60"
           >
             {loading ? 'Saving...' : 'Save Template'}
           </button>
@@ -308,7 +308,7 @@ export default function TemplateBuilder({ templateId = null, onSave = null }) {
         </div>
       )}
       {success && (
-        <div className="px-4 py-3 rounded-md bg-[#ECFDF3] text-[#067647] text-sm border border-[#067647]/20">
+        <div className="px-4 py-3 rounded-md bg-[#ECFDF5] text-[#0F766E] text-sm border border-[#0F766E]/20">
           {success}
         </div>
       )}
